@@ -12,10 +12,12 @@ export function Nav() {
         TECHITHON&apos;27
       </Link>
       <nav className="pointer-events-auto flex items-center gap-3 bg-paper px-1 md:gap-5" aria-label="Main">
-        <BracketLink href="/archive" className="hidden sm:inline-flex">
+        <BracketLink href="/archive" className="max-sm:hidden">
           Archive
         </BracketLink>
         <BracketLink href="/archive/upload">Upload</BracketLink>
+        {/* Pages can portal extra controls here (the Archive puts its search here) */}
+        <div id="nav-search-slot" className="flex items-center empty:hidden" />
       </nav>
     </header>
   );

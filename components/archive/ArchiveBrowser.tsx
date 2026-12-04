@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ARCHIVE_EVENTS, eventName } from "@/lib/archive/events";
@@ -14,6 +15,8 @@ import { useArchiveRealtime } from "./useArchiveRealtime";
 const VIEWS = ["grid", "list", "gallery"] as const;
 type View = (typeof VIEWS)[number];
 const isView = (v: string | null): v is View => !!v && (VIEWS as readonly string[]).includes(v);
+
+const noopSubscribe = () => () => {};
 
 type Props = { initialPhotos: Photo[]; demo: boolean };
 
@@ -31,6 +34,11 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
   const [toast, setToast] = useState<Photo | null>(null);
   const [freshId, setFreshId] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const navSlot = useSyncExternalStore(
+    noopSubscribe,
+    () => document.getElementById("nav-search-slot"),
+    () => null,
+  );
 
   const setView = (v: View) => {
     const url = new URL(window.location.href);
@@ -64,6 +72,30 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
+  // Search lives in the global nav, next to [ UPLOAD ] (rendered into the nav's slot via a portal)
+  const searchUI = searchOpen ? (
+    <input
+      ref={searchRef}
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setQuery("");
+          setSearchOpen(false);
+        }
+      }}
+      onBlur={() => !query && setSearchOpen(false)}
+      placeholder="NAME, #, EVENT"
+      aria-label="Search the archive"
+      className="mono-label h-9 w-28 border-b border-ink bg-paper px-1 outline-none placeholder:text-muted sm:w-44 md:w-56"
+      style={{ fontSize: 16 }}
+    />
+  ) : (
+    <BracketButton onClick={() => setSearchOpen(true)} active={!!query}>
+      Search
+    </BracketButton>
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return photos.filter((p) => {
@@ -91,6 +123,8 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
           </BracketButton>
         ))}
       </nav>
+
+      {navSlot && createPortal(searchUI, navSlot)}
 
       {/* Toolbar */}
       <div className="fixed inset-x-0 top-11 z-40 flex items-start justify-between gap-4 px-4 md:px-8 lg:px-12">
@@ -134,34 +168,6 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          {searchOpen ? (
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  setQuery("");
-                  setSearchOpen(false);
-                }
-              }}
-              onBlur={() => !query && setSearchOpen(false)}
-              placeholder="NAME, #NUMBER, EVENT"
-              aria-label="Search the archive"
-              className="mono-label h-9 w-44 border-b border-ink bg-paper px-1 outline-none placeholder:text-muted md:w-60"
-              style={{ fontSize: 16 }}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="mono-label min-h-11 cursor-pointer bg-paper px-1 transition-colors hover:text-signal"
-            >
-              Search
-            </button>
-          )}
-        </div>
       </div>
 
       {demo && view !== "gallery" && (
