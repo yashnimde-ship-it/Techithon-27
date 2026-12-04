@@ -32,9 +32,22 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 
 | Service | Limit that matters | Value | Checked on |
 |---|---|---|---|
-| Supabase | Storage | | |
-| Supabase | Egress / bandwidth | | |
+| Supabase | Storage | 1 GB (≈2,500 photos at ~350 KB full + thumb) | 4 Dec 2026, dashboard |
+| Supabase | Egress / bandwidth | 5 GB / month | 4 Dec 2026, dashboard |
+| Supabase | Database size | 500 MB | 4 Dec 2026, dashboard |
 | Supabase | Inactivity pause | | |
+
+> ⚠️ Supabase shows **scheduled maintenance on 10 Dec, 16:30–18:30 IST**, the day before the presentation. Some services may be unavailable then, so don't plan the final rehearsal in that window.
+
+## Supabase project
+
+| Item | Value |
+|---|---|
+| Project | `techithon-27` (org: Yash Nimde, Free) |
+| Ref / URL | `yzrhaoisufbjitenuclc` · `https://yzrhaoisufbjitenuclc.supabase.co` |
+| Region | South Asia (Mumbai) `ap-south-1` |
+| Migration | `20261204000000_archive.sql` applied 4 Dec 2026, verified (RLS on, policy, 2 buckets, realtime, grants) |
+| Auth redirect URLs | `http://localhost:3000/auth/callback` (add the Vercel URL after first deploy) |
 | Vercel Hobby | Bandwidth / function invocations | | |
 | Resend | Emails per day | | |
 
