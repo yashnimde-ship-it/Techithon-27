@@ -1,39 +1,38 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type Props = ComponentProps<typeof Link> & { active?: boolean };
+/**
+ * Pill link / button (Fest Pop, D-012). Names kept from the earlier "[ BRACKET ]" style so
+ * every page restyles in one place. Active = ink pill.
+ */
+type Tone = "butter" | "cta" | "ink" | "paper";
+const toneClass = (tone: Tone = "butter") =>
+  tone === "cta" ? "pill pill--cta" : tone === "ink" ? "pill pill--ink" : tone === "paper" ? "pill pill--paper" : "pill";
 
-/** `[ GRID ]` style link. Active = underlined ink, hover = signal. */
-export function BracketLink({ active, className = "", children, ...rest }: Props) {
+type LinkProps = ComponentProps<typeof Link> & { active?: boolean; tone?: Tone };
+
+export function BracketLink({ active, tone, className = "", children, ...rest }: LinkProps) {
   return (
-    <Link
-      {...rest}
-      aria-current={active ? "page" : undefined}
-      className={`mono-label inline-flex min-h-11 items-center gap-1 whitespace-nowrap transition-colors duration-200 hover:text-signal ${className}`}
-    >
-      <span aria-hidden="true">[</span>
-      <span className={active ? "underline decoration-1 underline-offset-4" : ""}>{children}</span>
-      <span aria-hidden="true">]</span>
+    <Link {...rest} aria-current={active ? "page" : undefined} className={`${toneClass(tone)} ${className}`}>
+      {children}
     </Link>
   );
 }
 
-export function BracketButton({
-  active,
-  className = "",
-  children,
-  ...rest
-}: ComponentProps<"button"> & { active?: boolean }) {
+type ButtonProps = ComponentProps<"button"> & { active?: boolean; tone?: Tone };
+
+export function BracketButton({ active, tone, className = "", children, ...rest }: ButtonProps) {
   return (
     <button
       type="button"
       {...rest}
       aria-pressed={active}
-      className={`mono-label inline-flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap transition-colors duration-200 hover:text-signal ${className}`}
+      className={`${toneClass(tone)} cursor-pointer ${className}`}
     >
-      <span aria-hidden="true">[</span>
-      <span className={active ? "underline decoration-1 underline-offset-4" : ""}>{children}</span>
-      <span aria-hidden="true">]</span>
+      {children}
     </button>
   );
 }
+
+export const Pill = BracketLink;
+export const PillButton = BracketButton;

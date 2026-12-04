@@ -19,7 +19,7 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** No anon insert policies; the browser never writes to Supabase directly.
 **Why:** Central place for validation, rate limiting and consent checks; the service role key stays on the server.
 
-### D-003 · Design system "Riso Archive"
+### D-003 · Design system "Riso Archive" (superseded by D-012)
 **Decision:** Archivo (Expanded for display) + JetBrains Mono; paper/ink/signal-orange palette; duotone photos with colour on hover (photo treatment replaced by D-008).
 **Why:** Makes random student photos look like one series; monospace catalogue feel matches the Archive concept and carries across the whole site.
 
@@ -52,6 +52,13 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Why:** On campus Wi-Fi hundreds of phones share one IP, and Chrome on Android sends a near-identical reduced user agent, so IP + UA would treat a whole classroom as one person (blocking real students). A cookie ID is per browser, needs no login and stores no personal data.
 **Limits (say this if asked):** clearing cookies or incognito resets it. It's fair-use for a fest, not identity verification. Moderation is the real safety net.
 **Also:** disc tilt reduced to match the reference (nearly face-on); spin slowed to 24 s per turn with eased start/stop (≈1.6 s up, ≈2.4 s glide down); carousel easing 0.065.
+
+### D-012 · Restyle to "Fest Pop" (colourful, rounded)
+**Date:** 4 Dec 2026
+**Decision:** The team chose a playful homepage reference and asked to **restyle the whole site** to match its energy: flat saturated colours, organic blobs, rounded section cards, pill buttons, chunky display type, handwritten side-notes. Replaces "Riso Archive" (D-003's visuals). Archive and Jukebox were restyled through shared tokens/components, not rewritten.
+**What stays:** Archivo + JetBrains Mono (self-hosted); one new free font, **Caveat** (OFL), for handwritten notes; no gradients/shadows (disc shimmer excepted); photos in original colours (D-008).
+**What's dropped:** grain overlay, square corners, bracket links, difference-blend floating text (pills now have their own backgrounds).
+**Copying line:** layout + motion patterns are inspired by the reference; palette values, illustrations, copy, logo and fonts are our own.
 
 ---
 

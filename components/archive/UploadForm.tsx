@@ -12,7 +12,7 @@ type State =
   | { kind: "done" }
   | { kind: "error"; message: string };
 
-const field = "w-full border border-line bg-paper-dark px-3 py-3 text-base outline-none focus:border-ink";
+const field = "w-full rounded-2xl border-2 border-transparent bg-paper-dark px-4 py-3 text-base outline-none focus:border-ink";
 
 export function UploadForm({ demo }: { demo: boolean }) {
   const [prepared, setPrepared] = useState<PreparedImage | null>(null);
@@ -91,7 +91,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
   if (state.kind === "done") {
     return (
       <div className="flex flex-col gap-6">
-        <p className="font-display text-[length:var(--text-h1)]">#Pending</p>
+        <p className="font-display text-[length:var(--text-h1)]">Sent! 🎉</p>
         <p className="max-w-md leading-relaxed">
           Your photo is in the queue. It&apos;ll appear in the Archive with its own number once an
           organiser approves it.
@@ -99,7 +99,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/archive"
-            className="mono-label inline-flex min-h-11 items-center border border-ink bg-ink px-5 text-paper transition-colors hover:border-signal hover:bg-signal"
+            className="pill pill--ink h-12 cursor-pointer px-6"
           >
             Back to the archive
           </Link>
@@ -110,7 +110,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
               setPreview(null);
               setState({ kind: "idle" });
             }}
-            className="mono-label inline-flex min-h-11 cursor-pointer items-center border border-ink px-5 transition-colors hover:border-signal hover:text-signal"
+            className="pill pill--paper cursor-pointer border border-line"
           >
             Upload another
           </button>
@@ -124,7 +124,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       {demo && (
-        <p className="mono-label border border-signal px-3 py-2">
+        <p className="mono-label rounded-2xl bg-butter px-4 py-3">
           Demo mode: uploads switch on once Supabase is connected.
         </p>
       )}
@@ -136,13 +136,13 @@ export function UploadForm({ demo }: { demo: boolean }) {
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={busy}
-          className="halftone relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden border border-ink bg-paper-dark"
+          className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-tile)] border-2 border-dashed border-ink/25 bg-butter"
         >
           {preview ? (
             <img src={preview} alt="Selected photo preview" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <span className="mono-label bg-paper px-3 py-2">
-              {state.kind === "preparing" ? "Preparing photo…" : "[ Take or choose a photo ]"}
+            <span className="pill pill--ink">
+              {state.kind === "preparing" ? "Preparing photo…" : "Take or choose a photo"}
             </span>
           )}
         </button>
@@ -158,9 +158,9 @@ export function UploadForm({ demo }: { demo: boolean }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="mono-label self-start min-h-11 cursor-pointer hover:text-signal"
+            className="pill self-start cursor-pointer"
           >
-            [ Change photo ]
+            Change photo
           </button>
         )}
       </div>
@@ -196,7 +196,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
       </label>
 
       {state.kind === "error" && (
-        <p role="alert" className="mono-label border-l-2 border-signal pl-2">
+        <p role="alert" className="mono-label rounded-2xl bg-blush px-4 py-3">
           {state.message}
         </p>
       )}
@@ -204,7 +204,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
       <button
         type="submit"
         disabled={busy || !online || demo}
-        className="mono-label inline-flex min-h-12 cursor-pointer items-center justify-center border border-ink bg-ink px-6 text-paper transition-colors hover:border-signal hover:bg-signal disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink disabled:hover:bg-ink"
+        className="pill pill--ink h-12 cursor-pointer px-6 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink disabled:hover:bg-ink"
       >
         {!online ? "Offline" : state.kind === "uploading" ? "Uploading…" : "Submit to the archive"}
       </button>

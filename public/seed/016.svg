@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
-<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#111111" opacity="0.55"/></pattern></defs>
-<rect width="800" height="1000" fill="#F3F0E8"/>
+<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#17131C" opacity="0.35"/></pattern></defs>
+<rect width="800" height="1000" fill="#FF8A1F"/>
 <rect x="440.00000000000006" y="80" width="320" height="500" fill="url(#d)"/>
-<rect x="0" y="312.09552429117986" width="800" height="131.6333630109361" fill="#FF4A1C"/>
-<g font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" fill="#111111" letter-spacing="-7.04">
+<rect x="0" y="312.09552429117986" width="800" height="131.6333630109361" fill="#5A3DF2"/>
+<g font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" fill="#17131C" letter-spacing="-7.04">
 <text x="40" y="775.12" font-size="176">HELLO</text>
 <text x="40" y="930" font-size="176">WORLD</text>
 </g>
-<g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" fill="#111111" letter-spacing="1">
+<g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" fill="#17131C" letter-spacing="1">
 <text x="40" y="70">TECHITHON'27 / 016</text>
-<text x="760" y="70" text-anchor="end">11.12.26</text>
+<text x="760" y="70" text-anchor="end">DEMO</text>
 </g>
-<rect x="0.5" y="0.5" width="799" height="999" fill="none" stroke="#111111" stroke-opacity="0.15"/>
 </svg>

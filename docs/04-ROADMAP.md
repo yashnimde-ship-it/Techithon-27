@@ -39,3 +39,10 @@
 | Feature | Where | Notes |
 |---|---|---|
 | Jukebox: pick any 30 s from a YouTube link | `docs/06-JUKEBOX-SPEC.md` §7c | Visible YouTube player required; Data API key; ~½ day |
+
+## 4 Dec — Homepage + "Fest Pop" restyle (D-012)
+- [x] Design system rewritten (02-DESIGN-SYSTEM.md), CLAUDE.md rules updated, Caveat added
+- [x] Archive, Jukebox, forms and admin moved to pills / rounded tiles; seed posters recoloured
+- [x] Homepage: hero (flying objects), marquee, line-up drift, pinned "How it works" fan, play zone, word list, falling pills, Atharva, register teaser, FAQ, footer
+- [x] Lenis ↔ GSAP ScrollTrigger synced; reduced-motion = static
+- [ ] Replace PLACEHOLDER content in `lib/home/content.ts` (official dates, line-up, Atharva copy/photos)

@@ -254,7 +254,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
         );
       })}
 
-      <div className="blend mono-label pointer-events-none absolute bottom-16 left-4 z-10 flex flex-wrap gap-x-2 md:bottom-6 md:left-8 lg:left-12">
+      <div className="mono-label pointer-events-none absolute bottom-20 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-x-2 rounded-full bg-paper px-4 py-2 md:bottom-5 md:left-5">
         <span>#{padNumber(cur.number)}</span>
         <span>·</span>
         <span>{cur.name}</span>
@@ -267,7 +267,7 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
         <span>·</span>
         <span>{fmtDate(cur.createdAt)}</span>
       </div>
-      <p className="blend mono-sm pointer-events-none absolute right-4 bottom-16 z-10 uppercase md:right-8 md:bottom-6 lg:right-12">
+      <p className="mono-sm pointer-events-none absolute right-3 bottom-[8.5rem] z-10 rounded-full bg-paper px-3 py-2 uppercase md:right-5 md:bottom-5">
         {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
       </p>
     </div>

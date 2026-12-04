@@ -106,7 +106,7 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
         <p className="mono-sm uppercase text-muted">Keyboard: A approve · R reject (top item)</p>
       )}
       {error && (
-        <p role="alert" className="mono-label border-l-2 border-signal pl-2">
+        <p role="alert" className="mono-label rounded-2xl bg-blush px-4 py-3">
           {error}
         </p>
       )}
@@ -144,7 +144,7 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
                       type="button"
                       disabled={busy === item.id}
                       onClick={() => act(item, "approve")}
-                      className="mono-label min-h-11 flex-1 cursor-pointer border border-ink bg-ink text-paper transition-colors hover:border-signal hover:bg-signal disabled:opacity-50"
+                      className="pill pill--ink flex-1 cursor-pointer disabled:opacity-50"
                     >
                       Approve
                     </button>
@@ -152,7 +152,7 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
                       type="button"
                       disabled={busy === item.id}
                       onClick={() => act(item, "reject")}
-                      className="mono-label min-h-11 flex-1 cursor-pointer border border-ink transition-colors hover:border-signal hover:text-signal disabled:opacity-50"
+                      className="pill pill--paper cursor-pointer border border-line disabled:opacity-50"
                     >
                       Reject
                     </button>
@@ -162,7 +162,7 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
                     type="button"
                     disabled={busy === item.id}
                     onClick={() => act(item, "remove")}
-                    className="mono-label min-h-11 flex-1 cursor-pointer border border-ink transition-colors hover:border-signal hover:text-signal disabled:opacity-50"
+                    className="pill pill--paper cursor-pointer border border-line disabled:opacity-50"
                   >
                     Remove
                   </button>

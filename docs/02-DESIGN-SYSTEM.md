@@ -1,119 +1,80 @@
-# 02 — Design System: "Riso Archive"
+# 02 — Design System: "Fest Pop"
 
-> One visual language for **every** page: homepage, Archive, events, registration, games, admin.
+> One visual language for **every** page: homepage, Archive, Jukebox, events, registration, games, Wrapped, admin.
 > If a new component doesn't use these tokens, it's wrong.
+> Replaced "Riso Archive" on 4 Dec 2026 (D-012) after the team chose the homepage reference's loud, playful direction.
 
 ## The idea
 
-A tech fest presented like a **printed archive**: off-white paper, black ink, one loud signal colour, risograph-style grain and halftone, and monospace labels that make everything look catalogued (`#023`, `[ EVENTS ]`, `11.12.26`).
+A tech fest that feels like a party flyer: **flat, saturated colour fields, soft organic blobs, chunky type, pill buttons and handwritten side-notes**, with things flying, fanning and dropping as you scroll. The homepage reference (a book-club site) guides layout and motion only: no copied assets, illustrations, fonts, logo or copy.
 
-- From the inspiration site (197 Historias Ilustradas) we take: white space, monospace bracket navigation, numbered items, three ways to browse one collection.
-- What we add: a TECHITHON voice — huge, wide display type and a signal-orange accent.
-- **Photos stay as taken.** Archive photos are shown in their original colours (D-008). Consistency comes from the frame around them: paper background, mono numbering, hairlines and spacing.
-
-## Typography
-
-Two families only, both free on Google Fonts, loaded with `next/font/google`.
-
-| Role | Font | Usage |
-|---|---|---|
-| Display | **Archivo** (variable, use `wdth` 125 + weight 800–900) | TECHITHON wordmark, page titles, big numbers |
-| Body | **Archivo** (normal width, 400–500) | Paragraphs, descriptions |
-| Mono / UI | **JetBrains Mono** (400–500) | Nav, labels, numbers, buttons, metadata, forms |
-
-### Type scale (fluid)
-
-| Token | Size | Font | Use |
-|---|---|---|---|
-| `--text-hero` | `clamp(3.5rem, 14vw, 13rem)` | Archivo Expanded 900, `letter-spacing: -0.04em`, uppercase | TECHITHON'27 |
-| `--text-h1` | `clamp(2.25rem, 6vw, 4.5rem)` | Archivo Expanded 800 | Page titles |
-| `--text-h2` | `clamp(1.5rem, 3vw, 2.25rem)` | Archivo 700 | Section titles |
-| `--text-body` | `1rem` / 1.6 | Archivo 400 | Paragraphs |
-| `--text-mono` | `0.75rem` / 1.4, `letter-spacing: 0.04em`, uppercase | JetBrains Mono 500 | Labels, nav |
-| `--text-mono-sm` | `0.6875rem` | JetBrains Mono | Tile captions |
-
-Rules:
-- Labels and nav are **always uppercase mono**.
-- Numbers are **always mono and zero-padded**: `#007`, not `#7`.
-- Never more than one display-size heading per screen.
-
-## Colour
+## Colour (flat only, no gradients)
 
 | Token | Hex | Use |
 |---|---|---|
-| `--paper` | `#F3F0E8` | Page background (warm off-white, not pure white) |
-| `--ink` | `#111111` | Text, lines |
-| `--signal` | `#FF4A1C` | The one accent: active states, CTAs, hover bars, live dots |
-| `--muted` | `#8A867D` | Secondary text, disabled |
-| `--line` | `#11111122` | Hairline borders and grid lines |
-| `--paper-dark` | `#E7E2D6` | Card / input backgrounds |
+| `--paper` | `#FFFBF2` | Page background (warm white) |
+| `--paper-dark` | `#F4EDE0` | Inputs, image placeholders |
+| `--ink` | `#17131C` | Text, ink pills |
+| `--muted` | `#6F6877` | Secondary text |
+| `--sun` | `#FFC93C` | Hero, mobile menu, pill hover |
+| `--butter` | `#FFE59A` | Default pill, light blob layer |
+| `--tangerine` | `#FF8A1F` | **CTA** (Register), deep blob layer |
+| `--pink` | `#FF2E8B` | Accent (`--signal`), hot section |
+| `--blush` | `#FFD8EF` | Soft section background |
+| `--grape` | `#5A3DF2` | Handwritten notes, tags |
+| `--lilac` | `#B8A6FF` | Tags, cards |
+| `--sky` | `#7EE6EF` | Section background, tags |
+| `--mint` | `#3FD394` | Tags, success |
+| `--cherry` | `#D7193F` | Tags, errors |
 
 Rules:
-- Signal orange covers **≤ 5 % of any screen**. It's punctuation, not paint.
-- No gradients. No drop shadows. Depth comes from overlap, grain and motion.
-- Hover state for list rows = **ink bar with paper text** (inverted), exactly like a printer's highlight.
-- Check contrast: ink on paper passes AA. Signal on paper is for **large text and accents only**, never small body text.
+- Each section owns **one** background colour; cards inside use 2–3 others.
+- Ink text on every colour above (all pass AA for large text; body text stays on paper, butter, sun, blush or sky).
+- **No gradients, no drop shadows.** Exception: the Jukebox disc shimmer (D-010).
 
-## Art style
+## Typography
 
-| Element | Treatment |
+| Role | Font | Style |
+|---|---|---|
+| Display | **Archivo** (variable) | weight 900, width 112 %, tracking −0.045em, line-height 0.88, sentence case (`.font-display`) |
+| UI / body | Archivo | 400–650 (`.mono-label` = UI label, 650) |
+| Metadata | **JetBrains Mono** | numbers, dates, counters (`.mono-sm`) |
+| Side-notes | **Caveat** (variable, OFL) | handwritten grape notes (`.hand`) |
+
+All self-hosted in `app/fonts/` (D-006).
+
+Scale: `--text-hero clamp(3.25rem, 10.5vw, 10rem)`, `--text-h1 clamp(2.5rem, 7vw, 6rem)`, `--text-h2 clamp(1.75rem, 4vw, 3rem)`.
+
+## Shape
+
+| Element | Spec |
 |---|---|
-| Grain | A fixed full-screen SVG noise overlay at ~6–8 % opacity, `pointer-events: none`, on every page |
-| Photos | Original colours, no filters. Hover = caption turns signal orange |
-| Halftone | Dot pattern (CSS `radial-gradient`) for section backgrounds and the hero, used sparingly |
-| Icons | None, or simple 1.5 px line icons in ink. Prefer text labels in brackets: `[ UPLOAD ]` |
-| Illustrations | No stock illustrations. Use typography, photos and halftone shapes only |
-| Borders | 1 px `--line` hairlines; tiles have no rounded corners (`border-radius: 0`) |
-| Event posters (later) | Paper/ink + one signal-orange shape; title in Archivo Expanded |
+| Pills | `border-radius: 9999px`, height 40 px (48 px for primary CTAs), padding 0 16 px, weight 650 |
+| Section cards | `--radius-card` 2.75 rem, inset 8–16 px from the viewport edge |
+| Tiles / photos / event cards | `--radius-tile` 1.25 rem |
+| Blobs | Hand-drawn SVG paths (`components/home/Blobs.tsx`), flat fills, 2–3 layers per section |
 
 ## Components
 
 | Component | Spec |
 |---|---|
-| `BracketLink` | `[ GRID ]` in mono. Active = underlined + ink. Hover = signal colour |
-| `MonoLabel` | `#023 · YASH · ROBO RACE`; dot separator `·` |
-| `Button` | Mono uppercase, 1 px ink border, no radius, 44 px min height. Primary = ink fill / paper text; hover = signal fill |
-| `Field` | Paper-dark background, 1 px line border, mono label above, 16 px input text (stops iOS zoom) |
-| `Tile` | Image (original colours) + mono caption above-left: `023.  Yash Nimde` |
-| `LiveDot` | 8 px signal circle pulsing, next to "LIVE" for realtime areas |
-| `Nav` | Top bar: wordmark left, bracket links centre, `[ REGISTER ]` right; mono everywhere |
-
-## Spacing & layout
-
-- 4 px base: `4, 8, 12, 16, 24, 32, 48, 64, 96, 128`.
-- Page gutter: `16 px` mobile, `32 px` tablet, `48 px` desktop.
-- 12-column grid on desktop, 4 on mobile.
-- Tap targets ≥ 44 × 44 px.
+| `Pill` / `BracketLink` / `BracketButton` | `.pill` (butter) · `.pill--cta` (tangerine → pink on hover) · `.pill--ink` · `.pill--paper`. Active/pressed = ink |
+| `Nav` | Paper wordmark pill (left), pill links (centre, desktop), page slot + **Register →** CTA (right); mobile: `Menu` → sun sheet with big display links |
+| Tag | Tiny pill in a palette colour on cards: `Coding`, `Robotics`… |
+| Event card | Rounded tile in a palette colour, poster/art on top, tags, display title, 2-line blurb; slight random tilt |
+| Note | `.hand` text in grape, rotated −4°…4°, beside headings |
 
 ## Motion
 
 | Token | Value | Use |
 |---|---|---|
-| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Everything entering |
-| `--dur-fast` | 200 ms | Hover, colour |
-| `--dur-base` | 400 ms | Reveals |
-| `--dur-slow` | 800 ms | Page intros |
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances |
+| `--ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Pills/tags landing |
+| Lenis | lerp 0.1 | Smooth scroll (wired to GSAP ScrollTrigger) |
 
-- Grid intro: tiles scale from 0.8 + fade, staggered **outward from the centre**.
-- List hover preview follows the cursor with GSAP `quickTo` (lag ≈ 0.15 s).
-- Gallery: each full-screen image reveals with a `clip-path` wipe.
-- **Respect `prefers-reduced-motion`:** disable stagger, Lenis and wipes; keep fades.
+Homepage patterns (GSAP ScrollTrigger): hero objects fly/rotate on scroll; event cards drift in a tilted row; "How it works" cards fan out from a stack; big word list reveals line by line; feature pills drop in and bounce; section cards scale up slightly as they enter.
+**`prefers-reduced-motion`:** no scroll-linked transforms, everything static and visible.
 
-## CSS tokens (drop into `styles/globals.css`)
+## CSS tokens
 
-```css
-:root {
-  --paper: #F3F0E8;
-  --paper-dark: #E7E2D6;
-  --ink: #111111;
-  --signal: #FF4A1C;
-  --muted: #8A867D;
-  --line: #11111122;
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 200ms;
-  --dur-base: 400ms;
-  --dur-slow: 800ms;
-}
-
-```
+See the top of `app/globals.css` (`:root` and `@theme inline`). Tailwind exposes every colour as `bg-sun`, `text-grape`, etc.

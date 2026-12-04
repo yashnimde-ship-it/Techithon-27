@@ -87,7 +87,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       onBlur={() => !query && setSearchOpen(false)}
       placeholder="NAME, #, EVENT"
       aria-label="Search the archive"
-      className="mono-label h-9 w-28 border-b border-paper bg-transparent px-1 outline-none placeholder:text-paper/60 sm:w-44 md:w-56"
+      className="mono-label h-10 w-32 rounded-full bg-paper px-4 outline-none placeholder:text-muted focus:ring-2 focus:ring-ink sm:w-44 md:w-56"
       style={{ fontSize: 16 }}
     />
   ) : (
@@ -112,13 +112,13 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
 
   return (
     <>
-      {/* View switcher: top centre on desktop, bottom centre on phones (thumb reach) */}
+      {/* View switcher: floating dock, bottom centre (thumb reach on phones) */}
       <nav
         aria-label="Archive views"
-        className="blend fixed inset-x-0 bottom-3 z-50 mx-auto flex w-max items-center gap-2 md:top-0 md:bottom-auto"
+        className="fixed inset-x-0 bottom-4 z-50 mx-auto flex w-max items-center gap-1 rounded-full bg-paper p-1"
       >
         {VIEWS.map((v) => (
-          <BracketButton key={v} active={view === v} onClick={() => setView(v)}>
+          <BracketButton key={v} active={view === v} onClick={() => setView(v)} className="capitalize">
             {v}
           </BracketButton>
         ))}
@@ -127,24 +127,24 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       {navSlot && createPortal(searchUI, navSlot)}
 
       {/* Toolbar */}
-      <div className="blend pointer-events-none fixed inset-x-0 top-11 z-40 flex items-start justify-between gap-4 px-4 md:px-8 lg:px-12">
+      <div className="pointer-events-none fixed inset-x-0 top-16 z-40 flex items-start justify-between gap-4 px-3 md:top-[4.5rem] md:px-5">
         <div className="pointer-events-auto flex flex-col items-start gap-1">
           <button
             type="button"
             onClick={() => setFiltersOpen((o) => !o)}
             aria-expanded={filtersOpen}
-            className="mono-label min-h-11 cursor-pointer text-left transition-colors hover:text-signal"
+            className="pill pill--paper cursor-pointer"
           >
-            Filters [{filtersOpen ? "−" : "+"}]
-            {event && <span className="text-signal"> · {eventName(event)}</span>}
+            Filters {filtersOpen ? "−" : "+"}
+            {event && <span className="text-pink">· {eventName(event)}</span>}
           </button>
           {filtersOpen && (
-            <ul className="flex flex-col pr-3">
+            <ul className="flex flex-col rounded-[var(--radius-tile)] bg-paper p-3">
               <li>
                 <button
                   type="button"
                   onClick={() => setEvent(null)}
-                  className={`mono-label min-h-9 cursor-pointer hover:text-signal ${event === null ? "underline underline-offset-4" : "text-muted"}`}
+                  className={`mono-label min-h-9 cursor-pointer text-left hover:text-pink ${event === null ? "underline underline-offset-4" : "text-muted"}`}
                 >
                   All entries ({photos.length})
                 </button>
@@ -157,7 +157,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
                       type="button"
                       onClick={() => setEvent(e.slug)}
                       disabled={count === 0}
-                      className={`mono-label min-h-9 cursor-pointer hover:text-signal disabled:cursor-default disabled:opacity-40 disabled:hover:text-inherit ${event === e.slug ? "underline underline-offset-4" : "text-muted"}`}
+                      className={`mono-label min-h-9 cursor-pointer text-left hover:text-pink disabled:cursor-default disabled:opacity-40 disabled:hover:text-inherit ${event === e.slug ? "underline underline-offset-4" : "text-muted"}`}
                     >
                       {e.name} ({count})
                     </button>
@@ -171,8 +171,8 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       </div>
 
       {demo && view !== "gallery" && (
-        <p className="blend mono-sm pointer-events-none fixed bottom-16 left-4 z-40 uppercase md:bottom-4 md:left-8 lg:left-12">
-          Demo posters · <Link href="/archive/upload" className="pointer-events-auto underline underline-offset-4 hover:text-signal">be the first to upload</Link>
+        <p className="mono-sm pointer-events-none fixed bottom-20 left-3 z-40 rounded-full bg-paper px-3 py-2 uppercase md:bottom-5 md:left-5">
+          Demo posters · <Link href="/archive/upload" className="pointer-events-auto underline underline-offset-4 hover:text-pink">be the first to upload</Link>
         </p>
       )}
 
@@ -199,7 +199,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       {toast && (
         <div
           role="status"
-          className="mono-label fixed right-4 bottom-16 z-50 flex items-center gap-2 bg-ink px-3 py-2 text-paper md:right-8 md:bottom-6"
+          className="mono-label fixed right-3 bottom-20 z-50 flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-paper md:right-8 md:bottom-6"
         >
           <span className="live-dot" aria-hidden="true" />
           New entry #{padNumber(toast.number)} · {toast.name}

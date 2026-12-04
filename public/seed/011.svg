@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
-<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#F3F0E8" opacity="0.55"/></pattern></defs>
-<rect width="800" height="1000" fill="#111111"/>
+<defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#17131C" opacity="0.35"/></pattern></defs>
+<rect width="800" height="1000" fill="#FFD8EF"/>
 <rect x="440.00000000000006" y="80" width="320" height="500" fill="url(#d)"/>
-<polygon points="346.32051070515087,121.30275062159765 528.4183773176829,449.07891052415545 164.22264409261876,449.07891052415545" fill="#FF4A1C"/>
-<g font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" fill="#F3F0E8" letter-spacing="-7.04">
+<polygon points="346.32051070515087,121.30275062159765 528.4183773176829,449.07891052415545 164.22264409261876,449.07891052415545" fill="#FF8A1F"/>
+<g font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" fill="#17131C" letter-spacing="-7.04">
 <text x="40" y="775.12" font-size="176">MOTOR</text>
 <text x="40" y="930" font-size="176">LOGIC</text>
 </g>
-<g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" fill="#F3F0E8" letter-spacing="1">
+<g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="20" fill="#17131C" letter-spacing="1">
 <text x="40" y="70">TECHITHON'27 / 011</text>
-<text x="760" y="70" text-anchor="end">11.12.26</text>
+<text x="760" y="70" text-anchor="end">DEMO</text>
 </g>
-<rect x="0.5" y="0.5" width="799" height="999" fill="none" stroke="#E7E2D6" stroke-opacity="0.15"/>
 </svg>

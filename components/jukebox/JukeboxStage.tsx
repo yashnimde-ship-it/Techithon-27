@@ -347,14 +347,14 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
     <>
       {navSlot &&
         createPortal(
-          <Link href="/jukebox/add" className="mono-label inline-flex min-h-11 items-center gap-1 whitespace-nowrap">
-            <span aria-hidden="true">[</span>+ Add song<span aria-hidden="true">]</span>
+          <Link href="/jukebox/add" className="pill pill--ink">
+            + Add song
           </Link>,
           navSlot,
         )}
 
       {/* Sort switch, same slot as the Archive view switcher */}
-      <nav aria-label="Sort discs" className="blend fixed inset-x-0 bottom-3 z-[300] mx-auto flex w-max items-center gap-2 md:top-0 md:bottom-auto">
+      <nav aria-label="Sort discs" className="fixed inset-x-0 bottom-4 z-[300] mx-auto flex w-max items-center gap-1 rounded-full bg-paper p-1">
         <BracketButton active={sort === "new"} onClick={() => { setSort("new"); go(0); }}>Newest</BracketButton>
         <BracketButton active={sort === "top"} onClick={() => { setSort("top"); go(0); }}>Top voted</BracketButton>
       </nav>
@@ -370,7 +370,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
         role="region"
         aria-roledescription="carousel"
         aria-label={`Fest Jukebox. ${activeSong.title} by ${activeSong.artist}, ${active + 1} of ${n}. Use left and right arrow keys to browse, Enter to play, Space to flip the disc.`}
-        className="fixed inset-0 cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
+        className="fixed inset-0 cursor-grab touch-none overflow-hidden bg-blush select-none active:cursor-grabbing"
       >
         {mounted.map((i) => (
           <div
@@ -398,7 +398,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
       <section
         key={activeSong.id}
         aria-live="polite"
-        className="rise pointer-events-none fixed top-12 left-4 z-[200] w-[min(20rem,calc(100vw-2rem))] md:top-14 md:left-8 lg:left-12"
+        className="rise pointer-events-none fixed top-16 left-3 z-[200] w-[min(21rem,calc(100vw-1.5rem))] rounded-[var(--radius-tile)] bg-paper p-4 md:top-[4.75rem] md:left-5"
       >
         <h1
           className="font-display mb-2 break-words"
@@ -414,7 +414,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
             ...(activeSong.dedication ? [["For", activeSong.dedication]] : []),
             ["Disc", `#${padNumber(activeSong.number)}`],
           ].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 border-t border-ink py-1">
+            <div key={k} className="flex justify-between gap-4 border-t border-line py-1.5">
               <dt className="text-muted">{k}</dt>
               <dd className="text-right normal-case">{v}</dd>
             </div>
@@ -425,16 +425,16 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
       {/* Controls under the disc (the reference's two quote columns) */}
       <div
         key={`c-${activeSong.id}`}
-        className="rise fixed inset-x-0 bottom-14 z-[200] mx-auto flex w-max items-start gap-10 md:bottom-8 md:gap-16"
+        className="rise fixed inset-x-0 bottom-20 z-[200] mx-auto flex w-max items-start gap-6 md:gap-10"
       >
         <div className="flex flex-col items-center gap-1 text-center">
           <button
             type="button"
             onClick={() => vote(activeSong)}
             aria-pressed={hasVoted}
-            className="mono-label min-h-11 cursor-pointer px-2 transition-opacity hover:opacity-60"
+            className={`pill h-12 cursor-pointer px-5 text-base ${hasVoted ? "!bg-pink !text-paper" : "pill--paper"}`}
           >
-            [ {hasVoted ? "♥" : "♡"} {activeSong.votes} ]
+            {hasVoted ? "♥" : "♡"} {activeSong.votes}
           </button>
           <span className="mono-sm uppercase text-muted">{hasVoted ? "You voted" : "Vote for DJ night"}</span>
         </div>
@@ -442,13 +442,13 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
           <button
             type="button"
             onClick={() => play(activeSong)}
-            className="mono-label min-h-11 cursor-pointer px-2 transition-opacity hover:opacity-60"
+            className="pill pill--ink h-12 cursor-pointer px-5 text-base"
           >
             {activeSong.demo
-              ? "[ ▶ Play 0:30 ]"
+              ? "▶ Play 0:30"
               : activeSong.source === "spotify" || !activeSong.preview
-              ? spotifyId === activeSong.externalId ? "[ × Close player ]" : "[ ▶ Open in Spotify ]"
-              : isPlaying ? `[ ❚❚ 0:${String(remaining).padStart(2, "0")} ]` : "[ ▶ Play 0:30 ]"}
+              ? spotifyId === activeSong.externalId ? "× Close player" : "▶ Open in Spotify"
+              : isPlaying ? `❚❚ 0:${String(remaining).padStart(2, "0")}` : "▶ Play 0:30"}
           </button>
           {activeSong.source === "itunes" && activeSong.externalUrl ? (
             <a
@@ -465,10 +465,10 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
         </div>
       </div>
 
-      <p className="blend mono-sm pointer-events-none fixed right-4 bottom-4 z-[200] hidden uppercase md:right-8 md:block lg:right-12">
+      <p className="mono-sm pointer-events-none fixed right-5 bottom-5 z-[200] hidden rounded-full bg-paper px-3 py-2 uppercase md:block">
         {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
       </p>
-      <p className="blend mono-sm pointer-events-none fixed bottom-4 left-4 z-[200] hidden uppercase md:left-8 md:block lg:left-12">
+      <p className="mono-sm pointer-events-none fixed bottom-5 left-5 z-[200] hidden rounded-full bg-paper px-3 py-2 uppercase md:block">
         {demo ? "Demo discs · " : ""}← → browse · enter play · space flip
       </p>
 
@@ -495,7 +495,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
       />
 
       {toast && (
-        <div role="status" className="mono-label fixed top-14 right-4 z-[300] flex items-center gap-2 bg-ink px-3 py-2 text-paper md:right-8 lg:right-12">
+        <div role="status" className="mono-label fixed top-14 right-4 z-[300] flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-paper md:right-8 lg:right-12">
           <span className="live-dot" aria-hidden="true" />
           {toast}
         </div>

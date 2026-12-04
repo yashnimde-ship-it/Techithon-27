@@ -17,7 +17,7 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
 
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return (
-      <p className="mono-label max-w-md border-l-2 border-signal pl-2">
+      <p className="mono-label max-w-md rounded-2xl bg-blush px-4 py-3">
         Demo mode: connect Supabase (see .env.example and docs/01-ARCHITECTURE.md) to moderate uploads.
       </p>
     );

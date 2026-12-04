@@ -36,7 +36,7 @@ export function ListView({ photos, freshId }: { photos: Photo[]; freshId: string
   }, [canHover]);
 
   return (
-    <main className="px-4 pt-32 pb-28 md:px-8 md:pb-16 lg:px-12">
+    <main className="px-3 pt-32 pb-28 md:px-5">
       <ol className="mx-auto flex max-w-3xl flex-col" onPointerLeave={() => setHovered(null)}>
         {photos.map((p) => {
           const ev = eventName(p.eventSlug);
@@ -47,8 +47,8 @@ export function ListView({ photos, freshId }: { photos: Photo[]; freshId: string
                 onPointerEnter={() => setHovered(p)}
                 onFocus={() => setHovered(p)}
                 onBlur={() => setHovered(null)}
-                className={`mono-label grid min-h-11 grid-cols-[3.5rem_1fr_auto] items-center gap-3 px-2 py-1 transition-colors duration-200 hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none sm:grid-cols-[4rem_1fr_10rem] ${
-                  p.id === freshId ? "bg-signal text-paper" : ""
+                className={`mono-label grid min-h-12 grid-cols-[3.5rem_1fr_auto] items-center gap-3 rounded-full px-4 py-1 transition-colors duration-200 hover:bg-sun focus-visible:bg-sun focus-visible:outline-none sm:grid-cols-[4rem_1fr_10rem] ${
+                  p.id === freshId ? "bg-pink text-paper" : ""
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -59,7 +59,7 @@ export function ListView({ photos, freshId }: { photos: Photo[]; freshId: string
                       width={28}
                       height={28}
                       loading="lazy"
-                      className="size-7 object-cover"
+                      className="size-7 rounded-lg object-cover"
                     />
                   )}
                   {padNumber(p.number)}
@@ -85,7 +85,7 @@ export function ListView({ photos, freshId }: { photos: Photo[]; freshId: string
               alt=""
               width={hovered.width}
               height={hovered.height}
-              className="block h-auto w-full"
+              className="block h-auto w-full rounded-[var(--radius-tile)]"
             />
           )}
         </div>

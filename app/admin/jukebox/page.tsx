@@ -15,7 +15,7 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
   await connection(); // per-request only: auth cookies, timestamps, live queue
   const { error } = await searchParams;
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return <p className="mono-label max-w-md border-l-2 border-signal pl-2">Demo mode: connect Supabase to moderate songs.</p>;
+    return <p className="mono-label max-w-md rounded-2xl bg-blush px-4 py-3">Demo mode: connect Supabase to moderate songs.</p>;
   }
   const email = await getAdminEmail();
   if (!email) {

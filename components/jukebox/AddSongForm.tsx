@@ -8,7 +8,7 @@ import { BracketButton } from "@/components/ui/BracketLink";
 type Mode = "search" | "spotify";
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "done"; duplicate?: number } | { kind: "error"; message: string };
 
-const field = "w-full border border-line bg-paper-dark px-3 py-3 text-base outline-none focus:border-ink";
+const field = "w-full rounded-2xl border-2 border-transparent bg-paper-dark px-4 py-3 text-base outline-none focus:border-ink";
 
 export function AddSongForm({ demo }: { demo: boolean }) {
   const [mode, setMode] = useState<Mode>("search");
@@ -102,14 +102,14 @@ export function AddSongForm({ demo }: { demo: boolean }) {
   if (status.kind === "done") {
     return (
       <div className="flex flex-col gap-6">
-        <p className="font-display text-[length:var(--text-h1)]">{status.duplicate ? "+1 vote" : "#Pending"}</p>
+        <p className="font-display text-[length:var(--text-h1)]">{status.duplicate ? "+1 vote" : "Sent! 🎶"}</p>
         <p className="max-w-md leading-relaxed">
           {status.duplicate
             ? `That song is already disc #${String(status.duplicate).padStart(3, "0")}, so we counted it as your vote.`
             : "Your disc is in the queue. It appears on the wall once an organiser approves it."}
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/jukebox" className="mono-label inline-flex min-h-11 items-center border border-ink bg-ink px-5 text-paper transition-colors hover:border-signal hover:bg-signal">
+          <Link href="/jukebox" className="pill pill--ink h-12 cursor-pointer px-6">
             Back to the jukebox
           </Link>
           <button
@@ -121,7 +121,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
               setLink("");
               setStatus({ kind: "idle" });
             }}
-            className="mono-label inline-flex min-h-11 cursor-pointer items-center border border-ink px-5 transition-colors hover:border-signal hover:text-signal"
+            className="pill pill--paper cursor-pointer border border-line"
           >
             Add another
           </button>
@@ -133,7 +133,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
   return (
     <div className="flex flex-col gap-6">
       {demo && (
-        <p className="mono-label border border-signal px-3 py-2">Demo mode: adding songs switches on once Supabase is connected.</p>
+        <p className="mono-label rounded-2xl bg-butter px-4 py-3">Demo mode: adding songs switches on once Supabase is connected.</p>
       )}
 
       <p className="mono-sm uppercase text-muted">Up to 2 songs per person · duplicates count as a vote</p>
@@ -181,7 +181,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
                     setPicked(t);
                     setArtist(t.artist);
                   }}
-                  className="mono-label min-h-11 cursor-pointer border border-ink px-3 hover:border-signal hover:text-signal"
+                  className="pill pill--paper cursor-pointer border border-line"
                 >
                   Pick
                 </button>
@@ -212,7 +212,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
             type="button"
             disabled={!link.trim() || status.kind === "busy"}
             onClick={resolveLink}
-            className="mono-label inline-flex min-h-11 cursor-pointer items-center justify-center border border-ink px-5 hover:border-signal hover:text-signal disabled:cursor-not-allowed disabled:opacity-40"
+            className="pill pill--paper cursor-pointer border border-line disabled:cursor-not-allowed disabled:opacity-40"
           >
             {status.kind === "busy" ? "Reading link…" : "Find song"}
           </button>
@@ -221,7 +221,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
 
       {picked && (
         <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
-          <div className="flex items-center gap-4 border border-ink p-3">
+          <div className="flex items-center gap-4 rounded-2xl bg-butter p-3">
             <img src={picked.cover} alt="" width={72} height={72} className="size-18 shrink-0 object-cover" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{picked.title}</p>
@@ -259,13 +259,13 @@ export function AddSongForm({ demo }: { demo: boolean }) {
           </label>
 
           {status.kind === "error" && (
-            <p role="alert" className="mono-label border-l-2 border-signal pl-2">{status.message}</p>
+            <p role="alert" className="mono-label rounded-2xl bg-blush px-4 py-3">{status.message}</p>
           )}
 
           <button
             type="submit"
             disabled={status.kind === "busy" || demo}
-            className="mono-label inline-flex min-h-12 cursor-pointer items-center justify-center border border-ink bg-ink px-6 text-paper transition-colors hover:border-signal hover:bg-signal disabled:cursor-not-allowed disabled:opacity-40"
+            className="pill pill--ink h-12 cursor-pointer px-6 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {status.kind === "busy" ? "Adding…" : "Add my disc"}
           </button>
@@ -273,7 +273,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
       )}
 
       {!picked && status.kind === "error" && (
-        <p role="alert" className="mono-label border-l-2 border-signal pl-2">{status.message}</p>
+        <p role="alert" className="mono-label rounded-2xl bg-blush px-4 py-3">{status.message}</p>
       )}
 
       <audio ref={audioRef} preload="none" onEnded={() => setPreviewing(null)} />

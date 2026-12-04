@@ -280,7 +280,7 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
           >
             <span className="mono-sm mb-1.5 flex gap-3 truncate uppercase">
               <span>{padNumber(photo.number)}.</span>
-              <span className="truncate transition-colors group-hover:text-signal">{photo.name}</span>
+              <span className="truncate transition-colors group-hover:text-pink">{photo.name}</span>
             </span>
             <img
               src={photo.thumb}
@@ -290,13 +290,13 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
               loading="lazy"
               decoding="async"
               draggable={false}
-              className="block bg-paper-dark object-cover transition-opacity duration-200 group-hover:opacity-90"
+              className="block rounded-[var(--radius-tile)] bg-paper-dark object-cover transition-transform duration-300 group-hover:-rotate-2 group-hover:scale-[1.03]"
               style={{ width: w, height: h }}
             />
           </Link>
         ))}
       </div>
-      <p className="blend mono-sm pointer-events-none fixed right-4 bottom-16 z-40 hidden uppercase md:right-8 md:bottom-4 md:block lg:right-12">
+      <p className="mono-sm pointer-events-none fixed right-5 bottom-5 z-40 hidden rounded-full bg-paper px-3 py-2 uppercase md:block">
         Drag to explore · {photos.length} entries
       </p>
     </div>

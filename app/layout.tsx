@@ -12,6 +12,12 @@ const archivo = localFont({
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
+const caveat = localFont({
+  src: "./fonts/Caveat-Variable.woff2",
+  variable: "--font-caveat",
+  weight: "400 700",
+});
+
 const jetbrains = localFont({
   src: "./fonts/JetBrainsMono-Variable.woff2",
   variable: "--font-jetbrains",
@@ -28,17 +34,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f0e8",
+  themeColor: "#fffbf2",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable} ${caveat.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <LenisProvider />
         <Nav />
         {children}
-        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );
