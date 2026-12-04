@@ -47,7 +47,13 @@ export async function POST(request: Request) {
     return fail(400, "Invalid image dimensions.");
   }
 
-  const supabase = createAdminClient();
+  let supabase: ReturnType<typeof createAdminClient>;
+  try {
+    supabase = createAdminClient();
+  } catch (e) {
+    console.error("[upload]", (e as Error).message);
+    return fail(500, process.env.NODE_ENV === "development" ? (e as Error).message : "Uploads are misconfigured.");
+  }
   const id = crypto.randomUUID();
   const pathFull = `${id}/full.${EXT[full.type]}`;
   const pathThumb = `${id}/thumb.${EXT[thumb.type]}`;
