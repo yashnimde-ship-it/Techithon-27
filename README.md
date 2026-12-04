@@ -16,10 +16,28 @@ Our entry for the TECHITHON'27 website development competition (50th Project Fri
 | [`docs/05-DECISIONS.md`](docs/05-DECISIONS.md) | Why we chose what we chose |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for AI coding agents |
 
-## Run locally (after Day 1 scaffold)
+## Run locally
 
 ```bash
-cp .env.example .env.local   # fill in Supabase keys
 npm install
-npm run dev
+npm run dev          # http://localhost:3000 — runs in demo mode with seeded posters
 ```
+
+### Connect Supabase (turns on uploads, moderation, realtime)
+
+1. Create a project at supabase.com, region **South Asia (Mumbai)**.
+2. **SQL Editor** → paste and run `supabase/migrations/20261204000000_archive.sql`.
+3. **Authentication → URL Configuration**: Site URL = your Vercel URL; add `http://localhost:3000/auth/callback` and `https://<your-vercel-url>/auth/callback` to Redirect URLs.
+4. `cp .env.example .env.local` and fill in URL, anon key, service role key (Project Settings → API) and `ADMIN_EMAILS` (comma-separated organiser emails).
+5. Restart `npm run dev`. Upload at `/archive/upload`, approve at `/admin/archive`.
+
+On Vercel, add the same four env vars under Project → Settings → Environment Variables.
+
+## Routes
+
+| Route | What |
+|---|---|
+| `/archive` | The Archive: `?view=grid` (drag), `list`, `gallery` |
+| `/archive/[number]` | Single entry |
+| `/archive/upload` | Upload form (mobile-first) |
+| `/admin/archive` | Moderation (magic link, allowlisted emails) |

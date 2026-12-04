@@ -1,0 +1,130 @@
+[
+  {
+    "number": 1,
+    "file": "/seed/001.svg",
+    "width": 800,
+    "height": 1000,
+    "event": "code-sprint",
+    "title": "CODE SPRINT"
+  },
+  {
+    "number": 2,
+    "file": "/seed/002.svg",
+    "width": 800,
+    "height": 800,
+    "event": "robo-race",
+    "title": "ROBO RACE"
+  },
+  {
+    "number": 3,
+    "file": "/seed/003.svg",
+    "width": 960,
+    "height": 640,
+    "event": "hack-24",
+    "title": "HACK 24"
+  },
+  {
+    "number": 4,
+    "file": "/seed/004.svg",
+    "width": 800,
+    "height": 1100,
+    "event": "tech-quiz",
+    "title": "TECH QUIZ"
+  },
+  {
+    "number": 5,
+    "file": "/seed/005.svg",
+    "width": 800,
+    "height": 900,
+    "event": "gaming-arena",
+    "title": "GAME ARENA"
+  },
+  {
+    "number": 6,
+    "file": "/seed/006.svg",
+    "width": 800,
+    "height": 1000,
+    "event": "design-duel",
+    "title": "DESIGN DUEL"
+  },
+  {
+    "number": 7,
+    "file": "/seed/007.svg",
+    "width": 800,
+    "height": 800,
+    "event": "campus",
+    "title": "ATHARVA CAMPUS"
+  },
+  {
+    "number": 8,
+    "file": "/seed/008.svg",
+    "width": 960,
+    "height": 640,
+    "event": "hack-24",
+    "title": "BUILD BREAK"
+  },
+  {
+    "number": 9,
+    "file": "/seed/009.svg",
+    "width": 800,
+    "height": 1100,
+    "event": "campus",
+    "title": "SIGNAL NOISE"
+  },
+  {
+    "number": 10,
+    "file": "/seed/010.svg",
+    "width": 800,
+    "height": 900,
+    "event": "code-sprint",
+    "title": "DEBUG MODE"
+  },
+  {
+    "number": 11,
+    "file": "/seed/011.svg",
+    "width": 800,
+    "height": 1000,
+    "event": "robo-race",
+    "title": "MOTOR LOGIC"
+  },
+  {
+    "number": 12,
+    "file": "/seed/012.svg",
+    "width": 800,
+    "height": 800,
+    "event": "design-duel",
+    "title": "PIXEL PUSH"
+  },
+  {
+    "number": 13,
+    "file": "/seed/013.svg",
+    "width": 960,
+    "height": 640,
+    "event": "tech-quiz",
+    "title": "BUZZER ROUND"
+  },
+  {
+    "number": 14,
+    "file": "/seed/014.svg",
+    "width": 800,
+    "height": 1100,
+    "event": "gaming-arena",
+    "title": "LAN PARTY"
+  },
+  {
+    "number": 15,
+    "file": "/seed/015.svg",
+    "width": 800,
+    "height": 900,
+    "event": "hack-24",
+    "title": "NIGHT SHIFT"
+  },
+  {
+    "number": 16,
+    "file": "/seed/016.svg",
+    "width": 800,
+    "height": 1000,
+    "event": "campus",
+    "title": "HELLO WORLD"
+  }
+]

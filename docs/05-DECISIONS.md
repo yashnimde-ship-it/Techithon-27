@@ -37,3 +37,20 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 | Supabase | Inactivity pause | | |
 | Vercel Hobby | Bandwidth / function invocations | | |
 | Resend | Emails per day | | |
+
+---
+
+### D-005 · Plain `<img>` instead of `next/image` for archive photos
+**Date:** 4 Dec 2026
+**Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
+**Why:** Photos are already compressed to WebP on the phone (full ≈1600 px, thumb ≈480 px), so server-side optimisation adds little. It also keeps us clear of the Vercel Hobby image-optimisation quota during the demo.
+
+### D-006 · Self-hosted fonts via `next/font/local`
+**Date:** 4 Dec 2026
+**Decision:** Archivo (variable, wght + wdth) and JetBrains Mono (variable) are shipped as woff2 files in `app/fonts/` (OFL licence files alongside).
+**Why:** Builds don't depend on reaching Google Fonts (they failed in a sandboxed build), and `font-stretch: 125%` for the display style needs the width axis, which the self-hosted file includes.
+
+### D-007 · Demo mode on seeded posters
+**Date:** 4 Dec 2026
+**Decision:** Without Supabase env vars (or with zero approved photos) the Archive shows 16 generated typographic posters (`scripts/make-seed-posters.mjs` → `public/seed/`). Uploads and moderation show a "demo mode" notice.
+**Why:** The site always looks complete, the wall is never empty on day one, and anyone can clone and run it with no setup.

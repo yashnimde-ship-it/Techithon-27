@@ -69,10 +69,20 @@ After submit: `"#PENDING — your photo is in the queue. It'll appear in the Arc
 
 | State | What shows |
 |---|---|
-| 0 approved photos | 8 seeded placeholder tiles (TECHITHON'27 type posters in the design style) + `[ BE THE FIRST — UPLOAD ]` |
+| 0 approved photos | 16 seeded TECHITHON'27 type posters (`public/seed/`) + "Demo posters · be the first to upload" |
 | Upload fails | Mono error line in signal colour, keep form data, retry button |
 | Rate limited | `SLOW DOWN — TRY AGAIN IN A FEW MINUTES` |
 | Offline | Disable submit, show `OFFLINE` |
+
+## Build status (4 Dec 2026)
+
+| Part | Status |
+|---|---|
+| Grid / List / Gallery views, filters, search, entry page | ✅ Built, checked at 360 px and 1366 px in demo mode |
+| Upload page + `/api/archive/upload` (validation, rate limit, compression) | ✅ Built · ⏳ needs live Supabase test |
+| Admin magic-link login + moderation + `/api/archive/moderate` | ✅ Built · ⏳ needs live Supabase test |
+| Realtime arrival + toast | ✅ Built · ⏳ needs live Supabase test |
+| SQL migration (RLS, grants, `approve_photo`, buckets) | ✅ Tested on local Postgres with Supabase role stubs |
 
 ## Acceptance checklist
 
@@ -80,12 +90,12 @@ After submit: `"#PENDING — your photo is in the queue. It'll appear in the Arc
 |---|---|---|---|
 | 1 | Upload works from an Android phone on mobile data | Real device, not DevTools | ☐ |
 | 2 | Upload works from an iPhone (HEIC photo) | Real device | ☐ |
-| 3 | Pending photo NOT visible publicly | Query `photos` with anon key; try the pending storage URL | ☐ |
+| 3 | Pending photo NOT visible publicly | Query `photos` with anon key; try the pending storage URL | ◐ RLS verified locally (anon sees only approved, can't insert, can't call `approve_photo`); recheck on live project |
 | 4 | Approve → appears live on an open `/archive` tab within 3 s | Two browsers side by side | ☐ |
 | 5 | Grid drag smooth (no jank) with 100 tiles | DevTools Performance, 4× CPU throttle | ☐ |
 | 6 | List hover preview follows cursor; tap works on mobile | Desktop + phone | ☐ |
 | 7 | Gallery scroll smooth; wipes fire once | Desktop + phone | ☐ |
 | 8 | `prefers-reduced-motion` respected | Emulate in DevTools | ☐ |
-| 9 | Works at 360 px width | DevTools device mode | ☐ |
-| 10 | Uploads > size cap / wrong type rejected server-side | curl the route directly | ☐ |
+| 9 | Works at 360 px width | DevTools device mode | ✅ (Playwright, demo mode) |
+| 10 | Uploads > size cap / wrong type rejected server-side | curl the route directly | ◐ Validation in code; curl test once Supabase is live |
 | 11 | Lighthouse mobile performance ≥ 85 on `/archive` | Lighthouse | ☐ |
