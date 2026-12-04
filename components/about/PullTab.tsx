@@ -4,16 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
-import { EventDisc } from "./EventDisc";
 
 const ITEMS = [
-  { href: "/", label: "Home", disc: { name: "Hack 24", tag: "Hackathon", ring: "var(--sun)", face: "var(--butter)" } },
-  { href: "/about", label: "About", disc: { name: "Design Duel", tag: "Design", ring: "var(--lilac)", face: "var(--paper)" } },
-  { href: "/#events", label: "Events", disc: { name: "Code Sprint", tag: "Coding", ring: "var(--sky)", face: "var(--paper)" } },
-  { href: "/archive", label: "Archive", disc: { name: "Robo Race", tag: "Robotics", ring: "var(--mint)", face: "var(--paper)" } },
-  { href: "/jukebox", label: "Jukebox", disc: { name: "Gaming Arena", tag: "Games", ring: "var(--pink)", face: "var(--blush)" } },
-  { href: "/archive/upload", label: "Upload", disc: { name: "Tech Quiz", tag: "Quiz", ring: "var(--tangerine)", face: "var(--paper)" } },
-  { href: "/#register", label: "Register", disc: { name: "Hack 24", tag: "Hackathon", ring: "var(--grape)", face: "var(--sun)" } },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/#events", label: "Events" },
+  { href: "/archive", label: "Archive" },
+  { href: "/jukebox", label: "Jukebox" },
+  { href: "/archive/upload", label: "Upload" },
+  { href: "/#register", label: "Register" },
 ];
 
 // Reference px (1354-wide grid) → px at the current width
@@ -23,7 +22,7 @@ const u = () => (typeof window === "undefined" ? 1 : window.innerWidth / 1354);
  * Site-wide "PULL ME" paper tag (reference: sweet-tape.com menu, timings sampled frame by frame).
  * Open: sheet drops, overshoots ~48 ref-px, springs back; then the words' letters rise in random order.
  * Close: short hold, the sheet is tugged down ~48 ref-px, then snaps up out of view.
- * Items: on hover (or tap) a tilted disc thumbnail slides open and the round arrow spins with a bounce.
+ * Items: on hover (or tap) the word pops up smoothly and the round arrow spins with a bounce.
  */
 export function PullTab() {
   const [open, setOpen] = useState(false);
@@ -144,7 +143,7 @@ export function PullTab() {
         style={{ padding: "max(0.75rem,1.4vw) max(0.9rem,1.4vw) max(0.4rem,0.5vw) max(0.75rem,1vw)", borderBottomLeftRadius: "max(1rem,1.4vw)", borderBottomRightRadius: "max(1rem,1.4vw)" }}
       >
         <ul>
-          {ITEMS.map((it, i) => (
+          {ITEMS.map((it) => (
             <li key={it.href}>
               <span aria-hidden="true" className="block border-t-[3px] border-dotted border-grape" />
               <Link
@@ -155,18 +154,9 @@ export function PullTab() {
                 className="group/item relative flex items-end"
                 style={{ height: "max(3.4rem, 6.6vw)" }}
               >
-                {/* Thumbnail slides open (0 → full width), then the disc pops */}
+                {/* Smooth pop: the word lifts and grows from its bottom-left, with a soft spring */}
                 <span
-                  aria-hidden="true"
-                  className="relative block w-0 shrink-0 overflow-visible transition-[width,margin] delay-300 duration-[220ms] ease-[cubic-bezier(0.16,0.84,0.3,1)] group-hover/item:mr-[0.85vw] group-hover/item:w-[max(3rem,5.4vw)] group-hover/item:delay-0 group-focus-visible/item:mr-[0.85vw] group-focus-visible/item:w-[max(3rem,5.4vw)] group-data-[on]/item:mr-[0.85vw] group-data-[on]/item:w-[max(3rem,5.4vw)]"
-                  style={{ height: "max(3rem,5.4vw)", top: "calc(max(0.3rem,0.55vw) * -1)", rotate: "-5deg" }}
-                >
-                  <span className="absolute inset-y-0 left-0 block w-[max(3rem,5.4vw)] scale-0 transition-transform duration-300 ease-[var(--ease-bounce)] group-hover/item:scale-100 group-hover/item:delay-100 group-focus-visible/item:scale-100 group-data-[on]/item:scale-100">
-                    <EventDisc id={`menu-${i}`} {...it.disc} className="size-full" />
-                  </span>
-                </span>
-                <span
-                  className="font-condensed flex"
+                  className="font-condensed flex origin-bottom-left transition-transform duration-500 ease-[cubic-bezier(0.22,1.3,0.36,1)] will-change-transform group-hover/item:-translate-y-[0.35vw] group-hover/item:scale-[1.1] group-focus-visible/item:-translate-y-[0.35vw] group-focus-visible/item:scale-[1.1] group-data-[on]/item:-translate-y-[0.35vw] group-data-[on]/item:scale-[1.1]"
                   style={{ fontSize: "max(2.1rem, 4.167vw)", lineHeight: 1, letterSpacing: "-0.03em", paddingBottom: "0.08em" }}
                 >
                   {[...it.label].map((c, k) => (
