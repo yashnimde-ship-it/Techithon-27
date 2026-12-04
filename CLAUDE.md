@@ -1,0 +1,23 @@
+# CLAUDE.md — context for AI coding agents
+
+You are working on the **TECHITHON'27 fest website** for a college website competition at Atharva University, Mumbai (presentation: **11 Dec 2026**).
+
+## Read before writing code
+
+1. `docs/00-FINAL-GOAL.md` — what we're building and how it's judged
+2. `docs/01-ARCHITECTURE.md` — stack, data model, flows, folder structure
+3. `docs/02-DESIGN-SYSTEM.md` — **every UI change must use these tokens**
+4. The feature spec for what you're touching (currently `docs/03-ARCHIVE-SPEC.md`)
+5. `docs/04-ROADMAP.md` — what today's tasks are
+6. `docs/05-DECISIONS.md` — don't reverse a decision without adding a new entry
+
+## Rules
+
+- Stack: Next.js App Router + TypeScript, Tailwind v4, GSAP, Lenis, Supabase. Don't add libraries without a reason in `05-DECISIONS.md`.
+- Fonts: Archivo + JetBrains Mono only. Colours: the tokens in `02-DESIGN-SYSTEM.md` only. No rounded corners, no shadows, no gradients.
+- `SUPABASE_SERVICE_ROLE_KEY` is used **only** in `app/api/**` route handlers and `lib/supabase/admin.ts`.
+- RLS on every table. Browser never writes to the DB directly.
+- Mobile-first: check 360 px width for every component.
+- Respect `prefers-reduced-motion`.
+- Inspiration sites guide interactions only; never copy their assets, fonts, text or artwork.
+- After each feature, fill in the acceptance checklist in its spec doc.

@@ -1,0 +1,33 @@
+# 04 — Roadmap (4 – 11 Dec 2026)
+
+| Day | Date | Goal | Done when |
+|---|---|---|---|
+| 1 | Fri 4 Dec | Docs, repo, Next.js scaffold, design tokens, Supabase project + migration | `npm run dev` shows tokens page; `photos` table + buckets exist |
+| 2 | Sat 5 Dec | **Archive:** upload flow + admin moderation + List view | Upload from phone → approve → shows in List |
+| 3 | Sun 6 Dec | **Archive:** Grid canvas + Gallery view + realtime | All 3 views working; acceptance checks 1–8 pass |
+| 4 | Mon 7 Dec | Homepage (hero, countdown, Archive teaser) | Homepage reviewed on phone |
+| 5 | Tue 8 Dec | Events + data model + registration + QR email + admin | Live registration end to end |
+| 6 | Wed 9 Dec | Games + leaderboard; university promo section | One game playable, scores saved |
+| 7 | Thu 10 Dec | Mobile pass, Lighthouse, bug fixes, seed real content, wake Supabase, rehearse | Full demo run ×2 without errors |
+| — | **Fri 11 Dec** | **Presentation** | 🏆 |
+
+## Day 1 tasks
+
+- [ ] GitHub repo created; this folder pushed
+- [ ] `npx create-next-app@latest` (TypeScript, App Router, Tailwind, ESLint) inside the repo
+- [ ] Install: `gsap lenis @supabase/supabase-js @supabase/ssr browser-image-compression`
+- [ ] `styles/globals.css` tokens + fonts via `next/font/google` (Archivo, JetBrains Mono)
+- [ ] Grain overlay + `Nav` with `BracketLink`s in `app/layout.tsx`
+- [ ] Supabase project (region: **Mumbai `ap-south-1`**, closest to users)
+- [ ] Run the migration from `01-ARCHITECTURE.md`; create the two buckets
+- [ ] `.env.local` filled; `.env.local` in `.gitignore`
+- [ ] Deploy empty shell to Vercel (catch deploy issues on Day 1, not Day 7)
+
+## Demo script (rehearse on 10 Dec)
+
+1. Hand the judge a phone/QR code → homepage loads (≈ 10 s)
+2. `[ ARCHIVE ]` → drag the grid, switch to List, then Gallery (≈ 30 s)
+3. Judge uploads a selfie → presenter approves on laptop → it appears live (≈ 40 s)
+4. Register for an event → QR ticket email arrives (≈ 40 s)
+5. Play a game → leaderboard (≈ 30 s)
+6. Close on the university promo section + "₹0 to run, DPDPA-aware" (≈ 20 s)

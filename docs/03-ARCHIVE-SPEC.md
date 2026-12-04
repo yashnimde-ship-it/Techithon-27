@@ -1,0 +1,91 @@
+# 03 — Feature Spec: The Archive (photo art gallery)
+
+**Route:** `/archive` · **Build priority:** #1
+
+Fest-goers take photos at TECHITHON'27, upload them, and after admin approval they become numbered entries in a living archive. You can browse it three ways. Interaction patterns are inspired by 197historiasilustradas.com; all code, content and styling are our own.
+
+## Pages
+
+| Route | Purpose |
+|---|---|
+| `/archive` | Browse: `[ GRID ] [ LIST ] [ GALLERY ]` switcher (`?view=grid\|list\|gallery`, default `grid`) |
+| `/archive/upload` | Mobile-first upload form |
+| `/archive/[number]` | Single photo: full colour, caption, uploader, event, prev/next |
+| `/admin/archive` | Moderation queue (protected) |
+
+## View 1: GRID (draggable canvas)
+
+- An endless canvas you can **drag in any direction** (mouse + touch), with inertia.
+- Tiles sit on a staggered grid: odd columns offset vertically; varied gaps for a "pinned on a wall" rhythm.
+- **Infinite:** tile positions wrap with modulo, so dragging never hits an edge. With few photos, the set repeats.
+- **Virtualized:** only render tiles within viewport + one screen of margin.
+- Each tile: mono caption `023.  Yash Nimde` above the image; image in duotone; hover = full colour.
+- **Intro:** tiles appear outward from the centre (GSAP stagger, `from: "center"`).
+- Click (not drag; movement < 5 px) opens `/archive/[number]`.
+- Controls (top-left, mono): `FILTERS [+]` (by event), `SEARCH` (by name/caption).
+- Implementation: one `transform: translate3d()` on a wrapper, updated in `requestAnimationFrame`. Pointer events with `setPointerCapture`. No canvas/WebGL needed.
+
+## View 2: LIST
+
+- Centred list of `#023  YASH NIMDE — ROBO RACE` in mono.
+- **Hover a row:** row becomes an **ink bar with paper text**; that photo's thumbnail floats beside the cursor (`gsap.quickTo` on x/y).
+- On touch devices there's no hover: tapping opens the photo directly, and thumbnails show inline at the left of each row.
+- Sorted newest-first; same filters/search as Grid.
+
+## View 3: GALLERY
+
+- Full-viewport panels stacked vertically, one photo each (`object-fit: cover`), Lenis smooth scroll.
+- Each panel reveals with a `clip-path` wipe as it enters.
+- Bottom-left mono overlay: `#023 · YASH NIMDE · ROBO RACE · 11.12.26`.
+- Photos show **full colour** here (this is the "exhibition" view).
+
+## Upload (`/archive/upload`)
+
+Fields:
+
+| Field | Rules |
+|---|---|
+| Photo | Required; camera or gallery; JPEG/PNG/WebP/HEIC → converted to WebP client-side |
+| Your name | Required, 1–40 chars |
+| Caption | Optional, ≤ 120 chars |
+| Event | Optional dropdown (seeded list until the events table exists) |
+| Consent | Required checkbox: *"I took this photo and everyone in it agreed to it being shared on the TECHITHON'27 website."* |
+
+After submit: `"#PENDING — your photo is in the queue. It'll appear in the Archive once approved."` + `[ BACK TO ARCHIVE ]`.
+
+## Moderation (`/admin/archive`)
+
+- Magic-link login; email must be in `ADMIN_EMAILS`.
+- Pending queue: thumbnail, name, caption, time. Buttons `[ APPROVE ]` `[ REJECT ]`. Keyboard: `A` / `R`.
+- Approved tab with `[ REMOVE ]` (for DPDPA takedown requests).
+- Counters: pending / approved / rejected.
+
+## Realtime
+
+- `/archive` subscribes to `photos` changes where `status = 'approved'`.
+- A new photo animates in (Grid: near the viewport centre; List: top row flashes the signal colour; Gallery: new first panel), plus a toast: `NEW ENTRY #024 ●`.
+
+## Empty / error states
+
+| State | What shows |
+|---|---|
+| 0 approved photos | 8 seeded placeholder tiles (TECHITHON'27 type posters in the design style) + `[ BE THE FIRST — UPLOAD ]` |
+| Upload fails | Mono error line in signal colour, keep form data, retry button |
+| Rate limited | `SLOW DOWN — TRY AGAIN IN A FEW MINUTES` |
+| Offline | Disable submit, show `OFFLINE` |
+
+## Acceptance checklist
+
+| # | Check | How to verify | ✅ |
+|---|---|---|---|
+| 1 | Upload works from an Android phone on mobile data | Real device, not DevTools | ☐ |
+| 2 | Upload works from an iPhone (HEIC photo) | Real device | ☐ |
+| 3 | Pending photo NOT visible publicly | Query `photos` with anon key; try the pending storage URL | ☐ |
+| 4 | Approve → appears live on an open `/archive` tab within 3 s | Two browsers side by side | ☐ |
+| 5 | Grid drag smooth (no jank) with 100 tiles | DevTools Performance, 4× CPU throttle | ☐ |
+| 6 | List hover preview follows cursor; tap works on mobile | Desktop + phone | ☐ |
+| 7 | Gallery scroll smooth; wipes fire once | Desktop + phone | ☐ |
+| 8 | `prefers-reduced-motion` respected | Emulate in DevTools | ☐ |
+| 9 | Works at 360 px width | DevTools device mode | ☐ |
+| 10 | Uploads > size cap / wrong type rejected server-side | curl the route directly | ☐ |
+| 11 | Lighthouse mobile performance ≥ 85 on `/archive` | Lighthouse | ☐ |
