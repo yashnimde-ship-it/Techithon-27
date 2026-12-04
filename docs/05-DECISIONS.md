@@ -65,6 +65,11 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** After a second, element-by-element inspection of the reference homepage, the homepage follows its section order and interactions (loader, collapsing nav, split buttons, sticky badge, hero objects, slider, fanned steps, pinned box opening, centred word list, emblem + falling pills, curved text, crossing ribbons, winners slider, spotlight slider, purple footer). Their rendered 3D image sequences are replaced by our own **CSS-3D** objects (no images, no new libraries). "Winners" = live top-voted Jukebox songs; "exclusive" = newest Archive photos (real data, nothing invented).
 **Images:** no stock/Pinterest images (copyright + judges can reverse-search). Real campus/fest photos from the team only.
 
+### D-014 · About page follows a second reference (sweet-tape.com)
+**Date:** 4 Dec 2026
+**Decision:** `/about` uses that site's interaction patterns: "PULL ME" paper-tag menu, crumpled-paper texture, a 3D object travelling down the page (ours: a lanyard pass whose strap grows), a taped scrapbook collage, a wavy ribbon with sliding text, a product switcher (ours: the six arenas), a pinned sideways-scrolling giant sentence with cards and discs between words, letters assembling in random order, and a footer where discs fall into a pile.
+**How, within our rules:** condensed headlines come from Archivo's own width axis (no new font); the paper texture is an inline SVG noise/lighting filter (no image files); all discs, cards and stickers are drawn in SVG/CSS; no new libraries (GSAP + ScrollTrigger only, pins use `pinSpacing: true`). No copied photos, logos or copy.
+
 ---
 
 ## Free-tier limits (fill in from official pricing pages before 10 Dec)

@@ -507,3 +507,46 @@ select {
   .hand-line { clip-path: none; transition: none; }
   .marquee__track--reverse { animation: none; }
 }
+
+/* ── About page (D-014) ──────────────────────────────────────────────────── */
+/* Condensed poster type: Archivo's own width axis, no extra font */
+.font-condensed {
+  font-family: var(--font-archivo), sans-serif;
+  font-weight: 900;
+  font-stretch: 64%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.86;
+}
+/* Crumpled-paper texture: SVG noise + lighting, no image files */
+.paper-tex {
+  position: relative;
+  isolation: isolate;
+}
+.paper-tex::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.008' numOctaves='4' seed='7'/><feDiffuseLighting lighting-color='white' surfaceScale='2.2'><feDistantLight azimuth='45' elevation='55'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  background-size: 600px 600px;
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+}
+.paper-tex > * {
+  position: relative;
+  z-index: 1;
+}
+/* Torn tape strip */
+.tape {
+  background: color-mix(in srgb, var(--paper-dark) 80%, transparent);
+  clip-path: polygon(2% 8%, 10% 0, 22% 6%, 36% 0, 52% 7%, 66% 1%, 80% 6%, 92% 0, 100% 9%, 98% 92%, 88% 100%, 72% 94%, 58% 100%, 42% 93%, 28% 100%, 14% 94%, 0 100%);
+}
+/* Paper tag with zig-zag bottom (PULL ME) */
+.tag-zig {
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 87.5% 100%, 75% 86%, 62.5% 100%, 50% 86%, 37.5% 100%, 25% 86%, 12.5% 100%, 0 86%);
+}
+.ch {
+  display: inline-block;
+}

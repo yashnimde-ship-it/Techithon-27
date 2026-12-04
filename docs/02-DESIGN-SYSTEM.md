@@ -85,3 +85,14 @@ Homepage patterns (GSAP ScrollTrigger; pins need `pinSpacing: true` because `mai
 ## CSS tokens
 
 See the top of `app/globals.css` (`:root` and `@theme inline`). Tailwind exposes every colour as `bg-sun`, `text-grape`, etc.
+
+## About page additions (D-014)
+
+| Piece | Spec |
+|---|---|
+| `.font-condensed` | Archivo 900, `font-stretch: 64%`, uppercase, line-height 0.86: poster headlines on /about |
+| `.paper-tex` | Inline SVG noise + diffuse lighting, multiply at 22 %: crumpled-paper feel, no image |
+| `.tape` | Torn translucent tape strip (`clip-path`) for taping cards |
+| `CharReveal` | Letters rise out of their own masks in random order (scrubbed or once) |
+| `EventDisc` | Round arena label with ring text; colours per arena |
+| `PullTab` | Zig-zag paper tag; tap → paper menu drops below it |

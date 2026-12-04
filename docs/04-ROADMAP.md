@@ -48,3 +48,5 @@
 - [ ] Replace PLACEHOLDER content in `lib/home/content.ts` (official dates, line-up, Atharva copy/photos)
 - [x] Homepage v2 (D-013): reference matched section by section with our own CSS-3D art and live Jukebox/Archive data
 - [ ] Add real campus / past-fest photos (team) to the Atharva section
+- [x] /about page from the sweet-tape.com reference (D-014): pull-tab menu, lanyard pass, collage, wave ribbon, arena switcher, sideways sentence, falling discs
+- [ ] Fill /about with confirmed fest + Atharva facts and team photos
