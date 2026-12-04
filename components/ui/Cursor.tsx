@@ -37,8 +37,13 @@ const HAND: Piece[] = [
 function TapeShape({ pieces, className }: { pieces: Piece[]; className: string }) {
   return (
     <svg viewBox="0 0 48 52" className={className} aria-hidden="true">
-      {/* white sticker outline */}
-      <g fill="var(--paper)" stroke="var(--paper)" strokeWidth="6" strokeLinejoin="round">
+      {/* thin ink rim so it reads on light backgrounds, then the white sticker edge */}
+      <g fill="var(--ink)" stroke="var(--ink)" strokeWidth="8.5" strokeLinejoin="round">
+        {pieces.map((p, i) => (
+          <path key={i} d={p.d} transform={p.t} />
+        ))}
+      </g>
+      <g fill="var(--paper)" stroke="var(--paper)" strokeWidth="5.5" strokeLinejoin="round">
         {pieces.map((p, i) => (
           <path key={i} d={p.d} transform={p.t} />
         ))}

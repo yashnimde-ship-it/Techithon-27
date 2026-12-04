@@ -12,8 +12,8 @@
   --sun: #ffc93c;
   --butter: #ffe59a;
   --marigold: #ffa928;
-  --tape: #ead9ad; /* masking tape (cursor) */
-  --tape-edge: #cdb989;
+  --tape: #c69a55; /* masking tape (cursor), darker for contrast */
+  --tape-edge: #7a5520;
   --tangerine: #ff8a1f;
   --pink: #ff2e8b;
   --blush: #ffd8ef;
@@ -567,7 +567,7 @@ html.has-cursor :is(input, textarea, [contenteditable="true"]) {
   margin: -12px 0 0 -11.2px; /* tape-arrow tip on the hotspot */
   pointer-events: none;
   transform-origin: 11.2px 12px;
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
+  filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.55));
   will-change: transform;
   display: none;
 }
