@@ -1,11 +1,11 @@
 import { resolveSpotify, spotifyTrackId } from "@/lib/jukebox/providers";
-import { clientIp } from "@/lib/jukebox/voter";
+import { clientIp } from "@/lib/device";
 import { rateLimit } from "@/lib/rate-limit";
 
 /** Spotify link → title + cover (oEmbed is called server-side because it has no CORS). */
 export async function GET(request: Request) {
   const url = new URL(request.url).searchParams.get("url")?.trim() ?? "";
-  const limit = rateLimit(`resolve:${clientIp(request)}`, 15, 60_000);
+  const limit = rateLimit(`resolve:${clientIp(request)}`, 120, 60_000);
   if (!limit.ok) return Response.json({ error: "Too many links — wait a few seconds." }, { status: 429 });
   try {
     const id = await spotifyTrackId(url);

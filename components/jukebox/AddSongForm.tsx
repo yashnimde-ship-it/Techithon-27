@@ -136,6 +136,8 @@ export function AddSongForm({ demo }: { demo: boolean }) {
         <p className="mono-label border border-signal px-3 py-2">Demo mode: adding songs switches on once Supabase is connected.</p>
       )}
 
+      <p className="mono-sm uppercase text-muted">Up to 2 songs per person · duplicates count as a vote</p>
+
       <div className="flex gap-4" role="tablist" aria-label="How to add a song">
         <BracketButton role="tab" active={mode === "search"} aria-selected={mode === "search"} onClick={() => { setMode("search"); setPicked(null); }}>
           Search

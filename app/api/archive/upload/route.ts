@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_PENDING, isSupabaseConfigured } from "@/lib/supabase/env";
 import { isEventSlug } from "@/lib/archive/events";
 import { rateLimit } from "@/lib/rate-limit";
+import { LIMITS, clientIp, deviceHash } from "@/lib/device";
 
 const MAX_FULL = 1_500_000; // bytes, after client compression (~400 KB expected)
 const MAX_THUMB = 200_000;
@@ -16,9 +17,10 @@ export async function POST(request: Request) {
     return fail(503, "Uploads are offline in demo mode (Supabase not connected).");
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const limit = rateLimit(`upload:${ip}`, 5, 10 * 60_000);
-  if (!limit.ok) return fail(429, "Slow down — try again in a few minutes.", { retryAfter: limit.retryAfter });
+  const device = await deviceHash();
+  const limit = rateLimit(`upload:${device}`, 5, 10 * 60_000);
+  const campus = rateLimit(`upload-ip:${clientIp(request)}`, 200, 10 * 60_000); // campus Wi-Fi shares IPs
+  if (!limit.ok || !campus.ok) return fail(429, "Slow down — try again in a few minutes.", { retryAfter: limit.retryAfter });
 
   let form: FormData;
   try {
@@ -54,6 +56,16 @@ export async function POST(request: Request) {
     console.error("[upload]", (e as Error).message);
     return fail(500, process.env.NODE_ENV === "development" ? (e as Error).message : "Uploads are misconfigured.");
   }
+  // Fair-use cap per person/device (pending + approved; rejected photos don't count)
+  const { count } = await supabase
+    .from("photos")
+    .select("id", { count: "exact", head: true })
+    .eq("submitter_hash", device)
+    .in("status", ["pending", "approved"]);
+  if ((count ?? 0) >= LIMITS.photos) {
+    return fail(429, `You've already uploaded ${LIMITS.photos} photos — that's the limit per person.`);
+  }
+
   const id = crypto.randomUUID();
   const pathFull = `${id}/full.${EXT[full.type]}`;
   const pathThumb = `${id}/thumb.${EXT[thumb.type]}`;
@@ -79,6 +91,7 @@ export async function POST(request: Request) {
     path_full: pathFull,
     path_thumb: pathThumb,
     consent: true,
+    submitter_hash: device,
   });
   if (error) {
     await storage.remove([pathFull, pathThumb]);

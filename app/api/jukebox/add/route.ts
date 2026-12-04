@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { lookupItunes, resolveSpotify } from "@/lib/jukebox/providers";
-import { clientIp, voterHash } from "@/lib/jukebox/voter";
+import { LIMITS, clientIp, deviceHash } from "@/lib/device";
 import { rateLimit } from "@/lib/rate-limit";
 
 type Body = {
@@ -19,8 +19,10 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return fail(503, "The jukebox is in demo mode (Supabase not connected).");
   }
-  const limit = rateLimit(`song:${clientIp(request)}`, 5, 10 * 60_000);
-  if (!limit.ok) return fail(429, "Slow down — try again in a few minutes.");
+  const device = await deviceHash();
+  const limit = rateLimit(`song:${device}`, 5, 10 * 60_000);
+  const campus = rateLimit(`song-ip:${clientIp(request)}`, 200, 10 * 60_000);
+  if (!limit.ok || !campus.ok) return fail(429, "Slow down — try again in a few minutes.");
 
   const body = (await request.json().catch(() => null)) as Body | null;
   if (!body) return fail(400, "Bad request.");
@@ -61,10 +63,20 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (existing) {
     if (existing.status === "approved") {
-      await supabase.from("song_votes").insert({ song_id: existing.id, voter_hash: voterHash(request) });
+      await supabase.from("song_votes").insert({ song_id: existing.id, voter_hash: device });
       return Response.json({ ok: true, duplicate: true, number: existing.number });
     }
     return fail(409, existing.status === "pending" ? "That song is already waiting for approval." : "That song can't be added.");
+  }
+
+  // Fair-use cap per person/device (pending + approved; rejected songs don't count)
+  const { count } = await supabase
+    .from("songs")
+    .select("id", { count: "exact", head: true })
+    .eq("submitter_hash", device)
+    .in("status", ["pending", "approved"]);
+  if ((count ?? 0) >= LIMITS.songs) {
+    return fail(429, `You've already added ${LIMITS.songs} songs — that's the limit per person. Vote for others instead!`);
   }
 
   const { error } = await supabase.from("songs").insert({
@@ -77,6 +89,7 @@ export async function POST(request: Request) {
     external_url: track.externalUrl,
     added_by: addedBy,
     dedication: dedication || null,
+    submitter_hash: device,
   });
   if (error) {
     console.error("[jukebox/add]", error.message);

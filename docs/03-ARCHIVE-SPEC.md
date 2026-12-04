@@ -51,6 +51,7 @@ Fields:
 | Your name | Required, 1–40 chars |
 | Caption | Optional, ≤ 120 chars |
 | Event | Optional dropdown (seeded list until the events table exists) |
+| Limit | **3 photos per person** (device cookie, D-011); 4th upload → "You've already uploaded 3 photos" |
 | Consent | Required checkbox: *"I took this photo and everyone in it agreed to it being shared on the TECHITHON'27 website."* |
 
 After submit: `"#PENDING — your photo is in the queue. It'll appear in the Archive once approved."` + `[ BACK TO ARCHIVE ]`.

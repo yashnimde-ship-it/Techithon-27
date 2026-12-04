@@ -210,7 +210,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
       </button>
 
       <p className="mono-sm text-muted uppercase">
-        Photos are reviewed before they go public. We only store your name and the photo.
+        Up to 3 photos per person · reviewed before they go public · we only store your name and the photo.
       </p>
     </form>
   );

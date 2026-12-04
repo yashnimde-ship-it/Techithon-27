@@ -193,7 +193,7 @@ select {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: perspective(1800px) rotateX(46deg) rotateY(-14deg) rotateZ(-26deg);
+  transform: perspective(2000px) rotateX(26deg) rotateY(-24deg) rotateZ(-10deg);
 }
 .disc-flip {
   position: absolute;
@@ -225,7 +225,7 @@ select {
 .disc-spin {
   position: absolute;
   inset: 0;
-  animation: disc-spin 2.6s linear infinite;
+  animation: disc-spin 7s linear infinite;
   animation-play-state: paused;
 }
 .disc-spin[data-playing="true"] {
@@ -253,7 +253,7 @@ select {
   );
   mix-blend-mode: screen;
   opacity: 0.55;
-  animation: disc-spin 14s linear infinite;
+  animation: disc-spin 30s linear infinite;
 }
 .disc-hub {
   position: absolute;

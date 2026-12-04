@@ -126,6 +126,11 @@ Only discs within ±3 of the active one are mounted.
 
 ---
 
+## 7a. Limits (D-011)
+
+- **2 songs per person** (pending + approved), tracked by a random per-browser cookie, hashed. Duplicates count as a vote, not an add.
+- Votes: one per song per browser (same cookie).
+
 ## 7b. Build notes (4 Dec)
 
 - Reference inspected again before building: 12 discs on a diagonal (older shrink bottom-left, next looms top-right), credits block top-left with hairline rows, two review columns under the disc, a hand-drawn loop sketched around the new front disc on each change, **Space flips the disc** to its data side, ←/→ browse, Enter opens.

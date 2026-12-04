@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { clientIp, voterHash } from "@/lib/jukebox/voter";
+import { deviceHash } from "@/lib/device";
 import { rateLimit } from "@/lib/rate-limit";
 
 /** Toggle this device's vote on a song. Returns the new state and count. */
@@ -8,7 +8,8 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ error: "Demo mode." }, { status: 503 });
   }
-  const limit = rateLimit(`vote:${clientIp(request)}`, 40, 60_000);
+  const hash = await deviceHash();
+  const limit = rateLimit(`vote:${hash}`, 40, 60_000);
   if (!limit.ok) return Response.json({ error: "Too many votes — slow down." }, { status: 429 });
 
   const body = (await request.json().catch(() => null)) as { songId?: string } | null;
@@ -19,7 +20,6 @@ export async function POST(request: Request) {
   const { data: song } = await supabase.from("songs").select("id, status").eq("id", songId).maybeSingle();
   if (!song || song.status !== "approved") return Response.json({ error: "Song not found." }, { status: 404 });
 
-  const hash = voterHash(request);
   const { error } = await supabase.from("song_votes").insert({ song_id: songId, voter_hash: hash });
   let voted = true;
   if (error) {
