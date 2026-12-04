@@ -12,6 +12,8 @@
   --sun: #ffc93c;
   --butter: #ffe59a;
   --marigold: #ffa928;
+  --tape: #ead9ad; /* masking tape (cursor) */
+  --tape-edge: #cdb989;
   --tangerine: #ff8a1f;
   --pink: #ff2e8b;
   --blush: #ffd8ef;
@@ -560,11 +562,12 @@ html.has-cursor :is(input, textarea, [contenteditable="true"]) {
   top: 0;
   left: 0;
   z-index: 9999;
-  width: 40px;
-  height: 44px;
-  margin: -4px 0 0 -6px; /* arrow tip on the hotspot */
+  width: 48px;
+  height: 52px;
+  margin: -12px 0 0 -11.2px; /* tape-arrow tip on the hotspot */
   pointer-events: none;
-  transform-origin: 6px 4px;
+  transform-origin: 11.2px 12px;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
   will-change: transform;
   display: none;
 }
@@ -576,15 +579,13 @@ html.has-cursor .site-cursor {
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 0.12s, transform 0.2s var(--ease-bounce);
+  overflow: visible;
 }
 .site-cursor__hand {
   opacity: 0;
-  transform: scale(0.7);
 }
 .site-cursor[data-mode="hand"] .site-cursor__hand {
   opacity: 1;
-  transform: scale(1);
 }
 .site-cursor[data-mode="hand"] .site-cursor__arrow,
 .site-cursor[data-mode="hidden"] svg {

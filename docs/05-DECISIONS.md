@@ -81,7 +81,7 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 ### D-015 · Site-wide PULL ME menu + custom cursor (from sweet-tape.com)
 **Date:** 4 Dec 2026
 **Decision:** The PULL ME tag lives in the root layout on every page (it replaced the mobile "Menu" button; desktop keeps the centre pills). Its motion copies the reference, sampled frame by frame: open = drop, overshoot ~48 ref-px at 0.39 s, settle by ~0.7 s, then the words' letters rise in random order; close = 0.14 s hold, tug down ~48 ref-px, snap up. Items: dotted rules, the word pops up smoothly (lift + grow, soft spring) and a round arrow spins with a bounce; no thumbnails (team preference). Tapping an item plays that effect for ~0.38 s before navigating.
-A custom drawn cursor (arrow that leans with motion; pointing hand, slightly larger, over clickables; squish on press) replaces the system cursor for mouse/pen only. Text fields keep the I-beam; touch and reduced-motion users keep the system cursor.
+A custom cursor matched to the reference replaces the system cursor for mouse/pen only: a masking-tape arrow sticker (white outline, soft shadow) tilted 7°, pinned to the pointer with no lag; a tape pointing-hand at 1.08× and −1° over anything clickable; 0.97× while pressed. Both drawn by us in SVG (new tokens `--tape`, `--tape-edge`). Text fields keep the I-beam; touch and reduced-motion users keep the system cursor.
 **Not copied:** their cursor images, thumbnails, sound toggle.
 
 ---
