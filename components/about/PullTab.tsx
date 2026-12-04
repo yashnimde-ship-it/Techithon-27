@@ -5,14 +5,16 @@ import Link from "next/link";
 import { Badge } from "@/components/home/Badge";
 
 const ITEMS = [
+  { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/#events", label: "Events" },
   { href: "/archive", label: "Archive" },
   { href: "/jukebox", label: "Jukebox" },
+  { href: "/archive/upload", label: "Upload" },
   { href: "/#register", label: "Register" },
 ];
 
-/** "PULL ME" paper tag: tap (or pull down) to drop a paper menu (reference: pull-tab menu). */
+/** Site-wide "PULL ME" paper tag (top-right on every page): tap to drop the paper menu (reference: pull-tab menu). */
 export function PullTab() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -22,13 +24,13 @@ export function PullTab() {
   }, []);
 
   return (
-    <div className="fixed top-0 z-[320] flex flex-col items-end" style={{ right: "max(0.75rem, 1.03vw)" }}>
+    <div className="fixed top-0 z-[450] flex flex-col items-end" style={{ right: "max(0.75rem, 1.03vw)" }}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="pull-menu"
-        className="tag-zig font-condensed flex h-20 w-[max(6.5rem,9.4vw)] cursor-pointer flex-col items-center justify-start gap-1 bg-paper pt-6 text-xl text-grape transition-transform duration-300 ease-[var(--ease-bounce)] hover:translate-y-1"
+        className="tag-zig font-condensed flex h-20 w-[max(5.25rem,9.4vw)] cursor-pointer flex-col items-center justify-start gap-1 bg-paper pt-6 text-lg text-grape md:text-xl transition-transform duration-300 ease-[var(--ease-bounce)] hover:translate-y-1"
       >
         <span aria-hidden="true" className="w-20 border-t-[3px] border-dotted border-grape" />
         {open ? "Push up" : "Pull me"}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Loader } from "@/components/home/Loader";
-import { PullTab } from "@/components/about/PullTab";
 import { AboutHero } from "@/components/about/AboutHero";
 import { WaveBand } from "@/components/about/WaveBand";
 import { Arenas } from "@/components/about/Arenas";
@@ -23,7 +22,6 @@ export default function AboutPage() {
     <>
       <style>{`#site-nav{display:none}`}</style>
       <Loader />
-      <PullTab />
       <main className="overflow-x-clip">
         <AboutHero />
         <WaveBand />

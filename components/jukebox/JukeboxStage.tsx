@@ -348,7 +348,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
       {navSlot &&
         createPortal(
           <Link href="/jukebox/add" className="pill pill--ink">
-            + Add song
+            + Add<span className="hidden sm:inline">&nbsp;song</span>
           </Link>,
           navSlot,
         )}

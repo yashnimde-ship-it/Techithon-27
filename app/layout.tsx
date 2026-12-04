@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LenisProvider } from "@/components/motion/LenisProvider";
 import { Nav } from "@/components/ui/Nav";
+import { PullTab } from "@/components/about/PullTab";
 import "./globals.css";
 
 // Self-hosted variable fonts (OFL, see app/fonts) — D-006
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <LenisProvider />
         <Nav />
+        <PullTab />
         {children}
       </body>
     </html>
