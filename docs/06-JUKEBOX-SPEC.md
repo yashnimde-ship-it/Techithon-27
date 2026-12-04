@@ -1,6 +1,6 @@
 # 06 — Feature Spec: Fest Jukebox (song discs)
 
-**Route:** `/jukebox` · **Build day:** Mon 7 Dec (after registration) · **Counts as:** an "interactive activity" in the brief
+**Route:** `/jukebox` · **Built:** Fri 4 Dec (moved ahead at the team's request) · **Counts as:** an "interactive activity" in the brief
 
 Every student adds *the song that should play at TECHITHON'27*. Each song becomes a spinning disc with its album cover as the label. Students vote, and the top-voted songs become the official DJ-night playlist.
 
@@ -126,6 +126,15 @@ Only discs within ±3 of the active one are mounted.
 
 ---
 
+## 7b. Build notes (4 Dec)
+
+- Reference inspected again before building: 12 discs on a diagonal (older shrink bottom-left, next looms top-right), credits block top-left with hairline rows, two review columns under the disc, a hand-drawn loop sketched around the new front disc on each change, **Space flips the disc** to its data side, ←/→ browse, Enter opens.
+- Ours: same interactions, in CSS 3D (`components/jukebox`). Credits block → song, artist, added by, dedication, disc #. Review columns → `[ ♡ votes ]` and `[ ▶ Play 0:30 ]` / `[ ▶ Open in Spotify ]`. Scribble → SVG loop drawn in the disc's tilted plane. Back side → dark iridescent data side.
+- Sort switch `[ NEWEST ] [ TOP VOTED ]` sits where the Archive's view switcher is; `[ + ADD SONG ]` is portalled into the nav.
+- Demo mode: 10 discs labelled with the generated TECHITHON posters (no audio).
+- Moderation: `/admin/jukebox` (tabs `[ PHOTOS ] [ SONGS ]`), with a "Listen to check ↗" link per song.
+- Apple badge: currently a text link "Preview via Apple Music ↗". **TODO:** drop in Apple's official "Listen on Apple Music" badge from Apple's marketing tools (don't redraw Apple's logo).
+
 ## 8. Acceptance checklist
 
 | # | Check | How | ✅ |
@@ -140,7 +149,7 @@ Only discs within ±3 of the active one are mounted.
 | 8 | iTunes disc plays 30 s preview on the disc; Apple badge visible | Desktop + phone | ☐ |
 | 9 | Spotify disc opens Spotify embed (works logged-out) | Incognito | ☐ |
 | 10 | 60 fps drag on a mid-range Android; no audio autoplay before a tap | Real phone | ☐ |
-| 11 | 360 px layout | DevTools | ☐ |
+| 11 | 360 px layout | DevTools | ✅ (Playwright, demo mode) |
 | 12 | Search rate limit + cache protect the ~20/min Apple limit | 30 rapid searches | ☐ |
 
 ---

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { AdminTabs } from "@/components/admin/AdminTabs";
 import { ModerationQueue, type QueueItem } from "@/components/admin/ModerationQueue";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BUCKET_PENDING, isSupabaseConfigured, publicUrl } from "@/lib/supabase/env";
@@ -67,7 +68,8 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
 export default function AdminArchivePage({ searchParams }: PageProps<"/admin/archive">) {
   return (
     <main className="px-4 pt-20 pb-16 md:px-8 lg:px-12">
-      <h1 className="font-display mb-8 text-[length:var(--text-h1)]">Moderate</h1>
+      <h1 className="font-display mb-4 text-[length:var(--text-h1)]">Moderate</h1>
+      <AdminTabs current="photos" />
       <Suspense fallback={<p className="mono-label text-muted">Loading queue…</p>}>
         <Admin searchParams={searchParams as Promise<{ error?: string }>} />
       </Suspense>

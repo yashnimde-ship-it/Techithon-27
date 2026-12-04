@@ -13,6 +13,8 @@ export type QueueItem = {
   eventSlug: string | null;
   thumb: string;
   createdAt: string;
+  /** Optional external link (e.g. the song on Apple Music / Spotify) to check before approving. */
+  link?: string;
 };
 
 type Props = {
@@ -20,9 +22,12 @@ type Props = {
   approved: QueueItem[];
   counts: { pending: number; approved: number; rejected: number };
   email: string;
+  /** Moderation API for this queue (photos by default). */
+  endpoint?: string;
+  noun?: string;
 };
 
-export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email }: Props) {
+export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, endpoint = "/api/archive/moderate", noun = "the archive" }: Props) {
   const [tab, setTab] = useState<"pending" | "approved">("pending");
   const [pending, setPending] = useState(p0);
   const [approved, setApproved] = useState(a0);
@@ -33,10 +38,10 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email }
   const act = useCallback(
     async (item: QueueItem, action: "approve" | "reject" | "remove") => {
       if (busy) return;
-      if (action === "remove" && !window.confirm(`Take #${padNumber(item.number ?? 0)} down from the archive?`)) return;
+      if (action === "remove" && !window.confirm(`Take #${padNumber(item.number ?? 0)} down from ${noun}?`)) return;
       setBusy(item.id);
       setError(null);
-      const res = await fetch("/api/archive/moderate", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: item.id, action }),
@@ -59,7 +64,7 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email }
         setCounts((c) => ({ ...c, approved: c.approved - 1, rejected: c.rejected + 1 }));
       }
     },
-    [busy],
+    [busy, endpoint, noun],
   );
 
   const items = tab === "pending" ? pending : approved;
@@ -126,6 +131,11 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email }
                 {item.eventSlug && <span className="text-muted">{eventName(item.eventSlug)}</span>}
                 {item.caption && <span className="normal-case text-muted">{item.caption}</span>}
                 <span className="text-muted">{new Date(item.createdAt).toLocaleString("en-IN")}</span>
+                {item.link && (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-60">
+                    Listen to check ↗
+                  </a>
+                )}
               </div>
               <div className="flex gap-2">
                 {tab === "pending" ? (

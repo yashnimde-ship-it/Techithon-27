@@ -36,7 +36,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
   const searchRef = useRef<HTMLInputElement>(null);
   const navSlot = useSyncExternalStore(
     noopSubscribe,
-    () => document.getElementById("nav-search-slot"),
+    () => document.getElementById("nav-page-slot"),
     () => null,
   );
 

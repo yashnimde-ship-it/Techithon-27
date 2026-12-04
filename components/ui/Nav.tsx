@@ -15,9 +15,12 @@ export function Nav() {
         <BracketLink href="/archive" className="max-sm:hidden">
           Archive
         </BracketLink>
+        <BracketLink href="/jukebox" className="max-sm:hidden">
+          Jukebox
+        </BracketLink>
         <BracketLink href="/archive/upload">Upload</BracketLink>
-        {/* Pages can portal extra controls here (the Archive puts its search here) */}
-        <div id="nav-search-slot" className="flex items-center empty:hidden" />
+        {/* Pages portal page-specific controls here (Archive: search · Jukebox: add song) */}
+        <div id="nav-page-slot" className="flex items-center empty:hidden" />
       </nav>
     </header>
   );
