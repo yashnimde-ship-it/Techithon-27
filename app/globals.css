@@ -225,11 +225,9 @@ select {
 .disc-spin {
   position: absolute;
   inset: 0;
-  animation: disc-spin 7s linear infinite;
-  animation-play-state: paused;
-}
-.disc-spin[data-playing="true"] {
-  animation-play-state: running;
+  /* One slow turn every 24 s; speed eases up/down in JS (Disc.tsx) so start/stop never jerks */
+  animation: disc-spin 24s linear infinite;
+  will-change: transform;
 }
 @keyframes disc-spin {
   to {
@@ -253,7 +251,7 @@ select {
   );
   mix-blend-mode: screen;
   opacity: 0.55;
-  animation: disc-spin 30s linear infinite;
+  animation: disc-spin 60s linear infinite;
 }
 .disc-hub {
   position: absolute;

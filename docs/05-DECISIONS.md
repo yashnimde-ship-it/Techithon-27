@@ -51,7 +51,7 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** Each browser gets a random ID in an httpOnly cookie (`t27_device`); the server stores only a salted SHA-256 (`submitter_hash`, `voter_hash`). Caps: **3 photos** and **2 songs** per person (pending + approved; rejected don't count). Votes also use this ID. IP is only used for very generous campus-wide abuse caps (200 / 10 min).
 **Why:** On campus Wi-Fi hundreds of phones share one IP, and Chrome on Android sends a near-identical reduced user agent, so IP + UA would treat a whole classroom as one person (blocking real students). A cookie ID is per browser, needs no login and stores no personal data.
 **Limits (say this if asked):** clearing cookies or incognito resets it. It's fair-use for a fest, not identity verification. Moderation is the real safety net.
-**Also:** disc tilt reduced to match the reference (nearly face-on) and spin slowed to 7 s per turn.
+**Also:** disc tilt reduced to match the reference (nearly face-on); spin slowed to 24 s per turn with eased start/stop (≈1.6 s up, ≈2.4 s glide down); carousel easing 0.065.
 
 ---
 

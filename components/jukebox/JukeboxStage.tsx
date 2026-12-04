@@ -42,7 +42,7 @@ const anchorAt = (table: Anchor[], k: number): Anchor => {
   return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, s: a.s + (b.s - a.s) * f, o: a.o + (b.o - a.o) * f };
 };
 
-const EASE = 0.1;
+const EASE = 0.065; // lower = silkier, slower glide between discs
 const noopSubscribe = () => () => {};
 type Sort = "new" | "top";
 

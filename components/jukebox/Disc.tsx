@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useId, useMemo } from "react";
+import { memo, useEffect, useId, useMemo, useRef } from "react";
 import { padNumber } from "@/lib/archive/types";
 import type { Song } from "@/lib/jukebox/types";
 
@@ -34,8 +34,40 @@ type Props = {
   scribbleKey: number;
 };
 
+/** Eases the spin animation's speed between 0 and 1 instead of snapping on/off. */
+function useSmoothSpin(playing: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const rate = useRef(0);
+  useEffect(() => {
+    const anim = ref.current?.getAnimations()[0];
+    if (!anim) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      anim.updatePlaybackRate(0);
+      return;
+    }
+    const target = playing ? 1 : 0;
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      // ~1.6 s to reach full speed, ~2.4 s to glide to a stop
+      const k = 1 - Math.exp(-dt * (playing ? 2.2 : 1.5));
+      rate.current += (target - rate.current) * k;
+      if (Math.abs(target - rate.current) < 0.002) rate.current = target;
+      anim.updatePlaybackRate(rate.current);
+      if (rate.current !== target) raf = requestAnimationFrame(step);
+    };
+    anim.updatePlaybackRate(rate.current);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
+  return ref;
+}
+
 export const Disc = memo(function Disc({ song, flipped, playing, active, scribbleKey }: Props) {
   const pathId = useId().replace(/:/g, "");
+  const spinRef = useSmoothSpin(playing);
   const ring = `TECHITHON'27 · #${padNumber(song.number)} · ADDED BY ${song.addedBy.toUpperCase()} · `;
 
   return (
@@ -44,7 +76,7 @@ export const Disc = memo(function Disc({ song, flipped, playing, active, scribbl
       <div className="disc-flip" data-flipped={flipped}>
         {/* Front: album cover label */}
         <div className="disc-face bg-paper-dark">
-          <div className="disc-spin" data-playing={playing}>
+          <div ref={spinRef} className="disc-spin">
             <img
               src={song.cover}
               alt=""
