@@ -19,13 +19,8 @@ export function Hero() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from("[data-line]", { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.09, delay: 1.1 });
       gsap.from("[data-rise]", { y: 24, opacity: 0, duration: 0.8, ease: "expo.out", delay: 1.45 });
-      gsap.from("[data-logo]", { scale: 0.6, opacity: 0, rotate: -6, duration: 1.2, ease: "back.out(1.6)", delay: 1.2 });
-      gsap.to("[data-logo]", {
-        yPercent: -35,
-        rotate: 4,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
-      });
+      // Logo stays put: a gentle fade-in only, no tilt or scroll movement
+      gsap.from("[data-logo]", { opacity: 0, duration: 0.8, ease: "power2.out", delay: 1.2 });
       gsap.to("[data-wave]", {
         yPercent: (i: number) => [-6, -12, -20, -9][i] ?? -10,
         ease: "none",
