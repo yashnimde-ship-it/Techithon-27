@@ -31,6 +31,12 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** Removed the black-and-white (duotone) default; photos always show in their original colours.
 **Why:** Team decision after seeing real uploads: people want to see their photos as taken. Visual consistency now comes from the frame (paper, mono numbering, spacing), not a filter.
 
+### D-009 · Motion tuned to the reference site
+**Date:** 4 Dec 2026
+**Findings (inspected in the browser):** the reference gallery is a full-screen WebGL canvas with its own virtual scroll (no page scroll, grab cursor); while moving, the incoming image's top edge curves with speed and straightens when it stops. Its bundle ships Lenis with library-default settings and GSAP.
+**Decision:** Recreate the feel without WebGL: target/current easing + momentum for Grid and Gallery, velocity-driven clip-path bend, parallax and snap for Gallery, Lenis at default-like settings (lerp 0.1) for List and other pages.
+**Why:** Same feel, no Three.js dependency, still fast on low-end phones (only 4 gallery panels mounted).
+
 ---
 
 ## Free-tier limits (fill in from official pricing pages before 10 Dec)

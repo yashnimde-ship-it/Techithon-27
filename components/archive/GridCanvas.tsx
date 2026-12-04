@@ -29,13 +29,15 @@ const hash = (c: number, r: number) => {
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 const MARGIN = 1; // extra cells rendered around the viewport
-const FRICTION = 0.93;
+const FRICTION = 0.92; // momentum decay after a flick (applied to the target)
+const EASE = 0.085; // how fast the wall follows the target each frame (lower = silkier)
 const DRAG_THRESHOLD = 6;
 
 export function GridCanvas({ photos }: { photos: Photo[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
-  const offset = useRef({ x: 0, y: 0 });
+  const offset = useRef({ x: 0, y: 0 }); // what is on screen
+  const target = useRef({ x: 0, y: 0 }); // where input wants the wall to be
   const velocity = useRef({ x: 0, y: 0 });
   const drag = useRef({ active: false, id: -1, lastX: 0, lastY: 0, lastT: 0, moved: 0 });
   const introDone = useRef(false);
@@ -83,6 +85,7 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
           x: el.clientWidth / 2 - l.cellW / 2,
           y: el.clientHeight / 2 - l.cellH / 2,
         };
+        target.current = { ...offset.current };
       }
       setLayout(l);
       sync(l);
@@ -93,17 +96,31 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
     return () => ro.disconnect();
   }, [sync]);
 
-  // Animation loop: inertia after release
+  // Animation loop: momentum moves the target; the wall eases toward the target (lerp),
+  // which is what gives the smooth, weighted feel instead of a 1:1 jerk.
   useEffect(() => {
     if (!layout) return;
     let raf = 0;
-    const tick = () => {
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 16.667, 3); // frame-rate independent
+      last = now;
       const v = velocity.current;
+      const t = target.current;
+      const o = offset.current;
       if (!drag.current.active && (Math.abs(v.x) > 0.05 || Math.abs(v.y) > 0.05)) {
-        offset.current.x += v.x;
-        offset.current.y += v.y;
-        v.x *= FRICTION;
-        v.y *= FRICTION;
+        t.x += v.x * dt;
+        t.y += v.y * dt;
+        const f = Math.pow(FRICTION, dt);
+        v.x *= f;
+        v.y *= f;
+      }
+      const dx = t.x - o.x;
+      const dy = t.y - o.y;
+      if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
+        const k = reduced.current ? 1 : 1 - Math.pow(1 - EASE, dt);
+        o.x += dx * k;
+        o.y += dy * k;
         sync(layout);
       }
       raf = requestAnimationFrame(tick);
@@ -119,9 +136,9 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       velocity.current = { x: 0, y: 0 };
-      offset.current.x -= e.shiftKey ? e.deltaY : e.deltaX;
-      offset.current.y -= e.shiftKey ? 0 : e.deltaY;
-      sync(layout);
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      target.current.x -= (e.shiftKey ? e.deltaY : e.deltaX) * unit;
+      target.current.y -= (e.shiftKey ? 0 : e.deltaY) * unit;
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -171,15 +188,14 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
     if (d.moved > DRAG_THRESHOLD && !rootRef.current!.hasPointerCapture(e.pointerId)) {
       rootRef.current!.setPointerCapture(e.pointerId);
     }
-    offset.current.x += dx;
-    offset.current.y += dy;
+    target.current.x += dx;
+    target.current.y += dy;
     // Velocity in px per frame (~16ms), smoothed
     velocity.current.x = velocity.current.x * 0.2 + (dx / dt) * 16 * 0.8;
     velocity.current.y = velocity.current.y * 0.2 + (dy / dt) * 16 * 0.8;
     d.lastX = e.clientX;
     d.lastY = e.clientY;
     d.lastT = now;
-    sync(layout);
   };
 
   const endDrag = (e: React.PointerEvent) => {
@@ -192,7 +208,7 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
   // Keyboard panning for accessibility
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!layout) return;
-    const step = layout.cellW * 0.6;
+    const step = layout.cellW;
     const map: Record<string, [number, number]> = {
       ArrowLeft: [step, 0],
       ArrowRight: [-step, 0],
@@ -202,9 +218,8 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
     const m = map[e.key];
     if (!m) return;
     e.preventDefault();
-    offset.current.x += m[0];
-    offset.current.y += m[1];
-    sync(layout);
+    target.current.x += m[0];
+    target.current.y += m[1];
   };
 
   const cells: { key: string; photo: Photo; x: number; y: number; w: number; h: number }[] = [];

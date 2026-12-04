@@ -187,7 +187,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       ) : view === "list" ? (
         <ListView photos={filtered} freshId={freshId} />
       ) : (
-        <GalleryView photos={filtered} />
+        <GalleryView key={`${event ?? "all"}|${query}`} photos={filtered} />
       )}
 
       {toast && (

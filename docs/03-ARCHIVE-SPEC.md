@@ -23,7 +23,7 @@ Fest-goers take photos at TECHITHON'27, upload them, and after admin approval th
 - **Intro:** tiles appear outward from the centre (GSAP stagger, `from: "center"`).
 - Click (not drag; movement < 5 px) opens `/archive/[number]`.
 - Controls (top-left, mono): `FILTERS [+]` (by event), `SEARCH` (by name/caption).
-- Implementation: one `transform: translate3d()` on a wrapper, updated in `requestAnimationFrame`. Pointer events with `setPointerCapture`. No canvas/WebGL needed.
+- Implementation: input moves a *target*; each frame the wall eases toward it (lerp 0.085, frame-rate independent) and momentum decays on the target. One `transform: translate3d()` on a wrapper, updated in `requestAnimationFrame`. Pointer events with `setPointerCapture`. No canvas/WebGL needed.
 
 ## View 2: LIST
 
@@ -34,10 +34,12 @@ Fest-goers take photos at TECHITHON'27, upload them, and after admin approval th
 
 ## View 3: GALLERY
 
-- Full-viewport panels stacked vertically, one photo each (`object-fit: cover`), Lenis smooth scroll.
-- Each panel reveals with a `clip-path` wipe as it enters.
-- Bottom-left mono overlay: `#023 · YASH NIMDE · ROBO RACE · 11.12.26`.
-- Photos show **full colour** here (this is the "exhibition" view).
+- Full-screen photos stacked like a deck; **no page scroll**. Wheel, trackpad, touch drag and arrow / PageUp / PageDown keys move a target, and the stack eases toward it every frame (lerp 0.085), so motion feels weighted.
+- The next photo slides up **over** the current one. Its top edge **bends with scroll speed** (clip-path curve, max 70 px) and flattens when you stop; the outgoing photo drifts at 35% speed (parallax).
+- After ~160 ms without input it **snaps** to the nearest photo. Tap/click opens the entry page.
+- Bottom-left: `#023 · YASH NIMDE · ROBO RACE · 11.12.26`; bottom-right: `02 / 16`.
+- Only 4 panels are mounted at once. Photos show **full colour**.
+- Reduced motion: no easing, no bend, instant moves.
 
 ## Upload (`/archive/upload`)
 
