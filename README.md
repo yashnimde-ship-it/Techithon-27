@@ -15,6 +15,7 @@ Our entry for the TECHITHON'27 website development competition (50th Project Fri
 | [`docs/04-ROADMAP.md`](docs/04-ROADMAP.md) | Day-by-day plan to 11 Dec + demo script |
 | [`docs/05-DECISIONS.md`](docs/05-DECISIONS.md) | Why we chose what we chose |
 | [`docs/06-JUKEBOX-SPEC.md`](docs/06-JUKEBOX-SPEC.md) | Fest Jukebox: song discs (iTunes search + Spotify links), voting |
+| [`docs/07-WRAPPED-SPEC.md`](docs/07-WRAPPED-SPEC.md) | TECHITHON'27 Wrapped: personal story (events, hours, photos, discs, fest twin, share card) |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for AI coding agents |
 
 ## Run locally

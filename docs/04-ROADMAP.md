@@ -6,8 +6,9 @@
 | 2 | Sat 5 Dec | **Archive:** upload flow + admin moderation + List view | Upload from phone → approve → shows in List |
 | 3 | Sun 6 Dec | **Archive:** Grid canvas + Gallery view + realtime | All 3 views working; acceptance checks 1–8 pass |
 | 4 | Mon 7 Dec | Homepage (hero, countdown, Archive teaser) | Homepage reviewed on phone |
-| 5 | Sat 5 Dec – Sun 6 Dec | Events + data model + registration + QR email + admin | Live registration end to end |
-| 5b | Mon 7 Dec | **Fest Jukebox** (`docs/06-JUKEBOX-SPEC.md`) | Search + Spotify link → approve → disc live; voting works |
+| 5 | Sat 5 Dec – Sun 6 Dec | Events + data model + registration + QR email + admin + **door check-in scanner** (Wrapped needs it) | Live registration end to end; a scanned ticket creates a check-in |
+| 5b | Fri 4 Dec ✅ | **Fest Jukebox** (`docs/06-JUKEBOX-SPEC.md`), built early | Search + Spotify link → approve → disc live; voting works |
+| 5c | Mon 7 Dec | **Wrapped** (`docs/07-WRAPPED-SPEC.md`) | Story slides, hours from check-ins, fest twin, share card, demo mode |
 | 6 | Wed 9 Dec | One game + leaderboard; university promo section | One game playable, scores saved |
 | 7 | Thu 10 Dec | Mobile pass, Lighthouse, bug fixes, seed real content, wake Supabase, rehearse | Full demo run ×2 without errors |
 | — | **Fri 11 Dec** | **Presentation** | 🏆 |

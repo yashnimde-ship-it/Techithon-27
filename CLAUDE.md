@@ -7,7 +7,7 @@ You are working on the **TECHITHON'27 fest website** for a college website compe
 1. `docs/00-FINAL-GOAL.md` — what we're building and how it's judged
 2. `docs/01-ARCHITECTURE.md` — stack, data model, flows, folder structure
 3. `docs/02-DESIGN-SYSTEM.md` — **every UI change must use these tokens**
-4. The feature spec for what you're touching (`docs/03-ARCHIVE-SPEC.md`, `docs/06-JUKEBOX-SPEC.md`)
+4. The feature spec for what you're touching (`docs/03-ARCHIVE-SPEC.md`, `docs/06-JUKEBOX-SPEC.md`, `docs/07-WRAPPED-SPEC.md`)
 5. `docs/04-ROADMAP.md` — what today's tasks are
 6. `docs/05-DECISIONS.md` — don't reverse a decision without adding a new entry
 
