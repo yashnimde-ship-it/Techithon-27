@@ -339,6 +339,8 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
   const mounted: number[] = [];
   for (let i = Math.max(0, active - 3); i <= Math.min(n - 1, active + 3); i++) mounted.push(i);
   const isPlaying = playingId === activeSong.id;
+  // "Kesariya (From \"Brahmastra\")" → "Kesariya"; the full title stays in the details rows
+  const displayTitle = activeSong.title.replace(/\s*[([](?:from|feat\.?|ft\.?|with)\b[^)\]]*[)\]]/gi, "").trim() || activeSong.title;
   const hasVoted = voted.has(activeSong.id);
 
   return (
@@ -398,9 +400,15 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
         aria-live="polite"
         className="rise pointer-events-none fixed top-12 left-4 z-[200] w-[min(20rem,calc(100vw-2rem))] md:top-14 md:left-8 lg:left-12"
       >
-        <h1 className="font-display mb-2 text-[length:clamp(1.6rem,3.6vw,3rem)] break-words">{activeSong.title}</h1>
+        <h1
+          className="font-display mb-2 break-words"
+          style={{ fontSize: displayTitle.length > 18 ? "clamp(1.3rem, 2.6vw, 2.1rem)" : "clamp(1.6rem, 3.6vw, 3rem)" }}
+        >
+          {displayTitle}
+        </h1>
         <dl className="mono-label">
           {[
+            ...(displayTitle !== activeSong.title ? [["Title", activeSong.title]] : []),
             ["Artist", activeSong.artist],
             ["Added by", activeSong.addedBy],
             ...(activeSong.dedication ? [["For", activeSong.dedication]] : []),

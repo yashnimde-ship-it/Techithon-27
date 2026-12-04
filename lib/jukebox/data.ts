@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import seed from "@/lib/archive/seed-manifest.json";
@@ -25,6 +26,7 @@ export const demoSongs: Song[] = seed.slice(0, 10).map((s, i) => ({
 export type JukeboxData = { songs: Song[]; demo: boolean };
 
 export async function getJukebox(): Promise<JukeboxData> {
+  await connection(); // live data, per request (supabase-js reads the clock while querying)
   if (!isSupabaseConfigured()) return { songs: demoSongs, demo: true };
   const supabase = await createClient();
   const { data, error } = await supabase

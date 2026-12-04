@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
@@ -11,6 +12,7 @@ import type { SongRow } from "@/lib/jukebox/types";
 export const metadata: Metadata = { title: "Moderate songs", robots: { index: false } };
 
 async function Admin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await connection(); // per-request only: auth cookies, timestamps, live queue
   const { error } = await searchParams;
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return <p className="mono-label max-w-md border-l-2 border-signal pl-2">Demo mode: connect Supabase to moderate songs.</p>;

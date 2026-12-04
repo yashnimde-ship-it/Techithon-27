@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { rowToPhoto } from "./map";
@@ -31,6 +32,7 @@ export type ArchiveData = { photos: Photo[]; demo: boolean };
 
 /** Approved photos, newest first. Falls back to seeded posters when Supabase isn't set up or is empty. */
 export async function getArchive(): Promise<ArchiveData> {
+  await connection(); // live data, per request (supabase-js reads the clock while querying)
   if (!isSupabaseConfigured()) return { photos: seedPhotos, demo: true };
   const supabase = await createClient();
   const { data, error } = await supabase

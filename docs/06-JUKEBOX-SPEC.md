@@ -139,14 +139,14 @@ Only discs within ±3 of the active one are mounted.
 
 | # | Check | How | ✅ |
 |---|---|---|---|
-| 1 | Search returns Indian-store results (e.g. "Arijit") in < 1 s (cached < 100 ms) | Network tab | ☐ |
-| 2 | Spotify link + `spotify.link` short link both resolve | Paste both | ☐ |
+| 1 | Search returns Indian-store results (e.g. "Arijit") in < 1 s (cached < 100 ms) | Network tab | ✅ "Kesariya" → 5 India-store results with covers + previews (4 Dec, localhost) |
+| 2 | Spotify link + `spotify.link` short link both resolve | Paste both | ◐ open.spotify.com link ✅ (title, cover, artist backfilled); short link untested |
 | 3 | Spotify cover missing → iTunes fallback cover shows | Force-fail oEmbed thumbnail | ☐ |
 | 4 | Duplicate song → becomes a vote, no second disc | Add same song twice | ☐ |
-| 5 | Pending songs not visible publicly | Anon query | ☐ |
-| 6 | Approve → disc appears live | Two tabs | ☐ |
-| 7 | Vote count updates live in another tab | Two tabs | ☐ |
-| 8 | iTunes disc plays 30 s preview on the disc; Apple badge visible | Desktop + phone | ☐ |
+| 5 | Pending songs not visible publicly | Anon query | ✅ RLS verified on local Postgres (anon can't read votes or pending) |
+| 6 | Approve → disc appears live | Two tabs | ◐ Approve → disc #001 on the wall ✅; live two-tab check pending |
+| 7 | Vote count updates live in another tab | Two tabs | ◐ Vote toggles + persists (♥ 1) ✅; two-tab live check pending |
+| 8 | iTunes disc plays 30 s preview on the disc; Apple badge visible | Desktop + phone | ◐ Plays + disc spins + countdown ✅ (desktop); official badge TODO |
 | 9 | Spotify disc opens Spotify embed (works logged-out) | Incognito | ☐ |
 | 10 | 60 fps drag on a mid-range Android; no audio autoplay before a tap | Real phone | ☐ |
 | 11 | 360 px layout | DevTools | ✅ (Playwright, demo mode) |
