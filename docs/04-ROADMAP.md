@@ -32,3 +32,9 @@
 4. Register for an event → QR ticket email arrives (≈ 40 s)
 5. Play a game → leaderboard (≈ 30 s)
 6. Close on the university promo section + "₹0 to run, DPDPA-aware" (≈ 20 s)
+
+## Parked for later (only after the core brief is done)
+
+| Feature | Where | Notes |
+|---|---|---|
+| Jukebox: pick any 30 s from a YouTube link | `docs/06-JUKEBOX-SPEC.md` §7c | Visible YouTube player required; Data API key; ~½ day |

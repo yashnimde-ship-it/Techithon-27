@@ -140,6 +140,26 @@ Only discs within ±3 of the active one are mounted.
 - Moderation: `/admin/jukebox` (tabs `[ PHOTOS ] [ SONGS ]`), with a "Listen to check ↗" link per song.
 - Apple badge: currently a text link "Preview via Apple Music ↗". **TODO:** drop in Apple's official "Listen on Apple Music" badge from Apple's marketing tools (don't redraw Apple's logo).
 
+## 7c. Future (after the core brief is done): pick any 30 s via YouTube
+
+**Status:** parked on 4 Dec 2026, by team decision. Build only after registration, homepage and games are finished.
+
+**Idea:** a third tab, `[ PASTE YOUTUBE LINK ]`. The student pastes the song's **official** music video and drags a slider to pick their 30 seconds anywhere in the song (Instagram-notes style). The disc plays exactly that window.
+
+**Why not with Apple/Spotify:** Apple's preview is a fixed 30-s clip Apple chooses, and we never get the full song. Spotify's controllable iFrame API is documented for podcast episodes, and logged-out listeners only get previews anyway. Instagram can do this because Meta licenses full catalogues from labels.
+
+**Rules we must follow (YouTube API policies):**
+- No audio-only playback. Separating or isolating a video's audio isn't allowed, so a **visible YouTube player** appears while the disc plays.
+- Don't modify or hide the player's standard controls. With controls shown the player must be big enough to display them (YouTube recommends ≥ 480 × 270 for 16:9).
+- Only one auto-playing player per page; start playback only when the player is visible.
+- Check the video's status (e.g. embeddable) with the YouTube Data API before embedding. That needs a free API key, with a daily quota.
+
+**Data:** `songs.source` gains `'youtube'`; new columns `start_sec int`, `end_sec int` (end = start + 30). Server re-validates the video ID and status like the other sources.
+
+**Risks:** some label videos block embedding; pre-roll ads can play; ~half a day of work. Effort/payoff: 8/10 wow, 6/10 risk.
+
+**Shipped instead (now):** Option A, "pick your 15 s inside Apple's 30-s preview" (if built). See build notes.
+
 ## 8. Acceptance checklist
 
 | # | Check | How | ✅ |
