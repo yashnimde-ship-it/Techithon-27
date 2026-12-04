@@ -37,6 +37,15 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** Recreate the feel without WebGL: target/current easing + momentum for Grid and Gallery, velocity-driven clip-path bend, parallax and snap for Gallery, Lenis at default-like settings (lerp 0.1) for List and other pages.
 **Why:** Same feel, no Three.js dependency, still fast on low-end phones (only 4 gallery panels mounted).
 
+### D-010 · Fest Jukebox: iTunes search + Spotify links, CSS discs, no login
+**Date:** 4 Dec 2026
+**Decision:** Songs are added two ways, both login-free: iTunes Search API (30-s previews play on the disc) and pasted Spotify links resolved via Spotify oEmbed (played in Spotify's embed). Discs are CSS 3D, not Three.js.
+**Why:**
+- Spotify login is unusable for a fest: since Feb 2026, development-mode apps allow 5 authorized users and need a Premium developer; extended access needs 250k MAU; the Web Playback SDK needs Premium for every listener. New Spotify apps also lost `preview_url` (27 Nov 2024).
+- No audio is hosted, so there's no copyright exposure and ~0 MB storage.
+- CSS discs give ~80% of the WebGL look in ~1 day and stay smooth on cheap phones.
+**Exception:** the disc "CD shimmer" uses a `conic-gradient`. It's the only gradient on the site and is allowed as an art element.
+
 ---
 
 ## Free-tier limits (fill in from official pricing pages before 10 Dec)

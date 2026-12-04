@@ -14,6 +14,7 @@ Our entry for the TECHITHON'27 website development competition (50th Project Fri
 | [`docs/03-ARCHIVE-SPEC.md`](docs/03-ARCHIVE-SPEC.md) | Photo art gallery: Grid / List / Gallery, upload, moderation |
 | [`docs/04-ROADMAP.md`](docs/04-ROADMAP.md) | Day-by-day plan to 11 Dec + demo script |
 | [`docs/05-DECISIONS.md`](docs/05-DECISIONS.md) | Why we chose what we chose |
+| [`docs/06-JUKEBOX-SPEC.md`](docs/06-JUKEBOX-SPEC.md) | Fest Jukebox: song discs (iTunes search + Spotify links), voting |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for AI coding agents |
 
 ## Run locally
