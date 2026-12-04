@@ -20,11 +20,16 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Why:** Central place for validation, rate limiting and consent checks; the service role key stays on the server.
 
 ### D-003 · Design system "Riso Archive"
-**Decision:** Archivo (Expanded for display) + JetBrains Mono; paper/ink/signal-orange palette; duotone photos with colour on hover.
+**Decision:** Archivo (Expanded for display) + JetBrains Mono; paper/ink/signal-orange palette; duotone photos with colour on hover (photo treatment replaced by D-008).
 **Why:** Makes random student photos look like one series; monospace catalogue feel matches the Archive concept and carries across the whole site.
 
 ### D-004 · Supabase region Mumbai (ap-south-1)
 **Why:** Lowest latency for students on Indian mobile networks.
+
+### D-008 · Archive photos in original colours
+**Date:** 4 Dec 2026
+**Decision:** Removed the black-and-white (duotone) default; photos always show in their original colours.
+**Why:** Team decision after seeing real uploads: people want to see their photos as taken. Visual consistency now comes from the frame (paper, mono numbering, spacing), not a filter.
 
 ---
 

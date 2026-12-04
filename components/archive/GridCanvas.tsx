@@ -275,7 +275,7 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
               loading="lazy"
               decoding="async"
               draggable={false}
-              className="duotone block bg-paper-dark object-cover"
+              className="block bg-paper-dark object-cover transition-opacity duration-200 group-hover:opacity-90"
               style={{ width: w, height: h }}
             />
           </Link>

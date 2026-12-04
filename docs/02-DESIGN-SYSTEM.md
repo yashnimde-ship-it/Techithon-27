@@ -9,7 +9,7 @@ A tech fest presented like a **printed archive**: off-white paper, black ink, on
 
 - From the inspiration site (197 Historias Ilustradas) we take: white space, monospace bracket navigation, numbered items, three ways to browse one collection.
 - What we add: a TECHITHON voice — huge, wide display type and a signal-orange accent.
-- **Consistency trick:** student photos come in every colour and quality. We show them in a **duotone (ink + paper)** treatment by default, and reveal **full colour on hover / open**. So 200 random phone photos look like one curated series, the same way the inspiration site's illustrations do.
+- **Photos stay as taken.** Archive photos are shown in their original colours (D-008). Consistency comes from the frame around them: paper background, mono numbering, hairlines and spacing.
 
 ## Typography
 
@@ -42,7 +42,7 @@ Rules:
 | Token | Hex | Use |
 |---|---|---|
 | `--paper` | `#F3F0E8` | Page background (warm off-white, not pure white) |
-| `--ink` | `#111111` | Text, lines, duotone dark |
+| `--ink` | `#111111` | Text, lines |
 | `--signal` | `#FF4A1C` | The one accent: active states, CTAs, hover bars, live dots |
 | `--muted` | `#8A867D` | Secondary text, disabled |
 | `--line` | `#11111122` | Hairline borders and grid lines |
@@ -59,13 +59,12 @@ Rules:
 | Element | Treatment |
 |---|---|
 | Grain | A fixed full-screen SVG noise overlay at ~6–8 % opacity, `pointer-events: none`, on every page |
-| Photos (default) | Duotone: `filter: grayscale(1) contrast(1.15)` plus an ink multiply layer on paper |
-| Photos (hover/open) | Fade to full colour over 400 ms |
+| Photos | Original colours, no filters. Hover = caption turns signal orange |
 | Halftone | Dot pattern (CSS `radial-gradient`) for section backgrounds and the hero, used sparingly |
 | Icons | None, or simple 1.5 px line icons in ink. Prefer text labels in brackets: `[ UPLOAD ]` |
 | Illustrations | No stock illustrations. Use typography, photos and halftone shapes only |
 | Borders | 1 px `--line` hairlines; tiles have no rounded corners (`border-radius: 0`) |
-| Event posters (later) | Same duotone + one signal-orange shape; title in Archivo Expanded |
+| Event posters (later) | Paper/ink + one signal-orange shape; title in Archivo Expanded |
 
 ## Components
 
@@ -75,7 +74,7 @@ Rules:
 | `MonoLabel` | `#023 · YASH · ROBO RACE`; dot separator `·` |
 | `Button` | Mono uppercase, 1 px ink border, no radius, 44 px min height. Primary = ink fill / paper text; hover = signal fill |
 | `Field` | Paper-dark background, 1 px line border, mono label above, 16 px input text (stops iOS zoom) |
-| `Tile` | Image (duotone) + mono caption above-left: `023.  Yash Nimde` |
+| `Tile` | Image (original colours) + mono caption above-left: `023.  Yash Nimde` |
 | `LiveDot` | 8 px signal circle pulsing, next to "LIVE" for realtime areas |
 | `Nav` | Top bar: wordmark left, bracket links centre, `[ REGISTER ]` right; mono everywhere |
 
@@ -92,7 +91,7 @@ Rules:
 |---|---|---|
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Everything entering |
 | `--dur-fast` | 200 ms | Hover, colour |
-| `--dur-base` | 400 ms | Reveal, duotone → colour |
+| `--dur-base` | 400 ms | Reveals |
 | `--dur-slow` | 800 ms | Page intros |
 
 - Grid intro: tiles scale from 0.8 + fade, staggered **outward from the centre**.
@@ -117,6 +116,4 @@ Rules:
   --dur-slow: 800ms;
 }
 
-.duotone { filter: grayscale(1) contrast(1.15); transition: filter var(--dur-base) var(--ease-out); }
-.duotone:hover, .duotone[data-active="true"] { filter: none; }
 ```

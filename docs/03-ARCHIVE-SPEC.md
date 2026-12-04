@@ -19,7 +19,7 @@ Fest-goers take photos at TECHITHON'27, upload them, and after admin approval th
 - Tiles sit on a staggered grid: odd columns offset vertically; varied gaps for a "pinned on a wall" rhythm.
 - **Infinite:** tile positions wrap with modulo, so dragging never hits an edge. With few photos, the set repeats.
 - **Virtualized:** only render tiles within viewport + one screen of margin.
-- Each tile: mono caption `023.  Yash Nimde` above the image; image in duotone; hover = full colour.
+- Each tile: mono caption `023.  Yash Nimde` above the image; photo in its original colours (D-008); hover = name turns signal orange.
 - **Intro:** tiles appear outward from the centre (GSAP stagger, `from: "center"`).
 - Click (not drag; movement < 5 px) opens `/archive/[number]`.
 - Controls (top-left, mono): `FILTERS [+]` (by event), `SEARCH` (by name/caption).

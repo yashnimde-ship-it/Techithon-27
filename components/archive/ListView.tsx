@@ -59,7 +59,7 @@ export function ListView({ photos, freshId }: { photos: Photo[]; freshId: string
                       width={28}
                       height={28}
                       loading="lazy"
-                      className="duotone size-7 object-cover"
+                      className="size-7 object-cover"
                     />
                   )}
                   {padNumber(p.number)}
