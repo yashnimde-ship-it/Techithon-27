@@ -296,7 +296,7 @@ export function GridCanvas({ photos }: { photos: Photo[] }) {
           </Link>
         ))}
       </div>
-      <p className="mono-sm pointer-events-none fixed right-4 bottom-16 hidden bg-paper px-1 uppercase text-muted md:right-8 md:bottom-4 md:block lg:right-12">
+      <p className="blend mono-sm pointer-events-none fixed right-4 bottom-16 z-40 hidden uppercase md:right-8 md:bottom-4 md:block lg:right-12">
         Drag to explore · {photos.length} entries
       </p>
     </div>

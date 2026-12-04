@@ -87,7 +87,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       onBlur={() => !query && setSearchOpen(false)}
       placeholder="NAME, #, EVENT"
       aria-label="Search the archive"
-      className="mono-label h-9 w-28 border-b border-ink bg-paper px-1 outline-none placeholder:text-muted sm:w-44 md:w-56"
+      className="mono-label h-9 w-28 border-b border-paper bg-transparent px-1 outline-none placeholder:text-paper/60 sm:w-44 md:w-56"
       style={{ fontSize: 16 }}
     />
   ) : (
@@ -115,7 +115,7 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       {/* View switcher: top centre on desktop, bottom centre on phones (thumb reach) */}
       <nav
         aria-label="Archive views"
-        className="fixed inset-x-0 bottom-3 z-50 mx-auto flex w-max items-center gap-2 bg-paper px-3 md:top-0 md:bottom-auto"
+        className="blend fixed inset-x-0 bottom-3 z-50 mx-auto flex w-max items-center gap-2 md:top-0 md:bottom-auto"
       >
         {VIEWS.map((v) => (
           <BracketButton key={v} active={view === v} onClick={() => setView(v)}>
@@ -127,19 +127,19 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       {navSlot && createPortal(searchUI, navSlot)}
 
       {/* Toolbar */}
-      <div className="fixed inset-x-0 top-11 z-40 flex items-start justify-between gap-4 px-4 md:px-8 lg:px-12">
-        <div className="flex flex-col items-start gap-1">
+      <div className="blend pointer-events-none fixed inset-x-0 top-11 z-40 flex items-start justify-between gap-4 px-4 md:px-8 lg:px-12">
+        <div className="pointer-events-auto flex flex-col items-start gap-1">
           <button
             type="button"
             onClick={() => setFiltersOpen((o) => !o)}
             aria-expanded={filtersOpen}
-            className="mono-label min-h-11 cursor-pointer bg-paper px-1 text-left transition-colors hover:text-signal"
+            className="mono-label min-h-11 cursor-pointer text-left transition-colors hover:text-signal"
           >
             Filters [{filtersOpen ? "−" : "+"}]
             {event && <span className="text-signal"> · {eventName(event)}</span>}
           </button>
           {filtersOpen && (
-            <ul className="flex flex-col bg-paper px-1 pr-3">
+            <ul className="flex flex-col pr-3">
               <li>
                 <button
                   type="button"
@@ -171,8 +171,8 @@ export function ArchiveBrowser({ initialPhotos, demo: initialDemo }: Props) {
       </div>
 
       {demo && view !== "gallery" && (
-        <p className="mono-sm pointer-events-none fixed bottom-16 left-4 z-40 bg-paper px-1 uppercase text-muted md:bottom-4 md:left-8 lg:left-12">
-          Demo posters · <Link href="/archive/upload" className="pointer-events-auto text-ink underline underline-offset-4 hover:text-signal">be the first to upload</Link>
+        <p className="blend mono-sm pointer-events-none fixed bottom-16 left-4 z-40 uppercase md:bottom-4 md:left-8 lg:left-12">
+          Demo posters · <Link href="/archive/upload" className="pointer-events-auto underline underline-offset-4 hover:text-signal">be the first to upload</Link>
         </p>
       )}
 
