@@ -65,10 +65,18 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **Decision:** After a second, element-by-element inspection of the reference homepage, the homepage follows its section order and interactions (loader, collapsing nav, split buttons, sticky badge, hero objects, slider, fanned steps, pinned box opening, centred word list, emblem + falling pills, curved text, crossing ribbons, winners slider, spotlight slider, purple footer). Their rendered 3D image sequences are replaced by our own **CSS-3D** objects (no images, no new libraries). "Winners" = live top-voted Jukebox songs; "exclusive" = newest Archive photos (real data, nothing invented).
 **Images:** no stock/Pinterest images (copyright + judges can reverse-search). Real campus/fest photos from the team only.
 
-### D-014 · About page follows a second reference (sweet-tape.com)
-**Date:** 4 Dec 2026
-**Decision:** `/about` uses that site's interaction patterns: "PULL ME" paper-tag menu, crumpled-paper texture, a 3D object travelling down the page (ours: a lanyard pass whose strap grows), a taped scrapbook collage, a wavy ribbon with sliding text, a product switcher (ours: the six arenas), a pinned sideways-scrolling giant sentence with cards and discs between words, letters assembling in random order, and a footer where discs fall into a pile.
-**How, within our rules:** condensed headlines come from Archivo's own width axis (no new font); the paper texture is an inline SVG noise/lighting filter (no image files); all discs, cards and stickers are drawn in SVG/CSS; no new libraries (GSAP + ScrollTrigger only, pins use `pinSpacing: true`). No copied photos, logos or copy.
+### D-014 · About page follows a second reference (sweet-tape.com), measured
+**Date:** 4 Dec 2026 (rebuilt the same evening after review: "match it, don't improvise")
+**Decision:** `/about` reproduces that page's layout and motion from measurements on its 1354 px grid (`components/about/u.ts` converts reference px → vw, so it scales the same way the original does):
+- no site nav; the only menu is the "PULL ME" paper tag (top-right)
+- hero + scrapbook in one section: corner mark, "WE'RE [badge] HERE TO", giant two-line title whose letters bend toward the pointer; a roll that is sticky inside a tall column with its translucent strip growing behind it, rolling off at the end; sticky note + clip, kraft card whose text assembles, patterned print, gift, tape strips that lift on hover, hand note
+- a wavy ribbon over the seam, text sliding along it
+- arena switcher: whole section re-colours with an arc wipe, wheel of discs rotates the chosen one to the front, "THE" + crew name on a smile curve, key disc, taped cards, EXPLORE, tags + blurb
+- "why we exist": pinned 2D canvas; the camera drops to row 1, slides, dives diagonally to row 2, climbs diagonally to row 3, slides on (keyframes sampled at 21 scroll points)
+- "let's make it count": square photo + rounded card, tape across the join
+- footer: nav words assemble, badge, two-line headline, discs with real (hand-written) physics: fall, bounce, pile, drag and throw
+**Ours, not theirs:** copy, colours (Fest Pop), the event discs, all drawings; seed posters stand in for photos. Skipped: their sound toggle and product photography.
+**How, within our rules:** condensed headlines from Archivo's width axis; paper texture is an inline SVG filter; no new libraries.
 
 ---
 

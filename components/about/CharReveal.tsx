@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ElementType } from "react";
+import { useEffect, useRef, type CSSProperties, type ElementType } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -15,6 +15,7 @@ export function CharReveal({
   scrub = true,
   start = "top 88%",
   end = "top 45%",
+  style,
 }: {
   text: string;
   as?: ElementType;
@@ -22,6 +23,7 @@ export function CharReveal({
   scrub?: boolean;
   start?: string;
   end?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLElement>(null);
 
@@ -44,7 +46,7 @@ export function CharReveal({
 
   const words = text.split(" ");
   return (
-    <Tag ref={ref} className={className} aria-label={text}>
+    <Tag ref={ref} className={className} style={style} aria-label={text}>
       {words.map((w, wi) => (
         <span key={wi} aria-hidden="true" className="inline-block whitespace-nowrap">
           {[...w].map((c, ci) => (

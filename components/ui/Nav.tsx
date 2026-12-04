@@ -60,7 +60,7 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[400] flex items-start justify-between gap-3 px-3 pt-3 md:px-5 md:pt-4">
+    <header id="site-nav" className="pointer-events-none fixed inset-x-0 top-0 z-[400] flex items-start justify-between gap-3 px-3 pt-3 md:px-5 md:pt-4">
       <Link
         href="/"
         className={`font-display pointer-events-auto flex h-10 items-center rounded-full bg-paper px-4 text-lg hover:bg-butter ${fade}`}

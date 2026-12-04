@@ -5,210 +5,433 @@ import Link from "next/link";
 import gsap from "gsap";
 import { LINEUP } from "@/lib/home/content";
 import { EventDisc } from "./EventDisc";
+import { Peel } from "./Peel";
+import { t, v } from "./u";
 
-/** Persona + disc colours per arena (line-up itself stays a PLACEHOLDER in lib/home/content.ts). */
-const ARENAS = [
+type Theme = {
+  bg: string;
+  title: string;
+  tagBg: string;
+  tagFg: string;
+  ring: string;
+  face: string;
+};
+
+/** Per-arena theme + crew name + tags. The line-up itself is still a PLACEHOLDER (lib/home/content.ts). */
+const ARENAS: (Theme & {
+  crew: string;
+  pills: string[];
+  slug: string;
+  name: string;
+  blurb: string;
+  poster: string;
+  tags: string[];
+})[] = [
+  {
+    crew: "Builders",
+    pills: ["Hackathon", "Overnight", "Team"],
+    bg: "var(--tangerine)",
+    title: "var(--sun)",
+    tagBg: "var(--sun)",
+    tagFg: "var(--tangerine)",
+    ring: "var(--sun)",
+    face: "var(--butter)",
+    ...LINEUP[2],
+  },
   {
     crew: "Speedsters",
-    ring: "var(--sky)",
-    face: "var(--paper)",
     pills: ["Algorithms", "Speed", "Solo"],
+    bg: "var(--sky)",
+    title: "var(--grape)",
+    tagBg: "var(--grape)",
+    tagFg: "var(--sky)",
+    ring: "var(--grape)",
+    face: "var(--paper)",
+    ...LINEUP[0],
   },
   {
     crew: "Tinkerers",
-    ring: "var(--lilac)",
-    face: "var(--paper)",
     pills: ["Robotics", "Hardware", "Team"],
-  },
-  {
-    crew: "Builders",
-    ring: "var(--sun)",
-    face: "var(--butter)",
-    pills: ["Hackathon", "Overnight", "Team"],
+    bg: "var(--lilac)",
+    title: "var(--grape)",
+    tagBg: "var(--grape)",
+    tagFg: "var(--lilac)",
+    ring: "var(--grape)",
+    face: "var(--paper)",
+    ...LINEUP[1],
   },
   {
     crew: "Know-it-alls",
-    ring: "var(--mint)",
-    face: "var(--paper)",
     pills: ["Quiz", "Buzzers", "Duo"],
+    bg: "var(--mint)",
+    title: "var(--ink)",
+    tagBg: "var(--ink)",
+    tagFg: "var(--mint)",
+    ring: "var(--ink)",
+    face: "var(--paper)",
+    ...LINEUP[3],
   },
   {
     crew: "Players",
-    ring: "var(--pink)",
-    face: "var(--blush)",
     pills: ["Games", "Brackets", "Solo"],
+    bg: "var(--pink)",
+    title: "var(--blush)",
+    tagBg: "var(--blush)",
+    tagFg: "var(--pink)",
+    ring: "var(--blush)",
+    face: "var(--paper)",
+    ...LINEUP[4],
   },
   {
     crew: "Creatives",
-    ring: "var(--grape)",
-    face: "var(--lilac)",
     pills: ["Design", "UI", "Solo"],
+    bg: "var(--sun)",
+    title: "var(--tangerine)",
+    tagBg: "var(--tangerine)",
+    tagFg: "var(--sun)",
+    ring: "var(--tangerine)",
+    face: "var(--paper)",
+    ...LINEUP[5],
   },
-].map((a, i) => ({ ...a, ...LINEUP[i] }));
+];
 
-/** "Meet the arenas": arched crew name, big centre disc, side discs to switch (reference: product switcher). */
+const N = ARENAS.length;
+const WHEEL_R = 112;
+
+/** Word laid on a smile curve, one glyph at a time (reference: arched bottom title). */
+function SmileWord({ word, color }: { word: string; color: string }) {
+  const chars = [...word.toUpperCase()];
+  const mid = (chars.length - 1) / 2;
+  return (
+    <span
+      aria-hidden="true"
+      className="font-condensed flex items-start justify-center"
+      style={{
+        fontSize: v(Math.min(262, 1500 / chars.length)),
+        color,
+        lineHeight: 0.8,
+      }}
+    >
+      {chars.map((c, i) => {
+        const k = mid ? (i - mid) / mid : 0;
+        return (
+          <span
+            key={i}
+            data-glyph
+            className="ch"
+            style={{
+              transform: `translateY(${v((1 - k * k) * 34)}) rotate(${-k * 12}deg)`,
+            }}
+          >
+            {c === " " ? " " : c}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/**
+ * "Meet the arenas": the whole section re-colours with an arc wipe on every switch; a wheel of discs
+ * (right) rotates the chosen one to the front; big disc, taped cards, EXPLORE, tags + blurb (reference: tape slider).
+ */
 export function Arenas() {
-  const [i, setI] = useState(2);
+  const [i, setI] = useState(0);
+  const [prev, setPrev] = useState(0);
   const a = ARENAS[i];
-  const disc = useRef<HTMLDivElement>(null);
-  const word = useRef<SVGTextElement>(null);
+  const sweep = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+
+  const choose = (j: number) => {
+    if (j === i) return;
+    setPrev(i);
+    setI(j);
+  };
 
   useEffect(() => {
+    if (i === prev) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(
-      disc.current,
-      { rotate: -200, scale: 0.6 },
-      { rotate: 0, scale: 1, duration: 0.9, ease: "back.out(1.4)" },
+      sweep.current,
+      { clipPath: "ellipse(0% 0% at 50% 110%)" },
+      {
+        clipPath: "ellipse(150% 160% at 50% 110%)",
+        duration: 0.9,
+        ease: "power3.inOut",
+      },
+    );
+    const s = stage.current;
+    if (!s) return;
+    gsap.fromTo(
+      s.querySelector("[data-key]"),
+      { rotate: -220, scale: 0.55 },
+      { rotate: 0, scale: 1, duration: 1, ease: "back.out(1.3)" },
     );
     gsap.fromTo(
-      word.current,
-      { opacity: 0, y: 40 },
-      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+      s.querySelectorAll("[data-glyph]"),
+      { yPercent: 60, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.6,
+        stagger: 0.03,
+        ease: "power3.out",
+      },
     );
-  }, [i]);
+    gsap.fromTo(
+      s.querySelectorAll("[data-show]"),
+      { scale: 0.6, opacity: 0 },
+      {
+        scale: 1,
+        opacity: 1,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "back.out(1.6)",
+      },
+    );
+    gsap.fromTo(
+      s.querySelectorAll("[data-tag]"),
+      { x: -30, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.4, stagger: 0.06 },
+    );
+  }, [i, prev]);
+
+  const theme = (th: Theme) => ({ background: th.bg });
 
   return (
-    <section
-      id="arenas"
-      className="paper-tex relative -mt-px overflow-hidden bg-tangerine px-4 pt-10 pb-24 md:px-6"
-    >
-      <div className="flex justify-center">
-        <span className="font-condensed rounded-md bg-sun px-3 py-1.5 text-lg text-tangerine">
+    <section id="arenas" className="relative z-10" style={{ height: v(843) }}>
+      {/* Background: previous colour underneath, new colour sweeps in with an arc; both bulge into the next section */}
+      <div
+        aria-hidden="true"
+        className="paper-tex absolute inset-x-0 top-0"
+        style={{
+          height: v(843 + 141),
+          ...theme(ARENAS[prev]),
+          borderBottomLeftRadius: "50% 14%",
+          borderBottomRightRadius: "50% 14%",
+        }}
+      />
+      <div
+        ref={sweep}
+        aria-hidden="true"
+        className="paper-tex absolute inset-x-0 top-0"
+        style={{
+          height: v(843 + 141),
+          ...theme(a),
+          borderBottomLeftRadius: "50% 14%",
+          borderBottomRightRadius: "50% 14%",
+        }}
+      />
+
+      <div ref={stage} className="absolute inset-0">
+        <span
+          className="font-condensed absolute left-1/2 -translate-x-1/2 rounded-md"
+          style={{
+            top: v(133),
+            fontSize: t(15, 11),
+            padding: `${v(11)} ${v(12)}`,
+            background: a.tagBg,
+            color: a.tagFg,
+          }}
+        >
           ⋮ Meet the arenas
         </span>
-      </div>
 
-      <div className="mx-auto mt-4 grid max-w-[90rem] items-center gap-6 md:grid-cols-[13rem_1fr_6rem]">
-        {/* Left: pills + blurb */}
-        <div className="order-2 flex flex-col gap-2 md:order-1">
-          {a.pills.map((p) => (
-            <span
-              key={p}
-              className="font-condensed w-max rounded-md bg-sun px-3 py-1 text-xl text-tangerine"
-            >
-              ⋮ {p}
-            </span>
-          ))}
-          <p className="mt-3 max-w-xs text-lg leading-snug font-bold text-sun">
-            {a.name}: {a.blurb} Rules and timings drop with registration.
-          </p>
+        <h2
+          aria-label={`The ${a.crew}`}
+          className="absolute inset-x-0 text-center"
+          style={{ top: v(150) }}
+        >
+          <span
+            aria-hidden="true"
+            className="font-condensed block"
+            style={{ fontSize: v(262), lineHeight: 0.8, color: a.title }}
+          >
+            The
+          </span>
+        </h2>
+        <div className="absolute inset-x-0" style={{ top: v(464) }}>
+          <SmileWord word={a.crew} color={a.title} />
         </div>
 
-        <div className="relative order-1 md:order-2">
-          {/* Arched giant crew name */}
-          <svg
-            viewBox="0 0 1000 640"
-            className="mx-auto w-full max-w-5xl"
-            role="img"
-            aria-label={`The ${a.crew}`}
-          >
-            <defs>
-              <path id="arena-arc" d="M 90 360 Q 500 690 910 360" />
-            </defs>
-            <text
-              x="500"
-              y="200"
-              textAnchor="middle"
-              fill="var(--sun)"
-              style={{
-                font: "900 230px var(--font-archivo), sans-serif",
-                fontStretch: "64%",
-              }}
-            >
-              THE
-            </text>
-            <text
-              ref={word}
-              fill="var(--sun)"
-              style={{
-                font: "900 190px var(--font-archivo), sans-serif",
-                fontStretch: "64%",
-                textTransform: "uppercase",
-              }}
-            >
-              <textPath href="#arena-arc" startOffset="50%" textAnchor="middle">
-                {a.crew.toUpperCase()}
-              </textPath>
-            </text>
-          </svg>
-
-          {/* Centre disc */}
-          <div
-            ref={disc}
-            className="absolute top-[16%] left-1/2 w-[48%] max-w-[22rem] -translate-x-1/2"
-          >
-            <EventDisc
-              id={`c-${a.slug}`}
-              name={a.name}
-              tag={a.tags[0]}
-              ring={a.ring}
-              face={a.face}
-              className="w-full"
-            />
-          </div>
-
-          {/* Taped cards */}
+        {/* Showcase cards with tape */}
+        <div
+          data-show
+          className="absolute"
+          style={{
+            left: v(204),
+            top: v(260),
+            width: v(230),
+            height: v(235),
+            rotate: "-7deg",
+          }}
+        >
           {}
           <img
             src={a.poster}
             alt=""
-            className="absolute top-[22%] left-[4%] hidden w-[19%] -rotate-6 rounded-[1.5rem] border-[6px] border-paper md:block"
+            className="size-full object-cover"
+            style={{ borderRadius: v(47) }}
           />
+        </div>
+        <Peel
+          style={{
+            left: v(279),
+            top: v(208),
+            width: v(54),
+            height: v(133),
+            rotate: "84deg",
+          }}
+        />
+        <div
+          data-show
+          className="absolute"
+          style={{
+            left: v(887),
+            top: v(307),
+            width: v(238),
+            height: v(243),
+            rotate: "8deg",
+          }}
+        >
           {}
           <img
-            src={ARENAS[(i + 3) % 6].poster}
+            src={ARENAS[(i + 3) % N].poster}
             alt=""
-            className="absolute top-[30%] right-[4%] hidden w-[19%] rotate-6 rounded-[1.5rem] border-[6px] border-paper md:block"
+            className="size-full object-cover"
+            style={{ borderRadius: v(47) }}
           />
-          <div
-            aria-hidden="true"
-            className="tape absolute top-[19%] left-[8%] hidden h-9 w-28 -rotate-6 md:block"
-          />
-          <div
-            aria-hidden="true"
-            className="tape absolute top-[27%] right-[8%] hidden h-9 w-28 rotate-6 md:block"
-          />
+        </div>
+        <Peel
+          style={{
+            left: v(995),
+            top: v(260),
+            width: v(60),
+            height: v(134),
+            rotate: "96deg",
+          }}
+        />
 
-          {/* EXPLORE */}
-          <Link
-            href="/#events"
-            className="font-condensed absolute top-[8%] right-[18%] grid size-24 place-items-center rounded-full border-[3px] border-dotted border-grape bg-paper text-2xl text-grape transition-transform hover:rotate-12 md:size-36 md:text-4xl"
-          >
-            <span className="flex flex-col items-center leading-none">
-              Explore
-              <span className="mt-1 grid size-7 place-items-center rounded-full bg-sun text-base">
-                ↗
-              </span>
-            </span>
-          </Link>
+        {/* Key visual: the arena disc */}
+        <div
+          data-key
+          className="absolute"
+          style={{ left: v(508), top: v(274), width: v(339), height: v(339) }}
+        >
+          <EventDisc
+            id={`key-${a.slug}`}
+            name={a.name}
+            tag={a.tags[0]}
+            ring={a.ring}
+            face={a.face}
+            className="size-full"
+          />
         </div>
 
-        {/* Right: roll-it selector */}
-        <div className="order-3 flex flex-wrap justify-center gap-2 md:flex-col md:flex-nowrap md:items-center">
-          <p className="hand w-full text-center text-2xl !text-sun md:-rotate-12">
-            roll it!
-          </p>
-          {ARENAS.map((x, j) => (
-            <button
-              key={x.slug}
-              type="button"
-              onClick={() => setI(j)}
-              aria-pressed={i === j}
-              aria-label={`Show ${x.name}`}
-              className={`size-16 cursor-pointer rounded-full transition-transform duration-300 ease-[var(--ease-bounce)] hover:scale-110 md:size-20 ${
-                i === j ? "scale-110 ring-4 ring-paper" : "opacity-90"
-              }`}
+        <Link
+          href="/#events"
+          className="font-condensed absolute grid place-items-center rounded-full bg-paper text-grape transition-transform hover:rotate-6"
+          style={{
+            left: v(777),
+            top: v(213),
+            width: v(194),
+            height: v(194),
+            fontSize: v(44),
+            border: `${v(4)} dotted var(--grape)`,
+          }}
+        >
+          <span className="flex flex-col items-center leading-none">
+            Explore
+            <span
+              className="mt-1 grid place-items-center rounded-full bg-sun"
+              style={{ width: v(34), height: v(34), fontSize: v(18) }}
             >
-              <EventDisc
-                id={`s-${x.slug}`}
-                name={x.name}
-                tag={x.tags[0]}
-                ring={x.ring}
-                face={x.face}
-                className="w-full"
-              />
-            </button>
-          ))}
+              ↗
+            </span>
+          </span>
+        </Link>
+
+        {/* Left: tags + blurb */}
+        <div
+          className="absolute"
+          style={{ left: v(10), top: v(305), width: v(260) }}
+        >
+          <div className="flex flex-col items-start" style={{ gap: v(9) }}>
+            {a.pills.map((p) => (
+              <span
+                key={p}
+                data-tag
+                className="font-condensed rounded-md"
+                style={{
+                  fontSize: t(15, 10),
+                  padding: `${v(10)} ${v(11)}`,
+                  background: a.tagBg,
+                  color: a.tagFg,
+                }}
+              >
+                ⋮ {p}
+              </span>
+            ))}
+          </div>
+          <p
+            className="font-bold"
+            style={{
+              marginTop: v(55),
+              width: v(183),
+              fontSize: t(15, 10),
+              lineHeight: 1.3,
+              color: a.tagBg,
+            }}
+          >
+            {a.blurb} Rules and timings drop with registration.
+          </p>
+        </div>
+
+        {/* Right: wheel of discs — chosen one rotates to the front (left of the wheel) */}
+        <span
+          className="font-condensed absolute -rotate-12"
+          style={{
+            left: v(1207),
+            top: v(359),
+            fontSize: t(15, 10),
+            color: a.tagBg,
+          }}
+        >
+          Roll it!
+        </span>
+        <div className="absolute" style={{ left: v(1363), top: v(443) }}>
+          {ARENAS.map((x, j) => {
+            const ang = Math.PI + ((j - i) * 2 * Math.PI) / N;
+            return (
+              <button
+                key={x.slug}
+                type="button"
+                onClick={() => choose(j)}
+                aria-pressed={i === j}
+                aria-label={`Show ${x.name}`}
+                className="absolute cursor-pointer rounded-full transition-[transform,left,top] duration-700 ease-[var(--ease-out)] hover:scale-110"
+                style={{
+                  width: v(96),
+                  height: v(96),
+                  left: v(Math.cos(ang) * WHEEL_R - 48),
+                  top: v(Math.sin(ang) * WHEEL_R - 48),
+                  outline:
+                    i === j
+                      ? `${v(8)} solid color-mix(in srgb, ${a.tagBg} 40%, transparent)`
+                      : "none",
+                }}
+              >
+                <EventDisc
+                  id={`w-${x.slug}`}
+                  name={x.name}
+                  tag={x.tags[0]}
+                  ring={x.ring}
+                  face={x.face}
+                  className="size-full"
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
