@@ -234,12 +234,29 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
         return;
       }
       if (flipped.has(song.id)) flip(song.id);
-      audio.src = song.preview;
-      audio.currentTime = 0;
-      audio
-        .play()
-        .then(() => setPlayingId(song.id))
-        .catch(() => setToast("Couldn't play the preview"));
+      // A fresh element per play: Chromium can leave an <audio> stuck after the output device changes
+      // (AUDIO_RENDERER_ERROR, e.g. headphones unplugged). If decoding/rendering fails once, retry once.
+      const start = (retry: boolean) => {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        audio.src = song.preview!;
+        audio.onerror = () => {
+          if (retry) start(false);
+          else {
+            setPlayingId(null);
+            setToast("Couldn't play the preview. Check your sound output and try again");
+          }
+        };
+        audio
+          .play()
+          .then(() => setPlayingId(song.id))
+          .catch((e: DOMException) => {
+            if (e.name === "AbortError") return;
+            setToast(e.name === "NotAllowedError" ? "Tap Play again to allow sound" : "Couldn't play the preview");
+          });
+      };
+      start(true);
     },
     [playingId, flipped, flip],
   );
