@@ -41,13 +41,19 @@ export function PullTab() {
     const r = rig.current;
     const s = sheet.current;
     if (!r || !s) return;
-    const place = () => gsap.set(r, { y: -s.offsetHeight });
+    const place = () => {
+      gsap.set(r, { y: -s.offsetHeight });
+    };
     place();
     if (!reduce.current) gsap.from(r.querySelector("[data-tab]"), { yPercent: -115, duration: 0.9, ease: "power3.out", delay: 1.2 });
     // Keep the closed sheet exactly one sheet-height up, even if fonts/layout change its height later
-    const ro = new ResizeObserver(() => !openRef.current && !tl.current?.isActive() && place());
+    const ro = new ResizeObserver(() => {
+      if (!openRef.current && !tl.current?.isActive()) place();
+    });
     ro.observe(s);
-    document.fonts?.ready.then(() => !openRef.current && place());
+    document.fonts?.ready.then(() => {
+      if (!openRef.current) place();
+    });
     return () => ro.disconnect();
   }, []);
 
