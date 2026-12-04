@@ -1,70 +1,54 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LINEUP } from "@/lib/home/content";
+import { HandNote } from "./HandNote";
+import { Slider } from "./Slider";
 
-const TILTS = ["-rotate-2", "rotate-2", "-rotate-1", "rotate-3", "-rotate-3", "rotate-1"];
+const TILTS = ["-rotate-3", "rotate-1", "-rotate-1", "rotate-3", "-rotate-2", "rotate-2"];
+const DROPS = ["mt-6", "mt-0", "mt-3", "mt-8", "mt-1", "mt-5"];
+const FRAMES = ["border-ink", "border-lilac", "border-butter", "border-mint", "border-pink", "border-sky"];
+const TAGS = ["bg-grape text-paper", "bg-pink text-paper", "bg-mint", "bg-sky", "bg-sun"];
 
-/** "On the line-up": tilted colourful event cards that drift sideways as you scroll (desktop). */
+/** "On the line-up": centred heading + slider of framed, tilted event cards (reference: monthly books row). */
 export function Lineup() {
-  const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = root.current;
-    const tr = track.current;
-    if (!el || !tr) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia(el);
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(
-        tr,
-        { x: () => window.innerWidth * 0.2 },
-        {
-          x: () => -(tr.scrollWidth - window.innerWidth * 0.8),
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true },
-        },
-      );
-    });
-    return () => mm.revert();
-  }, []);
-
   return (
-    <section ref={root} id="events" className="scroll-mt-20 overflow-hidden py-20 md:py-28">
-      <div className="flex flex-col gap-3 px-5 md:flex-row md:items-end md:justify-between md:px-10">
+    <section id="events" className="relative scroll-mt-16 bg-paper pt-24 pb-10 md:pt-32">
+      <HandNote
+        text="pick your|arenas, then|bring friends"
+        className="absolute top-24 left-[7%] hidden -rotate-6 text-3xl md:block"
+      />
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 text-center">
         <h2 className="font-display text-[length:var(--text-h1)]">On the line-up</h2>
-        <p className="hand max-w-xs rotate-[-3deg] text-2xl md:text-3xl">
-          working list! official events, rules &amp; timings drop with registration ✍
+        <p className="text-lg leading-snug font-medium">
+          Six arenas, one campus. Official rules and timings
+          <br className="hidden sm:block" /> drop when registration opens.
         </p>
       </div>
-
-      <div
-        ref={track}
-        className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pt-4 pb-6 [scrollbar-width:none] md:px-10 lg:w-max lg:snap-none lg:gap-6 lg:overflow-visible lg:px-0"
-      >
+      <Slider label="Events on the line-up" className="mt-6">
         {LINEUP.map((e, i) => (
           <article
             key={e.slug}
-            className={`group flex w-[78vw] max-w-[22rem] shrink-0 snap-center flex-col gap-4 rounded-[var(--radius-card)] p-4 transition-transform duration-300 ease-[var(--ease-bounce)] hover:-translate-y-2 hover:rotate-0 sm:w-[20rem] lg:w-[22rem] ${e.colour} ${TILTS[i % TILTS.length]}`}
+            className={`flex w-[78vw] max-w-[19rem] shrink-0 snap-center flex-col self-start rounded-[2rem] border-[7px] ${FRAMES[i % FRAMES.length]} ${e.colour} p-3 pb-5 transition-transform duration-300 ease-[var(--ease-bounce)] hover:-translate-y-2 hover:rotate-0 ${TILTS[i % TILTS.length]} ${DROPS[i % DROPS.length]}`}
           >
             { }
-            <img src={e.poster} alt="" className="aspect-[5/4] w-full rounded-[var(--radius-tile)] object-cover" loading="lazy" />
-            <div className="flex flex-wrap gap-1.5">
-              {e.tags.map((t) => (
-                <span key={t} className="mono-label rounded-full bg-paper px-3 py-1 text-sm">
+            <img
+              src={e.poster}
+              alt=""
+              draggable={false}
+              className="aspect-[4/5] w-full rounded-[1.25rem] object-cover"
+              loading="lazy"
+            />
+            <div className="mt-3 flex flex-wrap gap-1.5 px-1">
+              {e.tags.map((t, j) => (
+                <span key={t} className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${TAGS[(i + j) % TAGS.length]}`}>
                   {t}
                 </span>
               ))}
             </div>
-            <h3 className="font-display text-4xl">{e.name}</h3>
-            <p className="text-base leading-snug">{e.blurb}</p>
-            <p className="mono-sm mt-auto uppercase opacity-70">Details soon</p>
+            <h3 className="font-display mt-2 px-1 text-4xl">{e.name}</h3>
+            <p className="mt-1 px-1 text-base leading-snug">{e.blurb}</p>
+            <p className="mono-sm mt-3 px-1 uppercase opacity-70">Details soon</p>
           </article>
         ))}
-      </div>
+      </Slider>
     </section>
   );
 }

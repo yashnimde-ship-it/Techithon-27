@@ -1,31 +1,50 @@
+import { Suspense } from "react";
+import { Loader } from "@/components/home/Loader";
+import { StickyBadge } from "@/components/home/StickyBadge";
 import { Hero } from "@/components/home/Hero";
-import { Marquee } from "@/components/home/Marquee";
 import { Lineup } from "@/components/home/Lineup";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { PlayZone } from "@/components/home/PlayZone";
+import { FestKit } from "@/components/home/FestKit";
 import { WordList } from "@/components/home/WordList";
 import { FallingPills } from "@/components/home/FallingPills";
+import { Squad } from "@/components/home/Squad";
+import { Ribbons } from "@/components/home/Ribbons";
+import { CrowdFavourites, CrowdFavouritesFallback } from "@/components/home/CrowdFavourites";
+import { ArchiveSpotlight, ArchiveSpotlightFallback } from "@/components/home/ArchiveSpotlight";
 import { Atharva, Faq, Footer, RegisterCta } from "@/components/home/Closing";
 
-/** Homepage (D-012 "Fest Pop"). Layout/motion patterns inspired by the reference site; all content and art our own. */
+/**
+ * Homepage (D-012 "Fest Pop"). Section order and interaction patterns follow the reference site
+ * (loader → hero → monthly row → how it works → box → genres → benefits → FAQ → gift → badge → winners → exclusive → footer);
+ * all content, art and code are our own.
+ */
 export default function Home() {
   return (
     <>
-      <main className="flex flex-col gap-2 md:gap-4">
-        <div>
-          <Hero />
-          <Marquee />
-        </div>
+      <Loader />
+      <main className="flex flex-col">
+        <Hero />
         <Lineup />
         <HowItWorks />
-        <PlayZone />
+        <div className="h-2 md:h-4" />
+        <FestKit />
         <WordList />
         <FallingPills />
-        <Atharva />
-        <RegisterCta />
         <Faq />
+        <Squad />
+        <Ribbons />
+        <Suspense fallback={<CrowdFavouritesFallback />}>
+          <CrowdFavourites />
+        </Suspense>
+        <Suspense fallback={<ArchiveSpotlightFallback />}>
+          <ArchiveSpotlight />
+        </Suspense>
+        <Atharva />
+        <div className="h-2 md:h-4" />
+        <RegisterCta />
       </main>
       <Footer />
+      <StickyBadge />
     </>
   );
 }

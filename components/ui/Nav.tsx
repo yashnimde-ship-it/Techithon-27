@@ -40,6 +40,16 @@ function ActiveLinks() {
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
+
+  // Homepage: once you scroll, only the centre pills stay (reference pattern)
+  useEffect(() => {
+    const onScroll = () => setCompact(window.location.pathname === "/" && window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const fade = `transition-[opacity,translate] duration-300 ${compact ? "lg:pointer-events-none lg:-translate-y-3 lg:opacity-0" : ""}`;
 
   useEffect(() => {
     if (!open) return;
@@ -52,21 +62,26 @@ export function Nav() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-[400] flex items-start justify-between gap-3 px-3 pt-3 md:px-5 md:pt-4">
       <Link
         href="/"
-        className="font-display pointer-events-auto flex h-10 items-center rounded-full bg-paper px-4 text-lg transition-colors hover:bg-butter"
+        className={`font-display pointer-events-auto flex h-10 items-center rounded-full bg-paper px-4 text-lg hover:bg-butter ${fade}`}
       >
         Techithon<span className="text-pink">&apos;</span>27
       </Link>
 
-      <nav className="pointer-events-auto hidden items-center gap-1.5 lg:flex" aria-label="Main">
+      <nav className="pointer-events-auto absolute top-4 left-1/2 hidden -translate-x-1/2 items-center gap-1.5 lg:flex" aria-label="Main">
         <Suspense fallback={<PlainLinks />}>
           <ActiveLinks />
         </Suspense>
+        <Link href="/#register" className="split split--cta ml-0.5 !h-10">
+          <span>Register</span>
+          <span aria-hidden="true" className="!w-10">→</span>
+        </Link>
       </nav>
 
-      <div className="pointer-events-auto flex items-center gap-1.5">
+      <div className={`pointer-events-auto flex items-center gap-1.5 ${fade}`}>
         {/* Pages portal page-specific controls here (Archive: search · Jukebox: add song) */}
         <div id="nav-page-slot" className="flex items-center empty:hidden" />
-        <Link href="/#register" className="pill pill--cta hidden sm:inline-flex">
+        <span className="pill pill--paper hidden xl:inline-flex">📍 Atharva University, Mumbai</span>
+        <Link href="/#register" className="pill pill--cta hidden sm:inline-flex lg:hidden">
           Register <span aria-hidden="true">→</span>
         </Link>
         <button

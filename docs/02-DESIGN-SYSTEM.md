@@ -18,6 +18,7 @@ A tech fest that feels like a party flyer: **flat, saturated colour fields, soft
 | `--muted` | `#6F6877` | Secondary text |
 | `--sun` | `#FFC93C` | Hero, mobile menu, pill hover |
 | `--butter` | `#FFE59A` | Default pill, light blob layer |
+| `--marigold` | `#FFA928` | Mid wave layer, nav Register split button |
 | `--tangerine` | `#FF8A1F` | **CTA** (Register), deep blob layer |
 | `--pink` | `#FF2E8B` | Accent (`--signal`), hot section |
 | `--blush` | `#FFD8EF` | Soft section background |
@@ -62,7 +63,13 @@ Scale: `--text-hero clamp(3.25rem, 10.5vw, 10rem)`, `--text-h1 clamp(2.5rem, 7vw
 | `Nav` | Paper wordmark pill (left), pill links (centre, desktop), page slot + **Register →** CTA (right); mobile: `Menu` → sun sheet with big display links |
 | Tag | Tiny pill in a palette colour on cards: `Coding`, `Robotics`… |
 | Event card | Rounded tile in a palette colour, poster/art on top, tags, display title, 2-line blurb; slight random tilt |
-| Note | `.hand` text in grape, rotated −4°…4°, beside headings |
+| Note | `HandNote`: `.hand` text in grape, rotated −6°…6°, "writes itself" line by line on view |
+| Split button | `SplitLink` / `.split`: label block + separate arrow block (pink, `--cta`, `--ink`, `--paper`); arrow nudges on hover |
+| Badge | `Badge`: T'27 in a ring, used for loader, sticky badge, section stamps; `Emblem` adds curved ring text |
+| Sticky badge | Bottom-right round badge → small "Want in?" card with Register |
+| 3D pass | `Cuboid` + `PassArt`: CSS-3D chunky passes (our stand-in for rendered objects), rotated by GSAP |
+| Slider | `Slider`: scroll-snap track + mouse drag + round ← → buttons |
+| Stickers | `HeartEyes`, `Trophy`, `Popper`, `Sparkle`, `Starburst`: flat SVGs we drew |
 
 ## Motion
 
@@ -72,7 +79,7 @@ Scale: `--text-hero clamp(3.25rem, 10.5vw, 10rem)`, `--text-h1 clamp(2.5rem, 7vw
 | `--ease-bounce` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Pills/tags landing |
 | Lenis | lerp 0.1 | Smooth scroll (wired to GSAP ScrollTrigger) |
 
-Homepage patterns (GSAP ScrollTrigger): hero objects fly/rotate on scroll; event cards drift in a tilted row; "How it works" cards fan out from a stack; big word list reveals line by line; feature pills drop in and bounce; section cards scale up slightly as they enter.
+Homepage patterns (GSAP ScrollTrigger; pins need `pinSpacing: true` because `main` is flex): CSS loader wipe; nav collapses to centre pills on scroll; hero 3D passes drop in then rotate/fly on scroll; pinned 3D fest-kit box opens then dives into the lid; curved headline slides along a path; crossing ribbons run opposite ways; stickers fly in; event cards drift in a tilted row; "How it works" cards fan out from a stack; big word list reveals line by line; feature pills drop in and bounce; section cards scale up slightly as they enter.
 **`prefers-reduced-motion`:** no scroll-linked transforms, everything static and visible.
 
 ## CSS tokens

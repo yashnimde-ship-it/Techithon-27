@@ -60,6 +60,11 @@ Short records of why we chose what we chose. Add new ones at the bottom.
 **What's dropped:** grain overlay, square corners, bracket links, difference-blend floating text (pills now have their own backgrounds).
 **Copying line:** layout + motion patterns are inspired by the reference; palette values, illustrations, copy, logo and fonts are our own.
 
+### D-013 · Homepage v2 mirrors the reference section by section
+**Date:** 4 Dec 2026
+**Decision:** After a second, element-by-element inspection of the reference homepage, the homepage follows its section order and interactions (loader, collapsing nav, split buttons, sticky badge, hero objects, slider, fanned steps, pinned box opening, centred word list, emblem + falling pills, curved text, crossing ribbons, winners slider, spotlight slider, purple footer). Their rendered 3D image sequences are replaced by our own **CSS-3D** objects (no images, no new libraries). "Winners" = live top-voted Jukebox songs; "exclusive" = newest Archive photos (real data, nothing invented).
+**Images:** no stock/Pinterest images (copyright + judges can reverse-search). Real campus/fest photos from the team only.
+
 ---
 
 ## Free-tier limits (fill in from official pricing pages before 10 Dec)

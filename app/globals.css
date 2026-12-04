@@ -11,6 +11,7 @@
   /* pop palette (flat colours only) */
   --sun: #ffc93c;
   --butter: #ffe59a;
+  --marigold: #ffa928;
   --tangerine: #ff8a1f;
   --pink: #ff2e8b;
   --blush: #ffd8ef;
@@ -46,6 +47,7 @@
   --color-line: var(--line);
   --color-sun: var(--sun);
   --color-butter: var(--butter);
+  --color-marigold: var(--marigold);
   --color-tangerine: var(--tangerine);
   --color-pink: var(--pink);
   --color-blush: var(--blush);
@@ -400,4 +402,108 @@ select {
   .marquee__track {
     animation: none;
   }
+}
+
+/* ── Split button: label block + separate arrow block (reference pattern) ──── */
+@layer components {
+  .split {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    height: 2.75rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    --split-bg: var(--pink);
+    --split-fg: var(--paper);
+  }
+  .split > span {
+    display: inline-flex;
+    align-items: center;
+    background: var(--split-bg);
+    color: var(--split-fg);
+    transition:
+      transform var(--dur-fast) var(--ease-bounce),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+  .split > span:first-child {
+    padding: 0 1.1rem;
+    border-radius: 9999px 0.5rem 0.5rem 9999px;
+  }
+  .split > span:last-child {
+    width: 2.75rem;
+    justify-content: center;
+    border-radius: 0.5rem 9999px 9999px 0.5rem;
+  }
+  .split:hover > span:last-child {
+    transform: translateX(4px) rotate(-8deg);
+  }
+  .split:active > span {
+    transform: scale(0.96);
+  }
+  .split--lg {
+    height: 3.25rem;
+    font-size: 1.0625rem;
+  }
+  .split--lg > span:last-child {
+    width: 3.25rem;
+  }
+  .split--cta { --split-bg: var(--marigold); --split-fg: var(--ink); }
+  .split--ink { --split-bg: var(--ink); --split-fg: var(--paper); }
+  .split--paper { --split-bg: var(--paper); --split-fg: var(--ink); }
+}
+
+/* ── Handwritten note that "writes itself" when it enters the viewport ─────── */
+.hand-line {
+  display: block;
+  clip-path: inset(-20% 100% -20% 0);
+  transition: clip-path 0.9s steps(18, end);
+}
+.is-written .hand-line {
+  clip-path: inset(-20% -5% -20% 0);
+}
+
+/* ── Intro loader (pure CSS so it never blocks content) ──────────────────── */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: var(--grape);
+  pointer-events: none;
+  animation: loader-out 0.9s var(--ease-out) 0.85s forwards;
+}
+.loader__badge {
+  animation: loader-badge 0.85s var(--ease-bounce) both;
+}
+@keyframes loader-badge {
+  from { transform: scale(0.4) rotate(-90deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes loader-out {
+  to {
+    clip-path: ellipse(160% 0% at 50% 0%);
+  }
+}
+.loader {
+  clip-path: ellipse(160% 140% at 50% 0%);
+}
+
+/* ── Ribbons: second row runs the other way ──────────────────────────────── */
+.marquee__track--reverse {
+  animation: marquee 32s linear infinite reverse;
+}
+
+/* ── CSS 3D objects ──────────────────────────────────────────────────────── */
+.scene { perspective: 1800px; }
+.p3d { transform-style: preserve-3d; }
+.face { position: absolute; backface-visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader { display: none; }
+  .hand-line { clip-path: none; transition: none; }
+  .marquee__track--reverse { animation: none; }
 }

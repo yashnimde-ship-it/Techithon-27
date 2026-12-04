@@ -1,6 +1,6 @@
 /** Flat organic blob shapes (our own, generated deterministically from a seed). */
 
-function blobPath(seed: number, points = 7, wobble = 0.28) {
+export function blobPath(seed: number, points = 7, wobble = 0.28) {
   let s = seed * 9301 + 49297;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const pts = Array.from({ length: points }, (_, i) => {

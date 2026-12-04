@@ -46,3 +46,5 @@
 - [x] Homepage: hero (flying objects), marquee, line-up drift, pinned "How it works" fan, play zone, word list, falling pills, Atharva, register teaser, FAQ, footer
 - [x] Lenis ↔ GSAP ScrollTrigger synced; reduced-motion = static
 - [ ] Replace PLACEHOLDER content in `lib/home/content.ts` (official dates, line-up, Atharva copy/photos)
+- [x] Homepage v2 (D-013): reference matched section by section with our own CSS-3D art and live Jukebox/Archive data
+- [ ] Add real campus / past-fest photos (team) to the Atharva section
