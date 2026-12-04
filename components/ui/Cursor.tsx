@@ -76,7 +76,7 @@ export function Cursor() {
     document.documentElement.classList.add("has-cursor");
 
     let x = -100, y = -100;
-    let mode: "arrow" | "hand" | "hidden" = "arrow";
+    let mode: "arrow" | "hand" | "hidden" = "hidden"; // hidden until the first pointer move
     let pressed = false;
 
     const paint = () => {
@@ -111,7 +111,7 @@ export function Cursor() {
   }, []);
 
   return (
-    <div ref={el} data-mode="arrow" aria-hidden="true" className="site-cursor">
+    <div ref={el} data-mode="hidden" aria-hidden="true" className="site-cursor" style={{ transform: "translate(-200px, -200px)" }}>
       <TapeShape pieces={ARROW} className="site-cursor__arrow" />
       <TapeShape pieces={HAND} className="site-cursor__hand" />
     </div>
