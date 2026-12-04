@@ -10,7 +10,7 @@ import { MakeItCount } from "@/components/about/MakeItCount";
 import { AboutFooter } from "@/components/about/AboutFooter";
 
 export const metadata: Metadata = {
-  title: "About — TECHITHON'27",
+  title: "About",
   description: "What TECHITHON'27 is, the arenas, and why Atharva University students built it.",
 };
 
