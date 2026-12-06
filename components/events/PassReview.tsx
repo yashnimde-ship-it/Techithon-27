@@ -7,24 +7,47 @@ import { cart, cartTotal, lineTotal, rupees, useCart } from "@/lib/events/cart";
 
 export const STEPS = ["Pick events", "Your details", "Team", "Pay"] as const;
 
-export function StepBar({ at }: { at: number }) {
+export function StepBar({
+  at,
+  skipTeam = false,
+  onPick,
+  canGo = () => false,
+}: {
+  at: number;
+  skipTeam?: boolean;
+  onPick?: (n: number) => void;
+  canGo?: (n: number) => boolean;
+}) {
   return (
     <ol className="flex flex-wrap gap-2" aria-label="Registration steps">
-      {STEPS.map((s, i) => (
-        <li
-          key={s}
-          aria-current={i === at ? "step" : undefined}
-          className={`pill min-h-9 px-3.5 text-sm ${i === at ? "bg-ink text-paper" : i < at ? "bg-mint" : "bg-paper-dark text-muted"}`}
-        >
-          <span className="mono-sm">{i < at ? "✓" : i + 1}</span> {s}
-        </li>
-      ))}
+      {STEPS.map((s, i) => {
+        const skipped = i === 2 && skipTeam;
+        const done = i < at && !skipped;
+        const tone = i === at ? "bg-ink text-paper" : done ? "bg-mint" : "bg-paper-dark text-muted";
+        const label = (
+          <>
+            <span className="mono-sm">{done ? "✓" : i + 1}</span> {s}
+            {skipped && <span className="sr-only"> (not needed: no team events)</span>}
+          </>
+        );
+        return (
+          <li key={s} aria-current={i === at ? "step" : undefined} className={skipped ? "opacity-45 line-through" : ""}>
+            {onPick && i !== at && !skipped && canGo(i) ? (
+              <button type="button" onClick={() => onPick(i)} className={`pill min-h-9 px-3.5 text-sm ${tone}`}>
+                {label}
+              </button>
+            ) : (
+              <span className={`pill min-h-9 px-3.5 text-sm ${tone}`}>{label}</span>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
 /** Step 1 review: what's in the pass, change entry type, remove, total. */
-export function PassReview() {
+export function PassReview({ onNext }: { onNext?: () => void }) {
   const lines = useCart();
 
   if (!lines.length) {
@@ -111,10 +134,16 @@ export function PassReview() {
           <span>Total</span>
           <span className="tabular-nums">{rupees(cartTotal(lines))}</span>
         </div>
-        <p className="mt-4 rounded-[1.25rem] bg-paper/70 p-3 text-sm">
-          Next: your details, team invites and payment with UPI, card or netbanking. Seats are held for 15 minutes once you
-          start paying.
-        </p>
+        {onNext ? (
+          <button type="button" onClick={onNext} className="split split--ink split--lg mt-5 w-full">
+            <span className="flex-1 justify-center">Continue to your details</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <p role="alert" className="mt-4 rounded-[1.25rem] bg-blush p-3 text-sm font-semibold text-cherry">
+            Two events in your pass clash. Remove one to continue.
+          </p>
+        )}
       </aside>
     </div>
   );

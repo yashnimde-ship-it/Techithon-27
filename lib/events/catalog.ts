@@ -163,3 +163,7 @@ export const clashes = (a: FestEvent, b: FestEvent) =>
   a.day === b.day &&
   mins(a.start) < mins(b.end) &&
   mins(b.start) < mins(a.end);
+
+/** Seats already taken per event (paid + pending checkouts still holding a seat). */
+export type SeatMap = Record<string, number>;
+export const seatsLeft = (capacity: number, taken: SeatMap, slug: string) => Math.max(capacity - (taken[slug] ?? 0), 0);

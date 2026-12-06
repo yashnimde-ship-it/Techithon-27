@@ -1,0 +1,39 @@
+import { clientIp } from "@/lib/device";
+import { rateLimit } from "@/lib/rate-limit";
+import { fetchTaken, seatsLeft } from "@/lib/events/seats";
+import { checkDetails, checkTeams, pricePass, EMPTY_DRAFT, type Draft } from "@/lib/events/validate";
+import type { CartLine } from "@/lib/events/cart";
+
+const fail = (status: number, error: string, extra: object = {}) => Response.json({ error, ...extra }, { status });
+
+/**
+ * Step 4 "Pay": the server's own check of the whole registration. Prices come from the catalogue,
+ * never from the browser. Next (Day 5a): insert a pending registration, create a Razorpay order,
+ * return the order id for checkout.
+ */
+export async function POST(request: Request) {
+  if (!rateLimit(`checkout:${clientIp(request)}`, 20, 10 * 60_000).ok) return fail(429, "Too many tries. Wait a few minutes.");
+
+  const body = (await request.json().catch(() => null)) as { lines?: CartLine[]; draft?: Partial<Draft> } | null;
+  if (!body) return fail(400, "Bad request.");
+  const draft: Draft = { ...EMPTY_DRAFT, ...body.draft, teams: body.draft?.teams ?? {} };
+  const lines = Array.isArray(body.lines) ? body.lines : [];
+
+  const priced = pricePass(lines);
+  if (!priced.ok) return fail(400, priced.error);
+  const detailErrors = checkDetails(draft);
+  if (Object.keys(detailErrors).length) return fail(400, "Some of your details are missing. Go back and check them.", { fields: detailErrors });
+  const teamErrors = checkTeams(draft, lines);
+  if (Object.keys(teamErrors).length) return fail(400, "Some team details are missing. Go back and check them.", { fields: teamErrors });
+  if (!draft.agreed) return fail(400, "Accept the event rules and refund policy to continue.");
+
+  // Seats: live counts once the registration migration has run
+  const { taken } = await fetchTaken();
+  const full = priced.items.find((i) => seatsLeft(i.event.seats, taken, i.event.slug) <= 0);
+  if (full) return fail(409, `${full.event.name} just sold out. Remove it or join its waitlist.`);
+
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    return fail(503, `Everything checks out (total ₹${priced.total}). Payments switch on once the Razorpay test keys are added.`);
+  }
+  return fail(503, `Everything checks out (total ₹${priced.total}). The Razorpay checkout is being connected.`);
+}

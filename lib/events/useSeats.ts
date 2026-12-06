@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { SeatMap } from "./catalog";
+
+export { seatsLeft } from "./catalog";
 
 /** Seats already taken per event (paid + pending checkouts still holding a seat). */
-export type SeatMap = Record<string, number>;
-
 export function useSeats() {
   const [taken, setTaken] = useState<SeatMap>({});
   useEffect(() => {
@@ -23,5 +24,3 @@ export function useSeats() {
   }, []);
   return taken;
 }
-
-export const seatsLeft = (capacity: number, taken: SeatMap, slug: string) => Math.max(capacity - (taken[slug] ?? 0), 0);
