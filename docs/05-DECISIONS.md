@@ -111,6 +111,13 @@ A custom cursor matched to the reference replaces the system cursor for mouse/pe
 
 ---
 
+### D-016 · Events directory + registration follow Zephyr's layout, in Fest Pop style
+**Date:** 6 Dec 2026
+**Decision:** `/events` copies the structure of zephyr-tech.in/events: title with a live "X of Y events" counter, one filter box (search, Category / Day / Entry / Fee type dropdowns, category chips), a 3-up card grid with tags and fee and prize chips, and a split pop-up (art left; fee, prize and format boxes, overview, coordinator Copy/Call, Back / Add right). It is drawn in our rounded Fest Pop style with no hard shadows (team's choice). Their event photos are not used: each card shows our own event disc on a colour tile.
+Unlike Zephyr, which sends Register to an outside booking site, registration stays on our site. Students add events to a "pass" (cart in localStorage), see time clashes, then review on `/register` and pay once (Razorpay test mode).
+Event content (names, fees, team sizes, seats, slots) lives in `lib/events/catalog.ts`. The database only stores registrations (`supabase/migrations/20261206000000_registration.sql`), and prices are always re-read from the catalogue on the server.
+**Why:** The reference layout handles 60+ events well. Keeping our style keeps the site feeling like one fest. Keeping checkout in-house is a stronger demo than a hand-off to a third party.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

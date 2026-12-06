@@ -329,7 +329,7 @@ export function Arenas() {
         </div>
 
         <Link
-          href="/#events"
+          href="/events"
           className="font-condensed absolute grid place-items-center rounded-full bg-paper text-grape transition-transform hover:rotate-6"
           style={{
             left: v(777),

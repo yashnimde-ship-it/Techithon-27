@@ -8,11 +8,11 @@ import gsap from "gsap";
 const ITEMS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
-  { href: "/#events", label: "Events" },
+  { href: "/events", label: "Events" },
   { href: "/archive", label: "Archive" },
   { href: "/jukebox", label: "Jukebox" },
   { href: "/archive/upload", label: "Upload" },
-  { href: "/#register", label: "Register" },
+  { href: "/register", label: "Register" },
 ];
 
 // Reference px (1354-wide grid) → px at the current width

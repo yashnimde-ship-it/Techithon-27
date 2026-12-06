@@ -591,3 +591,86 @@ html.has-cursor .site-cursor {
 .site-cursor[data-mode="hidden"] svg {
   opacity: 0;
 }
+
+/* ── Events directory (D-016: Zephyr layout in Fest Pop style) ────────────── */
+@layer components {
+  .field {
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: 9999px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 0 1.1rem;
+    font-size: 1rem; /* 16px stops iOS zooming into the field */
+    color: var(--ink);
+  }
+  .field:focus-visible {
+    outline: 3px solid var(--grape);
+    outline-offset: 2px;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.6rem;
+    font-weight: 650;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317131c' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 0.75rem;
+    background-position: right 1.1rem center;
+  }
+
+  /* Card lift on hover (reference: up-left nudge in 0.15s). We lift + spin the disc, no shadow. */
+  .event-card {
+    transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  }
+  .event-card .event-disc {
+    transition: transform 500ms var(--ease-bounce);
+  }
+  @media (hover: hover) {
+    .event-card:hover {
+      transform: translate(-2px, -5px) rotate(-0.6deg);
+    }
+    .event-card:hover .event-disc {
+      transform: rotate(-18deg) scale(1.06);
+    }
+  }
+  .event-card:active {
+    transform: translate(1px, 1px) scale(0.99);
+  }
+
+  /* Pop-up: rises and settles; backdrop fades */
+  .event-sheet[open] {
+    animation: sheet-in 320ms var(--ease-bounce);
+  }
+  .event-sheet[data-closing] {
+    animation: sheet-out 180ms var(--ease-out) forwards;
+  }
+  .event-sheet::backdrop {
+    background: rgb(23 19 28 / 0.55);
+    animation: fade-in 200ms var(--ease-out);
+  }
+  .event-sheet[data-closing]::backdrop {
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+}
+@keyframes sheet-out {
+  to { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes pass-in {
+  from { opacity: 0; transform: translate(-50%, 120%); }
+}
+.pass-bar {
+  animation: pass-in 420ms var(--ease-bounce);
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-card, .event-card .event-disc, .event-sheet[open], .event-sheet[data-closing], .pass-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}

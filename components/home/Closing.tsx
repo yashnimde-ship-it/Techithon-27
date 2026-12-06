@@ -45,16 +45,16 @@ export function RegisterCta() {
       <Blob seed={8} className="absolute -bottom-[35%] -left-[15%] h-[90%] w-[60%] text-sun" />
       <div className="relative flex flex-col items-start gap-6">
         <span className="rounded-full bg-paper px-3 py-1 font-bold">Registration</span>
-        <h2 className="font-display max-w-[12ch] text-[length:var(--text-hero)]">Opening very soon</h2>
+        <h2 className="font-display max-w-[12ch] text-[length:var(--text-hero)]">Build your pass</h2>
         <p className="max-w-md text-lg leading-snug font-medium">
-          One form, your events, a QR pass on your phone. We&apos;ll put it right here.
+          Pick your events, pay once, get a QR pass on your phone.
         </p>
         <div className="flex flex-wrap gap-3">
-          <SplitLink href="/jukebox/add" tone="ink" size="lg">
-            Meanwhile, add a song
+          <SplitLink href="/events" tone="ink" size="lg">
+            Pick events
           </SplitLink>
-          <SplitLink href="/archive/upload" tone="paper" size="lg">
-            Upload a photo
+          <SplitLink href="/jukebox/add" tone="paper" size="lg">
+            Add a song
           </SplitLink>
         </div>
       </div>
@@ -101,7 +101,7 @@ export function Footer() {
             Techithon<span className="text-pink">&apos;</span>27
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-2">
-            <Link href="#events" className="pill pill--paper">Events</Link>
+            <Link href="/events" className="pill pill--paper">Events</Link>
             <Link href="/archive" className="pill pill--paper">Archive</Link>
             <Link href="/jukebox" className="pill pill--paper">Jukebox</Link>
           </nav>
@@ -125,9 +125,9 @@ export function Footer() {
         </div>
         <div className="flex flex-col items-start gap-5 md:items-end md:text-right">
           <Badge tone="paper" className="size-16" />
-          <p className="font-display text-4xl">Registration opens soon</p>
-          <p className="max-w-xs text-base opacity-90">Bookmark this page. The form will live right here on the homepage.</p>
-          <SplitLink href="#register">Take me there</SplitLink>
+          <p className="font-display text-4xl">Your pass is waiting</p>
+          <p className="max-w-xs text-base opacity-90">Every event in one place. Pick yours and pay once.</p>
+          <SplitLink href="/events">See all events</SplitLink>
         </div>
       </div>
       <div className="bg-ink px-6 py-4 md:px-10">

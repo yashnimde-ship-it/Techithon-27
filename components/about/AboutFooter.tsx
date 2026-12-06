@@ -116,10 +116,10 @@ export function AboutFooter() {
   }, []);
 
   const links = [
-    { href: "/#events", t: "Events" },
+    { href: "/events", t: "Events" },
     { href: "/archive", t: "Archive" },
     { href: "/jukebox", t: "Jukebox" },
-    { href: "/#register", t: "Register" },
+    { href: "/register", t: "Register" },
   ];
 
   return (
