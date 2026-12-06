@@ -52,9 +52,13 @@ export function EventModal({
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
       aria-labelledby="event-title"
-      className="event-sheet m-auto w-[min(100vw-1.5rem,60rem)] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-[2rem] border-2 border-ink bg-paper p-0 text-ink"
+      // The dialog itself is a transparent full-screen layer (so the custom cursor can live inside it
+      // unclipped); the visible card is the panel inside. Clicks on the layer close the pop-up.
+      className="event-sheet m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center overflow-visible bg-transparent p-3 open:flex"
     >
-      {shown && <Sheet key={shown.slug} event={shown} left={left} lines={lines} onClose={onClose} />}
+      <div className="event-panel w-[min(100%,60rem)] max-h-[calc(100dvh-1.5rem)] overflow-hidden rounded-[2rem] border-2 border-ink bg-paper text-ink">
+        {shown && <Sheet key={shown.slug} event={shown} left={left} lines={lines} onClose={onClose} />}
+      </div>
     </dialog>
   );
 }

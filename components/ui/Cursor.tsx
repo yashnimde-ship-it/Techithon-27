@@ -97,11 +97,29 @@ export function Cursor() {
     const onUp = () => { pressed = false; paint(); };
     const onLeave = () => { mode = "hidden"; paint(); };
 
+    // Modal <dialog>s render in the browser's top layer, above every z-index. Move the cursor into the
+    // open modal so it stays visible on top of pop-ups, and back home when it closes.
+    const home = c.parentElement;
+    const rehome = () => {
+      let modal: Element | null = null;
+      try {
+        modal = document.querySelector("dialog:modal");
+      } catch {
+        modal = document.querySelector("dialog[open]"); // older browsers without :modal
+      }
+      const target = modal ?? home;
+      if (target && c.parentElement !== target) target.appendChild(c);
+    };
+    const watch = new MutationObserver(rehome);
+    watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
     document.addEventListener("pointerleave", onLeave);
     return () => {
+      watch.disconnect();
+      if (home && c.parentElement !== home) home.appendChild(c);
       document.documentElement.classList.remove("has-cursor");
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);

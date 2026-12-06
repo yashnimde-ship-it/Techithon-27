@@ -638,10 +638,10 @@ html.has-cursor .site-cursor {
   }
 
   /* Pop-up: rises and settles; backdrop fades */
-  .event-sheet[open] {
+  .event-sheet[open] .event-panel {
     animation: sheet-in 320ms var(--ease-bounce);
   }
-  .event-sheet[data-closing] {
+  .event-sheet[data-closing] .event-panel {
     animation: sheet-out 180ms var(--ease-out) forwards;
   }
   .event-sheet::backdrop {
@@ -669,7 +669,7 @@ html.has-cursor .site-cursor {
   animation: pass-in 420ms var(--ease-bounce);
 }
 @media (prefers-reduced-motion: reduce) {
-  .event-card, .event-card .event-disc, .event-sheet[open], .event-sheet[data-closing], .pass-bar {
+  .event-card, .event-card .event-disc, .event-sheet .event-panel, .pass-bar {
     animation: none !important;
     transition: none !important;
   }
