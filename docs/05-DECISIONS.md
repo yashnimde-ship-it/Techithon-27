@@ -118,6 +118,11 @@ Unlike Zephyr, which sends Register to an outside booking site, registration sta
 Event content (names, fees, team sizes, seats, slots) lives in `lib/events/catalog.ts`. The database only stores registrations (`supabase/migrations/20261206000000_registration.sql`), and prices are always re-read from the catalogue on the server.
 **Why:** The reference layout handles 60+ events well. Keeping our style keeps the site feeling like one fest. Keeping checkout in-house is a stronger demo than a hand-off to a third party.
 
+### D-017 · QR passes by email from a fest Gmail (qrcode + nodemailer)
+**Date:** 6 Dec 2026
+**Decision:** Passes are emailed from a fest Gmail account over SMTP with a Google app password (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, server only), using **nodemailer**. QR images come from **qrcode**. The QR holds `/pass/<pass_token>` (32 random hex characters). The pass page looks the token up server-side with the service role through `lib/pass/load.ts`; it returns only that one registration, with no search or listing. `/pass/demo` shows a sample pass, and its form emails the sample only to `ADMIN_EMAILS` addresses so the team can check delivery before payments are live.
+**Why:** Gmail can email any student without owning a domain (Resend's free test sender only reaches the account owner) and stays within free limits for a college fest. Both libraries are small, pure JavaScript and widely used. An unguessable link means students don't need an account to open their pass.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

@@ -1,0 +1,61 @@
+import "server-only";
+import { headers } from "next/headers";
+import { bySlug, slotLabel } from "@/lib/events/catalog";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { demoPass } from "./demo";
+import type { PassData, PassStatus } from "./types";
+
+/** Site origin for links/QRs: NEXT_PUBLIC_SITE_URL in production, else the request's own host. */
+export async function siteOrigin() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+type Row = {
+  code: string; pass_token: string; status: PassStatus; name: string; email: string; college: string;
+  amount_paise: number; method: string | null; channel: "online" | "desk"; paid_at: string | null;
+  registration_items: { event_slug: string; amount_paise: number; team_name: string | null; status: string; team_members: { id: string }[] }[];
+};
+
+/**
+ * Look up one pass by its unguessable token (D-017). Returns only that registration.
+ * The token is the secret; there is no listing or search here.
+ */
+export async function loadPass(token: string): Promise<PassData | null> {
+  if (token === "demo") return demoPass();
+  if (!/^[a-f0-9]{32}$/.test(token) || !isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const { data } = await createAdminClient()
+    .from("registrations")
+    .select("code, pass_token, status, name, email, college, amount_paise, method, channel, paid_at, registration_items(event_slug, amount_paise, team_name, status, team_members(id))")
+    .eq("pass_token", token)
+    .maybeSingle<Row>();
+  if (!data) return null;
+  return {
+    code: data.code,
+    token: data.pass_token,
+    status: data.status,
+    name: data.name,
+    email: data.email,
+    college: data.college,
+    total: data.amount_paise / 100,
+    paidVia: data.channel === "desk" ? "Desk" : (data.method ?? undefined)?.toUpperCase(),
+    paidAt: data.paid_at ?? undefined,
+    items: data.registration_items.map((i) => {
+      const e = bySlug(i.event_slug);
+      return {
+        name: e?.name ?? i.event_slug,
+        slot: e ? slotLabel(e) : "",
+        mode: e?.mode ?? "Offline",
+        venue: e?.venue ?? "TBA",
+        team: i.team_name ?? undefined,
+        players: 1 + i.team_members.length,
+        amount: i.amount_paise / 100,
+        refunded: i.status !== "active",
+      };
+    }),
+  };
+}
