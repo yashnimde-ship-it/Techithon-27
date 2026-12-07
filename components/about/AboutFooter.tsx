@@ -10,9 +10,9 @@ import { t, v } from "./u";
 
 const RINGS = ["var(--sky)", "var(--lilac)", "var(--sun)", "var(--mint)", "var(--pink)", "var(--tangerine)"];
 
-/** Official Atharva University profiles (links copied from atharvauniversity.org footer, 7 Dec 2026). */
+/** Official Atharva University profiles (Instagram confirmed by the team; LinkedIn from atharvauniversity.org footer, 7 Dec 2026). */
 const SOCIALS = [
-  { name: "Instagram", href: "https://www.instagram.com/atharva_university/", icon: "instagram" },
+  { name: "Instagram", href: "https://www.instagram.com/atharva_university_mumbai/", icon: "instagram" },
   { name: "LinkedIn", href: "https://www.linkedin.com/company/atharva-university", icon: "linkedin" },
 ] as const;
 
