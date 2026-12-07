@@ -4,25 +4,22 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/home/Badge";
 import { CharReveal } from "./CharReveal";
-import { EventDisc } from "./EventDisc";
-import { LINEUP } from "@/lib/home/content";
 import { t, v } from "./u";
-
-const RINGS = ["var(--sky)", "var(--lilac)", "var(--sun)", "var(--mint)", "var(--pink)", "var(--tangerine)"];
 
 /** Official Atharva University profiles (Instagram confirmed by the team; LinkedIn, YouTube and X from the atharvauniversity.org footer, 7 Dec 2026). */
 const SOCIALS = [
-  { name: "Instagram", href: "https://www.instagram.com/atharva_university_mumbai/", icon: "instagram" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/atharva-university", icon: "linkedin" },
-  { name: "YouTube", href: "https://www.youtube.com/@AtharvaUniversityMumbai", icon: "youtube" },
-  { name: "X", href: "https://x.com/Uni_atharva", icon: "x" },
+  { name: "Instagram", handle: "@atharva_university_mumbai", href: "https://www.instagram.com/atharva_university_mumbai/", icon: "instagram", ring: "var(--pink)" },
+  { name: "LinkedIn", handle: "Atharva University", href: "https://www.linkedin.com/company/atharva-university", icon: "linkedin", ring: "var(--sky)" },
+  { name: "YouTube", handle: "@AtharvaUniversityMumbai", href: "https://www.youtube.com/@AtharvaUniversityMumbai", icon: "youtube", ring: "var(--tangerine)" },
+  { name: "X", handle: "@Uni_atharva", href: "https://x.com/Uni_atharva", icon: "x", ring: "var(--mint)" },
 ] as const;
+type Social = (typeof SOCIALS)[number];
 
 type Ball = { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; a: number; va: number };
 
 /**
  * Deep footer: nav words assemble, badge, giant two-line headline, and a tiny physics sim —
- * the event discs fall in, bounce, pile up, and can be grabbed and thrown (reference: footer balls).
+ * the Atharva University social discs fall in, bounce, pile up, can be thrown, and open on tap (reference: footer balls).
  */
 export function AboutFooter() {
   const area = useRef<HTMLDivElement>(null);
@@ -154,11 +151,6 @@ export function AboutFooter() {
           <br />
           with you
         </h2>
-        {LINEUP.map((e, i) => (
-          <div key={e.slug} data-ball className="absolute top-0 left-0 cursor-grab active:cursor-grabbing" style={{ width: v(255), height: v(255) }}>
-            <EventDisc id={`ball-${e.slug}`} name={e.name} tag={e.tags[0]} ring={RINGS[i]} face="var(--paper)" className="pointer-events-none size-full" />
-          </div>
-        ))}
         {SOCIALS.map((so) => (
           <a
             key={so.name}
@@ -171,10 +163,10 @@ export function AboutFooter() {
             onClick={(e) => {
               if (e.detail > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) e.preventDefault();
             }}
-            className="paper-tex absolute top-0 left-0 grid cursor-grab place-items-center overflow-hidden rounded-full bg-sun text-grape outline-offset-4 focus-visible:outline-4 focus-visible:outline-paper active:cursor-grabbing"
-            style={{ width: v(200), height: v(200) }}
+            className="absolute top-0 left-0 cursor-grab rounded-full outline-offset-4 focus-visible:outline-4 focus-visible:outline-paper active:cursor-grabbing"
+            style={{ width: v(300), height: v(300), minWidth: 96, minHeight: 96 }}
           >
-            <SocialIcon kind={so.icon} />
+            <SocialDisc social={so} />
           </a>
         ))}
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-bold" style={{ fontSize: t(13, 11) }}>
@@ -185,51 +177,83 @@ export function AboutFooter() {
   );
 }
 
-/** Simple outline marks drawn here (stroke in currentColor), sized 23.5% of the disc like the reference. */
-function SocialIcon({ kind }: { kind: "instagram" | "linkedin" | "youtube" | "x" }) {
-  const size = v(200 * 0.235);
-  const common = {
-    viewBox: "0 0 24 24",
-    "aria-hidden": true,
-    className: "pointer-events-none",
-    style: { width: size, height: size },
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2.2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
+/**
+ * Social "label" disc, built exactly like EventDisc (coloured ring + running text + paper face),
+ * with the platform mark and name in the middle instead of an event name.
+ */
+function SocialDisc({ social }: { social: Social }) {
+  const id = `social-${social.icon}`;
+  const label = social.name.toUpperCase();
+  const handle = social.handle.toUpperCase();
+  // Don't repeat the university name when the handle already says it
+  // Ring text: don't repeat the university name if the handle has it, but pad short rings so letters don't spread out
+  const parts = ["FOLLOW US", handle, `ON ${label}`];
+  if (!handle.includes("ATHARVA") || parts.join(" · ").length < 42) parts.splice(2, 0, "ATHARVA UNIVERSITY");
+  const ring = `${parts.join(" · ")} ·`;
+  return (
+    <svg viewBox="0 0 200 200" className="pointer-events-none size-full" aria-hidden="true">
+      <defs>
+        <path id={`ring-${id}`} d="M 100 100 m -78 0 a 78 78 0 1 1 156 0 a 78 78 0 1 1 -156 0" />
+      </defs>
+      <circle cx="100" cy="100" r="98" fill={social.ring} />
+      <circle cx="100" cy="100" r="70" fill="var(--paper)" />
+      <path d="M86 40 Q100 26 114 40 Q100 34 86 40Z" fill={social.ring} />
+      <text style={{ font: "800 11px var(--font-archivo), sans-serif", letterSpacing: "1.5px" }} fill="var(--ink)">
+        <textPath href={`#ring-${id}`} startOffset="1%" textLength="476" lengthAdjust="spacing">
+          {ring}
+        </textPath>
+      </text>
+      <g transform="translate(76 56) scale(2)" color="var(--ink)">
+        <SocialMark kind={social.icon} />
+      </g>
+      <text
+        x="100"
+        y="134"
+        textAnchor="middle"
+        fill="var(--ink)"
+        style={{ font: `900 ${label.length > 7 ? 26 : label.length < 3 ? 44 : 30}px var(--font-archivo), sans-serif`, fontStretch: "64%", letterSpacing: "-0.5px" }}
+      >
+        {label}
+      </text>
+      <rect x="80" y="146" width="40" height="10" rx="2" fill="var(--ink)" opacity="0.85" />
+    </svg>
+  );
+}
+
+/** Outline platform marks on a 24-unit grid, stroked in currentColor. */
+function SocialMark({ kind }: { kind: Social["icon"] }) {
+  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (kind) {
     case "instagram":
       return (
-        <svg {...common}>
+        <g {...p}>
           <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
           <circle cx="12" cy="12" r="4.4" />
           <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none" />
-        </svg>
+        </g>
       );
     case "linkedin":
       return (
-        <svg {...common}>
+        <g {...p}>
           <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
           <line x1="7.6" y1="10.4" x2="7.6" y2="16.8" />
           <circle cx="7.6" cy="7.3" r="1.25" fill="currentColor" stroke="none" />
           <path d="M11.4 16.8v-6.4M11.4 13.1c0-1.7 1.2-2.8 2.7-2.8s2.4 1 2.4 2.7v3.8" />
-        </svg>
+        </g>
       );
     case "youtube":
       return (
-        <svg {...common}>
+        <g {...p}>
           <rect x="1.8" y="5" width="20.4" height="14" rx="4.5" />
           <path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" />
-        </svg>
+        </g>
       );
     case "x":
       return (
-        <svg {...common}>
+        <g {...p}>
           <path d="M4 3.5h4.6L20 20.5h-4.6z" />
           <path d="M19.6 3.5L13.4 10.6M4.4 20.5l6.2-7.1" />
-        </svg>
+        </g>
       );
   }
 }
