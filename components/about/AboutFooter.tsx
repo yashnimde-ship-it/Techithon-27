@@ -10,6 +10,12 @@ import { t, v } from "./u";
 
 const RINGS = ["var(--sky)", "var(--lilac)", "var(--sun)", "var(--mint)", "var(--pink)", "var(--tangerine)"];
 
+/** Official Atharva University profiles (links copied from atharvauniversity.org footer, 7 Dec 2026). */
+const SOCIALS = [
+  { name: "Instagram", href: "https://www.instagram.com/atharva_university/", icon: "instagram" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/atharva-university", icon: "linkedin" },
+] as const;
+
 type Ball = { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; a: number; va: number };
 
 /**
@@ -36,7 +42,7 @@ export function AboutFooter() {
 
     let running = false;
     let raf = 0;
-    let drag: { b: Ball; px: number; py: number; lx: number; ly: number } | null = null;
+    let drag: { b: Ball; px: number; py: number; lx: number; ly: number; t: number; moved: number } | null = null;
 
     const step = () => {
       const G = 0.6;
@@ -86,18 +92,24 @@ export function AboutFooter() {
       const p = local(e);
       const b = balls.find((b) => Math.hypot(b.x - p.x, b.y - p.y) < b.r);
       if (!b) return;
-      drag = { b, px: p.x, py: p.y, lx: p.x, ly: p.y };
+      drag = { b, px: p.x, py: p.y, lx: p.x, ly: p.y, t: performance.now(), moved: 0 };
       box.setPointerCapture(e.pointerId);
       e.preventDefault();
     };
     const move = (e: PointerEvent) => {
       if (!drag) return;
       const p = local(e);
+      drag.moved = Math.max(drag.moved, Math.hypot(p.x - drag.px, p.y - drag.py));
       drag.b.vx = p.x - drag.lx; drag.b.vy = p.y - drag.ly;
       drag.b.x = p.x; drag.b.y = p.y;
       drag.lx = p.x; drag.ly = p.y;
     };
-    const up = () => { drag = null; };
+    // Reference behaviour: a quick tap on a social disc opens the profile; a drag throws it
+    const up = () => {
+      const href = drag?.b.el.getAttribute("href");
+      if (drag && href && drag.moved < 8 && performance.now() - drag.t < 450) window.open(href, "_blank", "noopener,noreferrer");
+      drag = null;
+    };
     const resize = () => { W = box.clientWidth; H = box.clientHeight; };
     box.addEventListener("pointerdown", down);
     box.addEventListener("pointermove", move);
@@ -145,10 +157,47 @@ export function AboutFooter() {
             <EventDisc id={`ball-${e.slug}`} name={e.name} tag={e.tags[0]} ring={RINGS[i]} face="var(--paper)" className="pointer-events-none size-full" />
           </div>
         ))}
+        {SOCIALS.map((so) => (
+          <a
+            key={so.name}
+            data-ball
+            href={so.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Atharva University on ${so.name} (opens in a new tab)`}
+            // Pointer taps are handled by the physics (tap opens, drag throws); keyboard Enter still works
+            onClick={(e) => {
+              if (e.detail > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) e.preventDefault();
+            }}
+            className="paper-tex absolute top-0 left-0 grid cursor-grab place-items-center overflow-hidden rounded-full bg-sun text-grape outline-offset-4 focus-visible:outline-4 focus-visible:outline-paper active:cursor-grabbing"
+            style={{ width: v(200), height: v(200) }}
+          >
+            <SocialIcon kind={so.icon} />
+          </a>
+        ))}
         <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-bold" style={{ fontSize: t(13, 11) }}>
           © 2026 TECHITHON&apos;27 · Atharva University, Mumbai
         </p>
       </div>
     </footer>
+  );
+}
+
+/** Simple outline marks drawn here (stroke in currentColor), sized 23.5% of the disc like the reference. */
+function SocialIcon({ kind }: { kind: "instagram" | "linkedin" }) {
+  const size = v(200 * 0.235);
+  return kind === "instagram" ? (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none" style={{ width: size, height: size }} fill="none" stroke="currentColor" strokeWidth="2.2">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.4" />
+      <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none" style={{ width: size, height: size }} fill="none" stroke="currentColor" strokeWidth="2.2">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+      <line x1="7.6" y1="10.4" x2="7.6" y2="16.8" strokeLinecap="round" />
+      <circle cx="7.6" cy="7.3" r="1.25" fill="currentColor" stroke="none" />
+      <path d="M11.4 16.8v-6.4M11.4 13.1c0-1.7 1.2-2.8 2.7-2.8s2.4 1 2.4 2.7v3.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
