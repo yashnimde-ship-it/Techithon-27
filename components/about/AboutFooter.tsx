@@ -10,10 +10,12 @@ import { t, v } from "./u";
 
 const RINGS = ["var(--sky)", "var(--lilac)", "var(--sun)", "var(--mint)", "var(--pink)", "var(--tangerine)"];
 
-/** Official Atharva University profiles (Instagram confirmed by the team; LinkedIn from atharvauniversity.org footer, 7 Dec 2026). */
+/** Official Atharva University profiles (Instagram confirmed by the team; LinkedIn, YouTube and X from the atharvauniversity.org footer, 7 Dec 2026). */
 const SOCIALS = [
   { name: "Instagram", href: "https://www.instagram.com/atharva_university_mumbai/", icon: "instagram" },
   { name: "LinkedIn", href: "https://www.linkedin.com/company/atharva-university", icon: "linkedin" },
+  { name: "YouTube", href: "https://www.youtube.com/@AtharvaUniversityMumbai", icon: "youtube" },
+  { name: "X", href: "https://x.com/Uni_atharva", icon: "x" },
 ] as const;
 
 type Ball = { el: HTMLElement; x: number; y: number; vx: number; vy: number; r: number; a: number; va: number };
@@ -184,20 +186,50 @@ export function AboutFooter() {
 }
 
 /** Simple outline marks drawn here (stroke in currentColor), sized 23.5% of the disc like the reference. */
-function SocialIcon({ kind }: { kind: "instagram" | "linkedin" }) {
+function SocialIcon({ kind }: { kind: "instagram" | "linkedin" | "youtube" | "x" }) {
   const size = v(200 * 0.235);
-  return kind === "instagram" ? (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none" style={{ width: size, height: size }} fill="none" stroke="currentColor" strokeWidth="2.2">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-      <circle cx="12" cy="12" r="4.4" />
-      <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="pointer-events-none" style={{ width: size, height: size }} fill="none" stroke="currentColor" strokeWidth="2.2">
-      <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
-      <line x1="7.6" y1="10.4" x2="7.6" y2="16.8" strokeLinecap="round" />
-      <circle cx="7.6" cy="7.3" r="1.25" fill="currentColor" stroke="none" />
-      <path d="M11.4 16.8v-6.4M11.4 13.1c0-1.7 1.2-2.8 2.7-2.8s2.4 1 2.4 2.7v3.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  const common = {
+    viewBox: "0 0 24 24",
+    "aria-hidden": true,
+    className: "pointer-events-none",
+    style: { width: size, height: size },
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2.2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  switch (kind) {
+    case "instagram":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+          <circle cx="12" cy="12" r="4.4" />
+          <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "linkedin":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+          <line x1="7.6" y1="10.4" x2="7.6" y2="16.8" />
+          <circle cx="7.6" cy="7.3" r="1.25" fill="currentColor" stroke="none" />
+          <path d="M11.4 16.8v-6.4M11.4 13.1c0-1.7 1.2-2.8 2.7-2.8s2.4 1 2.4 2.7v3.8" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg {...common}>
+          <rect x="1.8" y="5" width="20.4" height="14" rx="4.5" />
+          <path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" />
+        </svg>
+      );
+    case "x":
+      return (
+        <svg {...common}>
+          <path d="M4 3.5h4.6L20 20.5h-4.6z" />
+          <path d="M19.6 3.5L13.4 10.6M4.4 20.5l6.2-7.1" />
+        </svg>
+      );
+  }
 }
