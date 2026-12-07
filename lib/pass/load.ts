@@ -42,7 +42,7 @@ export async function loadPass(token: string): Promise<PassData | null> {
     email: data.email,
     college: data.college,
     total: data.amount_paise / 100,
-    paidVia: data.channel === "desk" ? "Desk" : (data.method ?? undefined)?.toUpperCase(),
+    paidVia: data.method === "test" ? "TEST (no payment)" : data.channel === "desk" ? "Desk" : (data.method ?? undefined)?.toUpperCase(),
     paidAt: data.paid_at ?? undefined,
     items: data.registration_items.map((i) => {
       const e = bySlug(i.event_slug);

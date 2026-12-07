@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { PassReview, StepBar } from "./PassReview";
 import { bySlug, clashes } from "@/lib/events/catalog";
-import { cartTotal, lineTotal, rupees, useCart } from "@/lib/events/cart";
-import { setDraft, useDraft } from "@/lib/events/draft";
+import { cart, cartTotal, lineTotal, rupees, useCart } from "@/lib/events/cart";
+import { clearDraft, setDraft, useDraft } from "@/lib/events/draft";
 import { YEARS, checkDetails, checkTeams, cleanPhone, teamLines, type Draft, type Errors, type Member } from "@/lib/events/validate";
 
 const TITLES = ["Your pass", "Your details", "Your team", "Pay"];
@@ -202,24 +203,33 @@ const setAt = <T,>(arr: T[], i: number, v: T) => arr.map((x, j) => (j === i ? v 
 
 function Pay({ draft, onBack, onEdit }: { draft: Draft; onBack: () => void; onEdit: (n: number) => void }) {
   const lines = useCart();
-  const [state, setState] = useState<{ busy: boolean; msg?: string; tone?: "info" | "error" }>({ busy: false });
+  const [state, setState] = useState<{ busy: boolean; msg?: string; tone?: "info" | "error"; testMode?: boolean }>({ busy: false });
+  const router = useRouter();
   const total = cartTotal(lines);
 
-  const pay = async () => {
+  const pay = async (test = false) => {
     if (!draft.agreed) {
       setState({ busy: false, msg: "Tick the box to accept the event rules and refund policy.", tone: "error" });
       return;
     }
-    setState({ busy: true });
+    setState((s) => ({ busy: true, testMode: s.testMode }));
     const r = await fetch("/api/register/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ lines, draft }),
+      body: JSON.stringify({ lines, draft, test }),
     }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     if (!r) return setState({ busy: false, msg: "No connection. Check your internet and try again.", tone: "error" });
-    if (r.status === 503) return setState({ busy: false, msg: d.error, tone: "info" });
-    if (!r.ok) return setState({ busy: false, msg: d.error ?? "Something went wrong. Try again.", tone: "error" });
+    if (r.ok && d.token) {
+      // Registered: open the real pass page, then forget the cart and form on this device
+      sessionStorage.setItem("techithon27:emailed", d.emailed ? "1" : String(d.emailError ?? "0"));
+      router.push(`/pass/${d.token}?new=1`);
+      cart.clear();
+      clearDraft();
+      return;
+    }
+    if (r.status === 503 && !test) return setState({ busy: false, msg: d.error, tone: "info", testMode: Boolean(d.testMode) });
+    if (!r.ok) return setState((s) => ({ busy: false, msg: d.error ?? "Something went wrong. Try again.", tone: "error", testMode: s.testMode }));
     setState({ busy: false, msg: "Opening payment…", tone: "info" }); // Razorpay checkout hooks in here (Day 5a)
   };
 
@@ -268,7 +278,7 @@ function Pay({ draft, onBack, onEdit }: { draft: Draft; onBack: () => void; onEd
             method in 5–10 working days.
           </span>
         </label>
-        <button type="button" onClick={pay} disabled={state.busy} className="split split--ink split--lg mt-4 w-full">
+        <button type="button" onClick={() => pay()} disabled={state.busy} className="split split--ink split--lg mt-4 w-full">
           <span className="flex-1 justify-center">{state.busy ? "Checking…" : total === 0 ? "Confirm registration" : `Pay ${rupees(total)}`}</span>
           <span aria-hidden="true">→</span>
         </button>
@@ -276,6 +286,15 @@ function Pay({ draft, onBack, onEdit }: { draft: Draft; onBack: () => void; onEd
           <p role={state.tone === "error" ? "alert" : "status"} className={`mt-3 rounded-[1.25rem] p-3 text-sm font-semibold ${state.tone === "error" ? "bg-blush text-cherry" : "bg-paper"}`}>
             {state.msg}
           </p>
+        )}
+        {state.testMode && (
+          <div className="mt-3 rounded-[1.25rem] border-2 border-dashed border-ink p-3">
+            <p className="text-sm font-bold">Test mode is on</p>
+            <p className="mt-1 text-xs">Saves a real registration marked TEST, emails the QR pass to {draft.email || "you"} and opens it. No money is taken.</p>
+            <button type="button" onClick={() => pay(true)} disabled={state.busy} className="pill mt-2 min-h-10 w-full bg-ink text-paper">
+              {state.busy ? "Registering…" : "Register without paying (test)"}
+            </button>
+          </div>
         )}
         <button type="button" onClick={onBack} className="pill mt-3 bg-transparent px-0 text-sm underline underline-offset-4">
           ← Back

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PassCard } from "@/components/pass/PassCard";
 import { TestEmail } from "@/components/pass/TestEmail";
+import { Welcome } from "@/components/pass/Welcome";
 import { loadPass, siteOrigin } from "@/lib/pass/load";
 import { passUrl, qrSvg } from "@/lib/pass/qr";
 
@@ -23,6 +24,7 @@ async function Pass({ params }: { params: Promise<{ token: string }> }) {
   const svg = await qrSvg(passUrl(await siteOrigin(), pass.token));
   return (
     <>
+      {!pass.demo && <Welcome email={pass.email} />}
       <PassCard pass={pass} qr={svg} />
       {pass.demo && <TestEmail />}
     </>

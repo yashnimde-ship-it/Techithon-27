@@ -18,6 +18,9 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
   return (
     <article className="overflow-hidden rounded-[2rem] border-2 border-ink bg-paper">
       {pass.demo && <p className="bg-pink px-4 py-2 text-center text-sm font-bold text-paper">Sample pass, not a real registration</p>}
+      {pass.paidVia?.startsWith("TEST") && (
+        <p className="bg-pink px-4 py-2 text-center text-sm font-bold text-paper">Test registration · no payment taken</p>
+      )}
       <header className="bg-sun px-6 py-5">
         <p className="font-display text-3xl">
           Techithon<span className="text-pink">&apos;</span>27

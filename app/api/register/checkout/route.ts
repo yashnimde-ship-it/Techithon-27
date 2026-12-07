@@ -3,6 +3,13 @@ import { rateLimit } from "@/lib/rate-limit";
 import { fetchTaken, seatsLeft } from "@/lib/events/seats";
 import { checkDetails, checkTeams, pricePass, EMPTY_DRAFT, type Draft } from "@/lib/events/validate";
 import type { CartLine } from "@/lib/events/cart";
+import { createRegistration, passFromDraft } from "@/lib/register/create";
+import { passEmail } from "@/lib/pass/email";
+import { sendMail } from "@/lib/pass/mailer";
+import { siteOrigin } from "@/lib/pass/load";
+
+/** TEST_REGISTRATIONS=on in .env lets organisers register without paying, to test DB → QR → email. */
+const testModeOn = () => process.env.TEST_REGISTRATIONS === "on";
 
 const fail = (status: number, error: string, extra: object = {}) => Response.json({ error, ...extra }, { status });
 
@@ -14,7 +21,7 @@ const fail = (status: number, error: string, extra: object = {}) => Response.jso
 export async function POST(request: Request) {
   if (!rateLimit(`checkout:${clientIp(request)}`, 20, 10 * 60_000).ok) return fail(429, "Too many tries. Wait a few minutes.");
 
-  const body = (await request.json().catch(() => null)) as { lines?: CartLine[]; draft?: Partial<Draft> } | null;
+  const body = (await request.json().catch(() => null)) as { lines?: CartLine[]; draft?: Partial<Draft>; test?: boolean } | null;
   if (!body) return fail(400, "Bad request.");
   const draft: Draft = { ...EMPTY_DRAFT, ...body.draft, teams: body.draft?.teams ?? {} };
   const lines = Array.isArray(body.lines) ? body.lines : [];
@@ -32,8 +39,26 @@ export async function POST(request: Request) {
   const full = priced.items.find((i) => seatsLeft(i.event.seats, taken, i.event.slug) <= 0);
   if (full) return fail(409, `${full.event.name} just sold out. Remove it or join its waitlist.`);
 
+  if (body.test) {
+    if (!testModeOn()) return fail(403, "Test registrations are switched off.");
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Supabase isn't connected: add SUPABASE_SERVICE_ROLE_KEY to .env.");
+    const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode" });
+    if (!saved.ok) return fail(500, saved.error);
+    const mail = await passEmail(passFromDraft(draft, priced.items, saved.reg, "TEST (no payment)"), await siteOrigin());
+    const sent = await sendMail(mail);
+    return Response.json({
+      ok: true,
+      token: saved.reg.token,
+      code: saved.reg.code,
+      emailed: sent.ok,
+      emailError: sent.ok ? undefined : sent.error,
+    });
+  }
+
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-    return fail(503, `Everything checks out (total ₹${priced.total}). Payments switch on once the Razorpay test keys are added.`);
+    return fail(503, `Everything checks out (total ₹${priced.total}). Payments switch on once the Razorpay test keys are added.`, {
+      testMode: testModeOn(),
+    });
   }
   return fail(503, `Everything checks out (total ₹${priced.total}). The Razorpay checkout is being connected.`);
 }

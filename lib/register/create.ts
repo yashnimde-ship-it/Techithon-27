@@ -1,0 +1,119 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { slotLabel } from "@/lib/events/catalog";
+import { cleanPhone, type Draft, type PricedLine } from "@/lib/events/validate";
+import type { PassData } from "@/lib/pass/types";
+
+export type Created = { id: string; code: string; token: string };
+
+/** Postgres/PostgREST codes meaning "the registration tables don't exist yet". */
+const MISSING_TABLE = new Set(["42P01", "PGRST205", "PGRST202"]);
+export const MIGRATION_HINT =
+  "The registration tables aren't in Supabase yet. Run supabase/migrations/20261206000000_registration.sql in Supabase → SQL Editor, then try again.";
+
+/**
+ * Saves a registration with its events and teammates. Used by:
+ *  - test mode (status 'paid', method 'test') — no money involved
+ *  - Razorpay checkout (status 'pending' until the payment webhook) — Day 5a
+ * Prices always come from the server-priced lines, never from the browser.
+ */
+export async function createRegistration(
+  draft: Draft,
+  items: PricedLine[],
+  opts: { status: "paid" | "pending"; method?: string; markedBy?: string },
+): Promise<{ ok: true; reg: Created } | { ok: false; error: string }> {
+  const db = createAdminClient();
+  const total = items.reduce((s, i) => s + i.option.price, 0);
+
+  const { data: reg, error } = await db
+    .from("registrations")
+    .insert({
+      name: draft.name.trim(),
+      email: draft.email.trim().toLowerCase(),
+      phone: `+91${cleanPhone(draft.phone)}`,
+      college: draft.college.trim(),
+      year: draft.year,
+      status: opts.status,
+      channel: opts.method === "test" ? "desk" : "online",
+      method: opts.method ?? null,
+      marked_by: opts.markedBy ?? null,
+      amount_paise: total * 100,
+      paid_at: opts.status === "paid" ? new Date().toISOString() : null,
+    })
+    .select("id, code, pass_token")
+    .single();
+  if (error || !reg) {
+    if (error && MISSING_TABLE.has(error.code)) return { ok: false, error: MIGRATION_HINT };
+    return { ok: false, error: "Couldn't save the registration. Try again." };
+  }
+
+  const rollback = async () => {
+    await db.from("registrations").delete().eq("id", reg.id); // cascades to items + members
+  };
+
+  const { data: rows, error: itemErr } = await db
+    .from("registration_items")
+    .insert(
+      items.map(({ event, option }) => ({
+        registration_id: reg.id,
+        event_slug: event.slug,
+        option_id: option.id,
+        amount_paise: option.price * 100,
+        team_name: option.players.max > 1 ? draft.teams[event.slug]?.team.trim() || null : null,
+      })),
+    )
+    .select("id, event_slug");
+  if (itemErr || !rows) {
+    await rollback();
+    return { ok: false, error: "Couldn't save your events. Try again." };
+  }
+
+  const members = rows.flatMap((r) =>
+    (draft.teams[r.event_slug]?.members ?? [])
+      .filter((m) => m.name.trim() && m.email.trim())
+      .map((m) => ({ item_id: r.id, name: m.name.trim(), email: m.email.trim().toLowerCase() })),
+  );
+  if (members.length) {
+    const { error: memErr } = await db.from("team_members").insert(members);
+    if (memErr) {
+      await rollback();
+      return { ok: false, error: "Couldn't save your teammates. Try again." };
+    }
+  }
+
+  await db.from("audit_log").insert({
+    actor: opts.markedBy ?? "system",
+    action: opts.method === "test" ? "test_registration" : "registration_created",
+    registration_id: reg.id,
+    detail: { total, events: items.map((i) => i.event.slug) },
+  });
+
+  return { ok: true, reg: { id: reg.id, code: reg.code, token: reg.pass_token } };
+}
+
+/** PassData straight from what we just saved (avoids a second DB read before emailing). */
+export function passFromDraft(draft: Draft, items: PricedLine[], reg: Created, paidVia: string): PassData {
+  return {
+    code: reg.code,
+    token: reg.token,
+    status: "paid",
+    name: draft.name.trim(),
+    email: draft.email.trim().toLowerCase(),
+    college: draft.college.trim(),
+    total: items.reduce((s, i) => s + i.option.price, 0),
+    paidVia,
+    paidAt: new Date().toISOString(),
+    items: items.map(({ event, option }) => {
+      const t = option.players.max > 1 ? draft.teams[event.slug] : undefined;
+      return {
+        name: event.name,
+        slot: slotLabel(event),
+        mode: event.mode,
+        venue: event.venue,
+        team: t?.team.trim() || undefined,
+        players: 1 + (t?.members.filter((m) => m.name.trim()).length ?? 0),
+        amount: option.price,
+      };
+    }),
+  };
+}
