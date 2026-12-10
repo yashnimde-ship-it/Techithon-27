@@ -438,7 +438,7 @@ export function AboutHero() {
         </svg>
         <HandNote
           text="'26 theme:|from thought|to innovation"
-          className="absolute top-[28%] left-[22%] text-[max(13px,1.4vw)] leading-tight !text-sun"
+          className="absolute top-[28%] left-[22%] text-[max(13px,1.4vw)] leading-tight !text-grape"
         />
       </div>
     </section>
