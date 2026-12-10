@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Blob } from "./Blob";
 import { Emblem } from "./Badge";
 
-/** Giant feature pills that drop and pile on the emblem. Positions in % of the stage (desktop · mobile). */
+/**
+ * Giant feature pills that drop in under the emblem. They wrap in rows (no fixed positions), so
+ * they never cover the emblem or each other at any width; a small tilt keeps the "pile" feel.
+ */
 const PILLS = [
-  { label: "Live Jukebox", cls: "bg-pink text-paper", d: [6, 50, -6], m: [2, 44, -8] },
-  { label: "Photo Archive", cls: "bg-marigold text-ink", d: [47, 57, 4], m: [22, 54, 5] },
-  { label: "QR check-in", cls: "bg-lilac text-paper", d: [12, 67, 3], m: [4, 63, 4] },
-  { label: "Your own Wrapped", cls: "bg-sky text-grape", d: [38, 74, -5], m: [4, 72, -5] },
-  { label: "Team events", cls: "bg-mint text-ink", d: [8, 83, -3], m: [2, 81, -10] },
-  { label: "Made by students", cls: "bg-ink text-sun", d: [42, 88, 6], m: [10, 89, 7] },
+  { label: "Live Jukebox", cls: "bg-pink text-paper", r: -4 },
+  { label: "Photo Archive", cls: "bg-marigold text-ink", r: 3 },
+  { label: "QR check-in", cls: "bg-lilac text-paper", r: 2 },
+  { label: "Your own Wrapped", cls: "bg-sky text-grape", r: -3 },
+  { label: "Team events", cls: "bg-mint text-ink", r: -2 },
+  { label: "Made in Atharva University", cls: "bg-ink text-sun", r: 3 },
 ] as const;
 
 export function FallingPills() {
@@ -50,29 +53,15 @@ export function FallingPills() {
         <Blob seed={47} points={8} wobble={0.5} className="absolute top-[40%] right-[-10%] h-[70%] w-[60%] text-sun" />
         <Blob seed={58} points={7} wobble={0.5} className="absolute bottom-[-20%] left-[25%] h-[50%] w-[45%] text-marigold" />
       </div>
-      <div className="relative mx-auto h-[44rem] max-w-6xl md:h-[54rem]">
-        <div data-emblem className="absolute top-0 left-1/2 w-[min(80vw,30rem)] -translate-x-1/2">
+      <div className="relative mx-auto max-w-6xl px-3 pb-24 md:pb-32">
+        <div data-emblem className="mx-auto w-[min(72vw,26rem)]">
           <Emblem text="Why TECHITHON?" className="w-full" />
         </div>
-        <ul>
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-[clamp(0.5rem,1.6vw,1.5rem)] gap-y-[clamp(1.1rem,3.4vw,3rem)] md:mt-12">
           {PILLS.map((p) => (
-            <li
-              key={p.label}
-              data-pill
-              className="absolute top-[var(--ym)] left-[var(--xm)] [rotate:var(--rm)] md:top-[var(--yd)] md:left-[var(--xd)] md:[rotate:var(--rd)]"
-              style={
-                {
-                  "--xd": `${p.d[0]}%`,
-                  "--yd": `${p.d[1]}%`,
-                  "--rd": `${p.d[2]}deg`,
-                  "--xm": `${p.m[0]}%`,
-                  "--ym": `${p.m[1]}%`,
-                  "--rm": `${p.m[2]}deg`,
-                } as CSSProperties
-              }
-            >
+            <li key={p.label} data-pill className="max-w-full" style={{ rotate: `${p.r}deg` }}>
               <span
-                className={`font-display inline-flex items-center rounded-full px-[0.45em] py-[0.12em] whitespace-nowrap text-[clamp(1.7rem,5.4vw,4.75rem)] ${p.cls}`}
+                className={`font-display inline-flex max-w-full items-center justify-center rounded-[0.9em] px-[0.45em] py-[0.12em] text-center text-[clamp(1.25rem,4.4vw,3.9rem)] leading-[1.05] text-balance ${p.cls}`}
               >
                 {p.label}
               </span>
