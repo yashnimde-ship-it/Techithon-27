@@ -99,6 +99,15 @@ function Clip({ style }: { style: CSSProperties }) {
  * Hero + scrapbook, one section, laid out on the reference's 1354 px grid (all sizes in vw).
  * Sun top with a curved foot, purple below; a roll travels down a tall column, its tape strip growing behind it.
  */
+/*
+ * Facts about past editions (no guesses):
+ * - TECHITHON'24: 3-day annual technical flagship fest of Atharva College of Engineering, 25–27 Sep 2024,
+ *   with hackathons, robotics challenges and workshops (knowafest.com listing).
+ * - TECHITHON'26: 3-day national-level IEEE Techithon'26, opened 28 Jan 2026, theme "From Thought to
+ *   Innovation", 110+ project exhibits from across India, hackathon with 500+ students and 100 external
+ *   teams, Tech and TED talks (121 News, 28 Jan 2026).
+ * T'27 dates, prizes and the line-up are still TBA, so nothing here promises them.
+ */
 export function AboutHero() {
   const root = useRef<HTMLElement>(null);
   const col = useRef<HTMLDivElement>(null);
@@ -239,17 +248,17 @@ export function AboutHero() {
               height: v(23),
             }}
           >
-            <span>We&apos;re</span>
+            <span>Atharva&apos;s</span>
             <Badge className="size-[5.4vw] -translate-y-[0.4vw] -rotate-6 self-end" />
-            <span>Here to</span>
+            <span>Tech fest</span>
           </p>
           <h1
-            aria-label="Build with you"
+            aria-label="Techithon is back"
             className="font-condensed text-center"
             style={{ fontSize: v(278), lineHeight: 0.73, marginTop: v(5) }}
           >
-            <WarpLine text="Build" />
-            <WarpLine text="with you" />
+            <WarpLine text="Techithon" />
+            <WarpLine text="is back" />
           </h1>
         </div>
       </div>
@@ -288,17 +297,17 @@ export function AboutHero() {
           style={{ padding: `${v(56)} ${v(40)}` }}
         >
           <p className="font-condensed" style={{ fontSize: v(54) }}>
-            Fest checklist
+            The story so far
           </p>
           <ul
             className="hand !text-ink"
             style={{ fontSize: t(24, 12), marginTop: v(10) }}
           >
             {[
-              "register (soon!)",
-              "pick my arenas",
-              "charge the laptop",
-              "find the squad",
+              "'24: 3 days of hacks + robots",
+              "'26: went national",
+              "'26: 110+ projects on show",
+              "'27: your turn",
             ].map((x) => (
               <li
                 key={x}
@@ -334,7 +343,7 @@ export function AboutHero() {
       >
         <div className="size-full bg-butter" />
         <CharReveal
-          text="Late-night builds, last-minute bugs, demo-day nerves, robots that won't drive straight. We've got your back."
+          text="Last edition: 110+ projects from across India, 500+ students hacking, tech and TED talks. Now it's T'27."
           className="font-condensed absolute -rotate-1 text-grape"
           start="top 85%"
           end="top 35%"
@@ -428,7 +437,7 @@ export function AboutHero() {
           />
         </svg>
         <HandNote
-          text="we built this for|the night before|the demo"
+          text="'26 theme:|from thought|to innovation"
           className="absolute top-[28%] left-[22%] text-[max(13px,1.4vw)] leading-tight !text-sun"
         />
       </div>
