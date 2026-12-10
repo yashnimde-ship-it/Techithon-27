@@ -100,13 +100,9 @@ function Clip({ style }: { style: CSSProperties }) {
  * Sun top with a curved foot, purple below; a roll travels down a tall column, its tape strip growing behind it.
  */
 /*
- * Facts about past editions (no guesses):
- * - TECHITHON'24: 3-day annual technical flagship fest of Atharva College of Engineering, 25–27 Sep 2024,
- *   with hackathons, robotics challenges and workshops (knowafest.com listing).
- * - TECHITHON'26: 3-day national-level IEEE Techithon'26, opened 28 Jan 2026, theme "From Thought to
- *   Innovation", 110+ project exhibits from across India, hackathon with 500+ students and 100 external
- *   teams, Tech and TED talks (121 News, 28 Jan 2026).
- * T'27 dates, prizes and the line-up are still TBA, so nothing here promises them.
+ * Copy approved by Yash (10 Dec 2026): T'27 only, no past-edition numbers. Format (3 days, hackathon,
+ * project expo, talks) and the "from thought to innovation" idea follow the fest's usual shape; no
+ * dates, counts or prizes until they are announced.
  */
 export function AboutHero() {
   const root = useRef<HTMLElement>(null);
@@ -243,22 +239,22 @@ export function AboutHero() {
             className="font-condensed flex items-center justify-between"
             style={{
               marginTop: v(69),
-              width: v(382),
+              width: v(720),
               fontSize: v(32),
               height: v(23),
             }}
           >
-            <span>Atharva&apos;s</span>
+            <span>Atharva University&apos;s</span>
             <Badge className="size-[5.4vw] -translate-y-[0.4vw] -rotate-6 self-end" />
-            <span>Tech fest</span>
+            <span>National tech fest</span>
           </p>
           <h1
-            aria-label="Techithon is back"
+            aria-label="Techithon '27"
             className="font-condensed text-center"
             style={{ fontSize: v(278), lineHeight: 0.73, marginTop: v(5) }}
           >
             <WarpLine text="Techithon" />
-            <WarpLine text="is back" />
+            <WarpLine text="'27" />
           </h1>
         </div>
       </div>
@@ -297,17 +293,17 @@ export function AboutHero() {
           style={{ padding: `${v(56)} ${v(40)}` }}
         >
           <p className="font-condensed" style={{ fontSize: v(54) }}>
-            The story so far
+            What&apos;s inside
           </p>
           <ul
             className="hand !text-ink"
             style={{ fontSize: t(24, 12), marginTop: v(10) }}
           >
             {[
-              "'24: 3 days of hacks + robots",
-              "'26: went national",
-              "'26: 110+ projects on show",
-              "'27: your turn",
+              "3 days, one campus",
+              "a national hackathon",
+              "project expo + tech talks",
+              "robots, games, quizzes",
             ].map((x) => (
               <li
                 key={x}
@@ -343,7 +339,7 @@ export function AboutHero() {
       >
         <div className="size-full bg-butter" />
         <CharReveal
-          text="Last edition: 110+ projects from across India, 500+ students hacking, tech and TED talks. Now it's T'27."
+          text="An initiative of Shri Sunil Rane, Founder & Chancellor of Atharva University: three days of building, breaking and showing off what students can make."
           className="font-condensed absolute -rotate-1 text-grape"
           start="top 85%"
           end="top 35%"
@@ -437,7 +433,7 @@ export function AboutHero() {
           />
         </svg>
         <HandNote
-          text="'26 theme:|from thought|to innovation"
+          text="from thought|to innovation"
           className="absolute top-[28%] left-[22%] text-[max(13px,1.4vw)] leading-tight !text-grape"
         />
       </div>
