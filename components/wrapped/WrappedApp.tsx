@@ -44,7 +44,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
   const askName = mode === "mine" && data.source === "device";
   const saved = useSyncExternalStore(subscribeName, readName, () => null);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(data.firstName);
+  const [draft, setDraft] = useState(data.firstName === "Friend" ? "" : data.firstName); // "Friend" = nothing typed on this phone
   const [memo, setMemo] = useState<string | null>(null); // fallback if storage is blocked
   const chosen = saved ?? memo;
   const needName = askName && (!chosen || editing);
@@ -116,7 +116,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
             <button
               type="button"
               onClick={() => {
-                setDraft(shown.firstName);
+                setDraft(shown.firstName === "Friend" ? "" : shown.firstName);
                 setEditing(true);
               }}
               className="pill border-2 border-paper bg-transparent text-paper"
