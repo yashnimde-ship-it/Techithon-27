@@ -193,7 +193,13 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 - The card layer is sticky inside the section and clipped to it.
 - Reduced motion fades the cards instead of springing them.
 
-**Why:** It turns a static word list into a preview of real fest moments, and it uses only our own photos (D-013).
+**Why:** It turns a static word list into a preview of real fest moments. (Pictures updated by D-025.)
+
+### D-025 · Topic photos from Unsplash for the word-list cards (exception to D-013)
+**Date:** 10 Dec 2026
+**Decision:** The organiser didn't want our generated sample posters in the "Choose from" cards, only pictures that actually show each topic. Each word now uses **real approved Archive photos of that event first**, then 4 hand-picked **Unsplash** photos of the topic. The topics are coding screens, competition robots, hackathon rooms, quiz halls, gaming, design sketches, DJ/concert crowds, Indian college friends and tech-event crowds. The IDs are listed in `lib/home/wordPics.ts`; images are hotlinked from `images.unsplash.com` at 480×600 and lazy-loaded.
+**Why it's OK:** the Unsplash License allows free commercial use with no permission or attribution needed. We still credit Unsplash in the footer. Only free photos were picked (search filtered to the free licence; no Unsplash+). D-013's "no stock" rule still applies everywhere else: real fest photos replace these automatically as they're approved.
+**Judge answer:** "These are placeholder topic photos under the Unsplash License; once the fest runs, the cards fill with the Archive's own photos of each event."
 
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026

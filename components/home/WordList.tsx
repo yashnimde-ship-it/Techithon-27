@@ -129,6 +129,7 @@ export function WordList({ pics }: { pics: WordPics }) {
                         src={p.src}
                         alt=""
                         decoding="async"
+                        loading="lazy"
                         className={`absolute inset-0 size-full object-cover transition-opacity duration-150 ${w === active ? "opacity-100" : "opacity-0"}`}
                       />
                     ) : null;

@@ -133,7 +133,7 @@ export function Footer() {
       <div className="bg-ink px-6 py-4 md:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 text-sm md:flex-row md:justify-between">
           <span>© 2026 {FEST.name} · {FEST.host}, {FEST.city}</span>
-          <span className="opacity-70">Built by students · Fonts: Archivo, JetBrains Mono, Caveat (OFL)</span>
+          <span className="opacity-70">Built by students · Fonts: Archivo, JetBrains Mono, Caveat (OFL) · Topic photos: <a href="https://unsplash.com/license" className="underline" target="_blank" rel="noopener noreferrer">Unsplash</a></span>
         </div>
       </div>
     </footer>
