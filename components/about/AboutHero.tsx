@@ -339,7 +339,7 @@ export function AboutHero() {
       >
         <div className="size-full bg-butter" />
         <CharReveal
-          text="An initiative of Shri Sunil Rane, Founder & Chancellor of Atharva University: three days of building, breaking and showing off what students can make."
+          text="An initiative of Shri Sunil Rane Sir, Founder & Chancellor of Atharva University: three days of building, breaking and showing off what students can make."
           className="font-condensed absolute -rotate-1 text-grape"
           start="top 85%"
           end="top 35%"
