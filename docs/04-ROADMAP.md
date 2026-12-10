@@ -16,6 +16,29 @@
 | 7 | Thu 10 Dec | Mobile pass, Lighthouse, bug fixes, seed real content, wake Supabase, rehearse | Full demo run ×2 without errors |
 | — | **Fri 11 Dec** | **Presentation** | 🏆 |
 
+## Order of work from 10 Dec evening (agreed with Yash)
+
+1. **Fix visual bugs** from screenshots, one at a time, each checked in the real Chrome.
+2. **Test payment gateway + email.** The institute can't do Razorpay KYC, so:
+   - registration runs on **Razorpay Test Mode** (`rzp_test_` keys work without KYC);
+   - the webhook marks the registration Paid;
+   - the QR pass is **emailed** (Gmail app password, `lib/pass/mailer.ts`, D-017).
+   - The site labels it clearly as a test payment, and no real money moves.
+   - Done when: a test UPI/card payment → Paid → pass email arrives, on a phone.
+   - `TEST_REGISTRATIONS=on` comes out of `.env` once the gateway works.
+3. **Security check (pen test) of the production deployment**, before it goes live. Only our own Vercel URL and our own Supabase project are tested. Check:
+   - RLS on every table, as anon and as another user;
+   - that the service-role key never reaches the browser;
+   - auth on the admin pages and APIs;
+   - rate limits;
+   - forged webhook signatures and stamp codes;
+   - IDOR on pass tokens;
+   - XSS in names, captions and song titles;
+   - upload type and size checks;
+   - security headers;
+   - leaked secrets in the client bundle and git history.
+4. **Future plan:** the university page (`docs/08-UNIVERSITY-PAGE-SPEC.md`).
+
 ## Day 1 tasks
 
 - [ ] GitHub repo created; this folder pushed

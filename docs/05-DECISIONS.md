@@ -248,6 +248,20 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
   6. The headline page fades in, looking like the inside of the lid.
 - **Fixes:** the inner side walls stop 4 px short of the back; with their edge on the hinge line, Chrome's 3D sorting dropped the bottom strip of the open lid. The headline overlay uses `autoAlpha`, so its invisible buttons no longer sit on top of the box.
 
+### D-030 · University page planned; test-mode payments; pen test before launch
+**Date:** 10 Dec 2026
+**Decision:** 
+- The university page becomes a new `/university` route, planned in `docs/08-UNIVERSITY-PAGE-SPEC.md`. It mixes Sweet Tape's About story with its "Pick your player" picker. Only facts from atharvauniversity.org are used, and there are no photos of people.
+- Payments run on Razorpay Test Mode, and the pass is emailed.
+- A security check of the production deployment comes before launch.
+- Order of work: bugs → payments + email → pen test → university page.
+- Founding years given by Yash: the Atharva Group of Institutes was founded in 1998, and Atharva College of Engineering started in 1999.
+
+**Why:** 
+- The institute can't complete Razorpay KYC, and test keys need none.
+- /about is already the fest story in the Sweet Tape About layout (D-014), so the university page needs its own structure.
+- The founder's own website gives both 1998 and 1999, which these founding years settle.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
