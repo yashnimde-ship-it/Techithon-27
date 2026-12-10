@@ -20,6 +20,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [online, setOnline] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -139,13 +140,14 @@ export function UploadForm({ demo }: { demo: boolean }) {
           className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-tile)] border-2 border-dashed border-ink/25 bg-butter"
         >
           {preview ? (
-            <img src={preview} alt="Selected photo preview" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={preview} alt="Selected photo preview" className="absolute inset-0 h-full w-full object-contain" />
           ) : (
             <span className="pill pill--ink">
-              {state.kind === "preparing" ? "Preparing photo…" : "Take or choose a photo"}
+              {state.kind === "preparing" ? "Preparing photo…" : "Tap to choose a photo"}
             </span>
           )}
         </button>
+        {/* gallery picker */}
         <input
           ref={fileRef}
           type="file"
@@ -154,15 +156,24 @@ export function UploadForm({ demo }: { demo: boolean }) {
           tabIndex={-1}
           onChange={(e) => onPick(e.target.files?.[0])}
         />
-        {preview && (
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="pill self-start cursor-pointer"
-          >
-            Change photo
+        {/* camera: on phones this opens the back camera straight away (ignored on laptops: file picker) */}
+        <input
+          ref={camRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => onPick(e.target.files?.[0])}
+        />
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy} onClick={() => camRef.current?.click()} className="pill pill--ink cursor-pointer">
+            📷 {preview ? "Retake with camera" : "Take a photo"}
           </button>
-        )}
+          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="pill cursor-pointer">
+            🖼️ {preview ? "Choose another" : "Choose from gallery"}
+          </button>
+        </div>
       </div>
 
       <label className="flex flex-col gap-2">

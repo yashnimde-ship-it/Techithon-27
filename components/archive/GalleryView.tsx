@@ -124,12 +124,12 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
           panel.style.transform = "translate3d(0,0,0)";
           panel.style.clipPath = "inset(0 0 0 0)";
           panel.style.zIndex = "1";
-          if (img) img.style.transform = `translate3d(0, ${(-p * H * PARALLAX).toFixed(1)}px, 0) scale(1.12)`;
+          if (img) img.style.transform = `translate3d(0, ${(-p * H * PARALLAX).toFixed(1)}px, 0) scale(1)`;
         } else if (idx === i + 1) {
           panel.style.transform = `translate3d(0, ${((1 - p) * H).toFixed(1)}px, 0)`;
           panel.style.clipPath = bentClip(bend);
           panel.style.zIndex = "2";
-          if (img) img.style.transform = `translate3d(0, ${((1 - p) * H * -0.15).toFixed(1)}px, 0) scale(1.12)`;
+          if (img) img.style.transform = `translate3d(0, ${((1 - p) * H * -0.15).toFixed(1)}px, 0) scale(1)`;
         } else {
           panel.style.transform = `translate3d(0, ${idx < i ? -H : H}px, 0)`;
           panel.style.zIndex = "0";
@@ -236,6 +236,8 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
             style={{ transform: `translate3d(0, ${i <= base ? "0" : "100%"}, 0)`, zIndex: i === base ? 1 : 0 }}
             aria-hidden={i !== active}
           >
+            {/* soft fill behind the photo so portrait shots don't leave empty bars */}
+            <img src={p.thumb} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
             <img
               ref={(el) => {
                 if (el) imgRefs.current.set(i, el);
@@ -247,8 +249,8 @@ export function GalleryView({ photos }: { photos: Photo[] }) {
               height={p.height}
               draggable={false}
               decoding="async"
-              className="h-full w-full object-cover will-change-transform"
-              style={{ transform: "scale(1.12)" }}
+              className="relative h-full w-full object-contain will-change-transform"
+              style={{ transform: "scale(1)" }}
             />
           </div>
         );
