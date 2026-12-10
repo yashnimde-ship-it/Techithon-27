@@ -350,7 +350,7 @@ function Photos({ d }: { d: WrappedData }) {
   return (
     <div className="relative flex flex-1 flex-col">
       <img src={hero.src} alt="" className="kenburns absolute inset-0 size-full object-cover" />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, #141118 18%, rgb(20 17 24 / 0.6) 55%, transparent 75%, rgb(20 17 24 / 0.85))" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, #1e1e20 18%, rgb(30 30 32 / 0.6) 55%, transparent 75%, rgb(30 30 32 / 0.85))" }} />
       <div className="relative z-10 mt-auto px-7 pb-24 text-center">
         <Rise d={300}>
           <p className="mono-sm text-sun">#{String(hero.number).padStart(3, "0")} · THE ARCHIVE</p>
@@ -381,7 +381,7 @@ function Disc({ d }: { d: WrappedData }) {
       <div className="relative my-6 aspect-square w-[min(66%,16rem)]">
         <div className="disc-spin absolute inset-0 rounded-full bg-black p-[9%] ring-2 ring-paper/20">
           <img src={s.cover} alt="" className="size-full rounded-full object-cover" />
-          <span className="absolute left-1/2 top-1/2 size-[14%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#141118] ring-4 ring-paper/70" />
+          <span className="absolute left-1/2 top-1/2 size-[14%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1e1e20] ring-4 ring-paper/70" />
         </div>
       </div>
       <Rise d={500}>
@@ -520,8 +520,8 @@ export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
     ev && { key: "t-min", label: "Teaser", aura: AURAS.mint, auraFocus: "bottom", seconds: 3.5, node: <Teaser title="You showed up. A lot." sub="We kept a tally." colour="text-mint" /> },
     ev && { key: "minutes", label: "Minutes at the fest", aura: AURAS.mint, share: true, node: <Minutes d={d} /> },
     ev && { key: "top-events", label: "Your top events", aura: AURAS.sunset, auraFocus: "top", share: true, node: <TopEvents d={d} /> },
-    ev && { key: "t-pack", label: "Teaser", aura: AURAS.lilac, auraFocus: "bottom", seconds: 3.5, node: <Teaser title={`You checked into ${d.events.length} events`} sub="Your cards are sealed inside." colour="text-lilac" /> },
-    ev && { key: "pack", label: "Your event card pack", aura: AURAS.lilac, wait: true, node: <Pack d={d} /> },
+    ev && { key: "t-pack", label: "Teaser", aura: AURAS.lilac, auraFocus: "haze", seconds: 3.5, node: <Teaser title={`You checked into ${d.events.length} events`} sub="Your cards are sealed inside." colour="text-lilac" /> },
+    ev && { key: "pack", label: "Your event card pack", aura: AURAS.lilac, auraFocus: "haze", wait: true, node: <Pack d={d} /> },
     { key: "t-status", label: "Teaser", aura: AURAS.candy, seconds: 4, node: <StatusTeaser /> },
     { key: "status", label: "Your fest status", aura: AURAS.candy, share: true, node: <Status d={d} /> },
     d.photos.length > 0 && { key: "photos", label: "Your photos", share: true, node: <Photos d={d} /> },

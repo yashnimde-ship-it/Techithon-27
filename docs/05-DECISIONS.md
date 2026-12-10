@@ -154,6 +154,20 @@ All art is ours (Fest Pop colours, EventDisc, our charms). No Spotify assets, fo
 **Decision:** Removed the "Your phone had a soundtrack too" teaser, the "Your top artist" and "Your top songs" slides, the top-artist receipt row, the "Top artists" list on the share poster, and the `lib/wrapped/soundtrack.ts` snapshot. The poster's right column is now "Highlights" (Jukebox disc, twin, photos).
 **Why:** The organiser decided Wrapped should only show fest data: attendance, the Archive and the Jukebox. A personal Spotify playlist isn't fest data and doesn't belong on a story every student shares. The Jukebox "Your disc" slide stays, because those are songs added and voted on at the fest.
 
+### D-022 · Wrapped backdrop: thermal gradient-map shader on charcoal
+**Date:** 10 Dec 2026
+**Decision:** Replaced the blurred one-colour contour rings with a small hand-written WebGL shader (`components/wrapped/Aura.tsx`, no library). Frames from the organiser's Spotify Wrapped 2026 recording showed two differences:
+- The stage is a **neutral charcoal**, measured at rgb(31,31,31); we use #1e1e20 instead of the purple-black #141118.
+- Each glow band runs through a **whole colour ramp** (dark → violet → blue → cyan → near-white → lime → green), like a thermal camera, with dark gaps between bands.
+
+We get that with a gradient map: a wobbly distance field from an off-screen anchor is mapped through a per-slide ramp. There are six ramps of our own (grape, sunset, mint, candy, ocean, lilac) and five layouts (edges, top, bottom, full, haze). Haze is the soft violet wash on the card-pack slides. How it works:
+- One canvas serves the whole story; it dips to charcoal and swaps its look when the slide changes.
+- The bands swell when you drag a finger across the story.
+- With reduced motion it draws a single still frame; without WebGL it falls back to a CSS gradient.
+- The share poster's art block uses the same shader.
+
+**Why:** The flat blurred rings read as a "random dull gradient". The gradient-map technique is the standard way heatmap-style backgrounds are built, and it's cheap: 60 fps even with software rendering.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

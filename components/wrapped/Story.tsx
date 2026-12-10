@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Aura } from "./Aura";
+import { Aura, STAGE_BG, type AuraFocus } from "./Aura";
 
 export type Slide = {
   key: string;
   label: string; // screen-reader name for the slide
   node: ReactNode;
-  /** Aura colours (Fest Pop tokens). Omit for a full-bleed media slide. */
+  /** Aura colour ramp (AURAS). Omit for a full-bleed media slide. */
   aura?: string[];
-  auraFocus?: "edges" | "top" | "bottom" | "full";
+  auraFocus?: AuraFocus;
   seconds?: number; // auto-advance; default 6
   /** Interactive slides (card pack, share) wait for the viewer instead of auto-advancing. */
   wait?: boolean;
@@ -20,7 +20,7 @@ export type Slide = {
 const EXIT_MS = 420;
 
 /**
- * Wrapped-style player (measured from Spotify Wrapped 2026): near-black stage, per-slide glowing
+ * Wrapped-style player (measured from Spotify Wrapped 2026): charcoal stage, per-slide thermal
  * aura, old slide slides up and away while the new one rises in, progress on top,
  * "Next ↓" bottom-left and "Share this story" on reveals. Tap right/left, hold to pause, arrows.
  */
@@ -100,7 +100,7 @@ export function Story({ slides, onClose }: { slides: Slide[]; onClose: () => voi
       <section
         aria-roledescription="story"
         aria-label="Your TECHITHON'27 Wrapped"
-        className="wrap-stage relative flex h-dvh w-full max-w-[30rem] flex-col overflow-hidden bg-[#141118] text-paper select-none sm:h-[min(100dvh-2rem,53rem)] sm:rounded-[2rem]"
+        className="wrap-stage relative flex h-dvh w-full max-w-[30rem] flex-col overflow-hidden text-paper select-none sm:h-[min(100dvh-2rem,53rem)] sm:rounded-[2rem]"
         onPointerDown={(e) => {
           if (interactive(e.target)) return;
           held.current = false;
@@ -124,9 +124,10 @@ export function Story({ slides, onClose }: { slides: Slide[]; onClose: () => voi
           if (held.current) setPaused(false);
         }}
         onContextMenu={(e) => e.preventDefault()}
+        style={{ background: STAGE_BG }}
       >
-        {/* aura (cross-fades per slide) */}
-        {slide.aura && <Aura key={`aura-${slide.key}`} palette={slide.aura} focus={slide.auraFocus} />}
+        {/* one shader canvas for the whole story; dips and swaps its look per slide */}
+        <Aura palette={slide.aura} focus={slide.auraFocus} hidden={!slide.aura} />
 
         {/* outgoing slide slides up and away */}
         {prev !== null && prev !== i && (

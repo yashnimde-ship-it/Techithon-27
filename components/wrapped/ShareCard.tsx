@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fmtDuration, type WrappedData } from "@/lib/wrapped/types";
+import { Aura, AURAS, STAGE_BG, paintAura } from "./Aura";
 
 const W = 1080;
 const H = 1920;
@@ -23,35 +24,22 @@ async function renderCard(d: WrappedData): Promise<Blob> {
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  const [grape, sun, paper, pink, mint, sky, lilac, tangerine] = ["--grape", "--sun", "--paper", "--pink", "--mint", "--sky", "--lilac", "--tangerine"].map(tok);
+  const [grape, sun, paper, pink, mint, lilac] = ["--grape", "--sun", "--paper", "--pink", "--mint", "--lilac"].map(tok);
 
-  g.fillStyle = "#141118";
+  g.fillStyle = STAGE_BG;
   g.fillRect(0, 0, W, H);
 
-  // art block: blurred multi-colour contour rings on grape
+  // art block: the same thermal shader as the story, rendered once at poster size
   const ax = 90, ay = 150, aw = W - 180, ah = 860;
   g.save();
   g.beginPath();
   g.roundRect(ax, ay, aw, ah, 48);
   g.clip();
-  g.fillStyle = grape;
-  g.fillRect(ax, ay, aw, ah);
-  g.filter = "blur(18px)";
-  const pal = [sun, pink, mint, sky, lilac, tangerine];
-  for (let i = 9; i >= 0; i--) {
-    g.strokeStyle = pal[i % pal.length];
-    g.lineWidth = 46;
-    g.beginPath();
-    for (let s = 0; s <= 90; s++) {
-      const th = (s / 90) * Math.PI * 2;
-      const r = 60 + i * 70 + (14 + i * 3) * Math.sin(3 * th + i) + (8 + i * 2) * Math.sin(5 * th - i * 2);
-      const x = W / 2 + r * Math.cos(th);
-      const y = ay + ah / 2 + r * Math.sin(th);
-      if (s) g.lineTo(x, y);
-      else g.moveTo(x, y);
-    }
-    g.closePath();
-    g.stroke();
+  const art = paintAura(aw, ah, AURAS.grape, "full");
+  if (art) g.drawImage(art, ax, ay);
+  else {
+    g.fillStyle = grape;
+    g.fillRect(ax, ay, aw, ah);
   }
   g.filter = "none";
   g.restore();
@@ -115,9 +103,9 @@ export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => voi
 
   return (
     <div data-interactive className="text-center">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[1rem] bg-[#141118] p-[6%] text-left ring-1 ring-paper/15">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-[1rem] bg-[#1e1e20] p-[6%] text-left ring-1 ring-paper/15">
         <div className="relative aspect-[1/1] overflow-hidden rounded-[0.7rem] bg-grape">
-          <div aria-hidden="true" className="absolute inset-[-30%] rounded-full blur-[10px]" style={{ background: "repeating-radial-gradient(circle, var(--sun) 0 6%, var(--pink) 6% 12%, var(--mint) 12% 18%, var(--sky) 18% 24%, var(--lilac) 24% 30%)" }} />
+          <Aura palette={AURAS.grape} focus="full" />
           <p className="mono-sm relative p-2 text-[0.5rem] text-paper">TECHITHON&apos;27 · WRAPPED</p>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <p className="font-display text-3xl text-paper">{d.firstName}</p>
