@@ -65,7 +65,7 @@ async function renderCard(d: WrappedData): Promise<Blob> {
   };
   row("TIME AT THE FEST", `~${fmtDuration(d.minutes)}`, y0 + 120);
   row("EVENTS", d.events.map((e) => e.name).slice(0, 2).join(" + ") + (d.events.length > 2 ? ` +${d.events.length - 2}` : ""), y0 + 250);
-  row("MY DISC", d.song ? d.song.title : "—", y0 + 380);
+  row(d.soundtrack ? "TOP ARTIST" : "MY DISC", d.soundtrack ? d.soundtrack.artists[0].name : d.song ? d.song.title : "—", y0 + 380);
   row("FEST TWIN", d.twin ? d.twin.firstName : "—", y0 + 510);
 
   text(d.demo ? "SAMPLE · techithon27" : "Atharva University, Mumbai", W / 2, 1820, 34, { font: mono, weight: 700, align: "center", colour: d.demo ? pink : sun });
@@ -107,7 +107,7 @@ export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => voi
         <div className="absolute inset-x-3 bottom-6 space-y-1 rounded-[0.8rem] bg-paper p-2.5 text-[0.65rem] text-ink">
           <p className="flex justify-between font-mono"><span>TIME</span><b>~{fmtDuration(d.minutes)}</b></p>
           <p className="flex justify-between font-mono"><span>EVENTS</span><b>{d.events.length}</b></p>
-          <p className="flex justify-between font-mono"><span>MY DISC</span><b className="truncate pl-2">{d.song?.title ?? "—"}</b></p>
+          <p className="flex justify-between font-mono"><span>{d.soundtrack ? "TOP ARTIST" : "MY DISC"}</span><b className="truncate pl-2">{d.soundtrack?.artists[0].name ?? d.song?.title ?? "—"}</b></p>
           <p className="flex justify-between font-mono"><span>TWIN</span><b>{d.twin?.firstName ?? "—"}</b></p>
         </div>
       </div>

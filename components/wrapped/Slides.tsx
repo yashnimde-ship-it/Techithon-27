@@ -278,7 +278,74 @@ function Disc({ d }: { d: WrappedData }) {
   );
 }
 
-/* 8 ─ Fest twin */
+/* 8 ─ Your soundtrack (real Spotify snapshot via Composio) */
+function Soundtrack({ d }: { d: WrappedData }) {
+  const st = d.soundtrack!;
+  const [top, ...rest] = st.artists;
+  return (
+    <>
+      <Contours className="absolute inset-0 size-full opacity-40" colour="var(--mint)" rings={8} />
+      <Pad>
+        <Rise>
+          <p className="mono-label uppercase">Your soundtrack this year</p>
+        </Rise>
+        <Rise d={150}>
+          <p className="mt-3 text-sm opacity-80">Top artist</p>
+          <p className="font-display text-[clamp(3.2rem,16vw,5rem)] leading-[0.9] text-mint">{top.name}</p>
+        </Rise>
+        <ol className="mt-3 flex flex-wrap gap-1.5">
+          {rest.map((a, k) => (
+            <li key={a.name}>
+              <Rise d={350 + k * 90}>
+                <span className="pill min-h-8 bg-paper/15 px-3 text-sm text-paper">
+                  {k + 2}. {a.name}
+                </span>
+              </Rise>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-auto">
+          <Rise d={800}>
+            <p className="mono-label uppercase opacity-80">On repeat</p>
+          </Rise>
+          <ol className="mt-2 space-y-1.5">
+            {st.tracks.map((t, k) => (
+              <li key={t.url}>
+                <Rise d={900 + k * 110}>
+                  <div className="flex items-center gap-3 rounded-[1rem] bg-paper py-1.5 pr-1.5 pl-3 text-left text-ink">
+                    <span className="font-condensed w-6 text-2xl">{k + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{t.name}</span>
+                      <span className="block truncate text-xs text-muted">{t.by}</span>
+                    </span>
+                    {/* only this small button opens Spotify; the rest of the row still taps through the story */}
+                    <a
+                      href={t.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-interactive
+                      aria-label={`Open ${t.name} on Spotify`}
+                      className="grid size-9 shrink-0 place-items-center rounded-full bg-ink text-paper"
+                    >
+                      ↗
+                    </a>
+                  </div>
+                </Rise>
+              </li>
+            ))}
+          </ol>
+          <Rise d={1500}>
+            <p className="mt-3 text-xs opacity-75">
+              {st.totals.artists} artists · {st.totals.tracks} tracks in your top lists · {st.source}
+            </p>
+          </Rise>
+        </div>
+      </Pad>
+    </>
+  );
+}
+
+/* 9 ─ Fest twin */
 function Twin({ d }: { d: WrappedData }) {
   const t = d.twin!;
   return (
@@ -443,6 +510,7 @@ export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
     { key: "status", bg: "bg-lilac", label: "Your fest status", node: <Status d={d} /> },
     d.photos.length > 0 && { key: "photos", bg: "bg-tangerine", label: "Your photos", node: <Photos d={d} /> },
     !!d.song && { key: "disc", bg: "bg-pink", fg: "text-paper", label: "Your disc", node: <Disc d={d} /> },
+    !!d.soundtrack && { key: "soundtrack", bg: "bg-ink", fg: "text-paper", label: "Your soundtrack", seconds: 9, node: <Soundtrack d={d} /> },
     !!d.twin && { key: "twin", bg: "bg-sky", label: "Your fest twin", node: <Twin d={d} /> },
     { key: "receipt", bg: "bg-butter", label: "Your fest receipt", seconds: 8, node: <Receipt d={d} /> },
     { key: "fest", bg: "bg-grape", fg: "text-paper", label: "The whole fest", node: <Fest d={d} /> },

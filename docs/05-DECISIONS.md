@@ -129,6 +129,11 @@ Event content (names, fees, team sizes, seats, slots) lives in `lib/events/catal
 All art is ours (Fest Pop colours, EventDisc, our charms). No Spotify assets, fonts or text are used. `/wrapped?demo=1` autoplays a labelled sample story; the "whole fest" slide uses live Archive, Jukebox and registration counts. Personal stories need door check-ins (spec 07). A Spotify connection through Composio was tried, but the Spotify API has no Wrapped data, so the design came from Spotify's launch coverage.
 **Why:** It's the format everyone knows from December, and it ties registration, Archive and Jukebox into one shareable payoff for the judges.
 
+### D-019 · "Your soundtrack" slide from a real Spotify snapshot (demo only)
+**Date:** 10 Dec 2026
+**Decision:** The demo Wrapped includes a "Your soundtrack" slide built from the organiser's real Spotify top artists and tracks (long-term range, ~12 months). They were read once through Composio (Spotify toolkit, own developer app "TECHITHON27 Wrapped", read-only scopes `user-top-read`, `user-read-recently-played`, `user-library-read`, `playlist-read-private`) with his consent, and saved as a snapshot in `lib/wrapped/soundtrack.ts`. Only names and open.spotify.com links are stored; no Spotify artwork, logos or audio. Only the small ↗ buttons open Spotify, so taps elsewhere still move the story on.
+**Why not live for every student:** that would need "Log in with Spotify" on our site, and a Spotify app in development mode only lets hand-added test users log in. A stored snapshot is reliable on stage with no login.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
