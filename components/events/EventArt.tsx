@@ -37,7 +37,9 @@ export function EventArt({ event, size = "card", className = "" }: { event: Fest
           face="var(--paper)"
           className={
             size === "card"
-              ? "event-disc absolute -bottom-10 right-4 w-40 sm:w-44"
+              ? photo
+                ? "event-disc absolute -bottom-7 right-3 w-28 sm:w-32" // smaller so the photo shows
+                : "event-disc absolute -bottom-10 right-4 w-40 sm:w-44"
               : size === "thumb"
                 ? "event-disc absolute left-1/2 top-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2"
                 : photo
