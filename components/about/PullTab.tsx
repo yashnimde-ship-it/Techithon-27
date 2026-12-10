@@ -129,7 +129,8 @@ export function PullTab() {
     <div
       ref={rig}
       data-pulltab
-      className="fixed top-0 z-[450]"
+      // the rig is wider than the tag: let clicks pass through it, so it never blocks buttons underneath
+      className="pointer-events-none fixed top-0 z-[450]"
       style={{
         right: "max(0.75rem, 1.4vw)",
         width: "min(calc(100vw - 1.5rem), max(19rem, 31vw))",
@@ -141,7 +142,7 @@ export function PullTab() {
         ref={sheet}
         id="pull-menu"
         aria-hidden={!open}
-        className="paper-tex relative overflow-y-auto overscroll-contain bg-paper text-grape"
+        className={`paper-tex relative overflow-y-auto overscroll-contain bg-paper text-grape ${open ? "pointer-events-auto" : ""}`}
         style={{ maxHeight: "100svh", padding: "max(0.75rem,1.4vw) max(0.9rem,1.4vw) max(0.4rem,0.5vw) max(0.75rem,1vw)", borderBottomLeftRadius: "max(1rem,1.4vw)", borderBottomRightRadius: "max(1rem,1.4vw)" }}
       >
         <ul>
@@ -192,7 +193,7 @@ export function PullTab() {
         aria-expanded={open}
         aria-controls="pull-menu"
         aria-label={open ? "Close menu" : "Open menu"}
-        className="tag-zig font-condensed relative ml-auto flex cursor-pointer flex-col items-center bg-paper text-grape before:absolute before:inset-x-0 before:bottom-full before:h-[150%] before:bg-paper"
+        className="tag-zig font-condensed pointer-events-auto relative ml-auto flex cursor-pointer flex-col items-center bg-paper text-grape before:absolute before:inset-x-0 before:bottom-full before:h-[150%] before:bg-paper"
         style={{ width: "max(5.25rem, 9.3vw)", height: "max(4.2rem, 6.08vw)", fontSize: "max(13px, 1.389vw)", paddingTop: "max(1.4rem, 2.5vw)" }}
       >
         <span aria-hidden="true" className="absolute border-t-[3px] border-dotted border-grape" style={{ top: "max(0.9rem, 1.667vw)", left: "max(0.4rem,0.556vw)", right: "max(0.4rem,0.556vw)" }} />
