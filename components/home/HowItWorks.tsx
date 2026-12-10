@@ -9,50 +9,89 @@ import { Badge } from "./Badge";
 import { HandNote } from "./HandNote";
 import { SplitLink } from "@/components/ui/Split";
 
-function StepArt({ art }: { art: (typeof STEPS)[number]["art"] }) {
+/** Each step shows the real thing from the site, drawn small (outlined like every other sticker) */
+function StepArt({ art, qr }: { art: (typeof STEPS)[number]["art"]; qr: string }) {
+  const win = "w-full rounded-[1.1rem] border-[3px] border-ink bg-paper p-3";
   if (art === "form")
+    // the register flow: events picked → one total → pay once
     return (
-      <div className="flex w-full flex-col gap-2 rounded-2xl bg-paper p-3">
-        <span className="h-3 w-2/3 rounded-full bg-ink/15" />
-        <span className="h-7 rounded-full bg-butter" />
-        <span className="h-7 rounded-full bg-butter" />
-        <span className="h-7 w-1/2 self-end rounded-full bg-tangerine" />
+      <div className={`${win} flex flex-col gap-2 font-mono text-[0.68rem] font-bold uppercase`}>
+        {["Code Sprint", "Tech Quiz"].map((e) => (
+          <span key={e} className="flex items-center justify-between rounded-full border-2 border-ink bg-sun px-2.5 py-1">
+            {e} <span aria-hidden="true">✓</span>
+          </span>
+        ))}
+        <span className="flex items-center justify-between rounded-full border-2 border-dashed border-ink/40 px-2.5 py-1 text-ink/50">
+          Robo Race <span aria-hidden="true">+</span>
+        </span>
+        <span className="mt-1 flex items-center justify-between rounded-full border-2 border-ink bg-ink px-2.5 py-1.5 text-paper">
+          Pay once <span className="text-sun">→</span>
+        </span>
       </div>
     );
   if (art === "qr")
+    // a real QR: it opens the sample pass (/pass/demo)
     return (
-      <div className="grid size-28 grid-cols-5 gap-1 rounded-2xl bg-paper p-3">
-        {Array.from({ length: 25 }, (_, i) => (
-          <span key={i} className={`rounded-sm ${(i * 7) % 5 < 3 || i === 12 ? "bg-ink" : ""}`} />
-        ))}
+      <div className={`${win} flex items-center gap-3`}>
+        <div className="w-[46%] shrink-0 rounded-[0.6rem] border-2 border-ink bg-white p-1 [&_svg]:block [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
+        <div className="flex min-w-0 flex-col gap-1 font-mono text-[0.62rem] font-bold uppercase">
+          <span className="text-ink/50">Pass</span>
+          <span className="text-base leading-none">TEC-0001</span>
+          <span className="mt-1 w-max rounded-full border-2 border-ink bg-mint px-2 py-0.5">Paid ✓</span>
+          <span className="text-ink/50 normal-case">scan me: sample pass</span>
+        </div>
       </div>
     );
   if (art === "play")
+    // check-in + stamp spots: a passport filling up
     return (
-      <div className="relative flex h-28 w-full items-center justify-center">
-        <span className="absolute left-2 size-20 -rotate-6 rounded-2xl bg-pink" />
-        <span className="absolute size-24 rounded-full bg-grape" />
-        <span className="absolute right-3 size-16 rotate-12 rounded-2xl bg-sun" />
+      <div className={`${win} flex flex-col gap-2`}>
+        <div className="grid grid-cols-4 gap-1.5">
+          {["bg-sun", "bg-pink", "bg-sky", "", "bg-mint", "", "bg-tangerine", ""].map((c, i) => (
+            <span
+              key={i}
+              className={`grid aspect-square place-items-center rounded-full text-[0.7rem] font-black ${c ? `${c} border-2 border-ink` : "border-2 border-dashed border-ink/30"}`}
+            >
+              {c ? "✓" : ""}
+            </span>
+          ))}
+        </div>
+        <span className="flex items-center justify-between rounded-full border-2 border-ink bg-ink px-2.5 py-1 font-mono text-[0.62rem] font-bold text-paper uppercase">
+          Scanned in <span className="text-mint">5 / 8 spots</span>
+        </span>
       </div>
     );
+  // a Wrapped story slide, small
   return (
-    <div className="flex h-28 w-full items-end gap-1.5 rounded-2xl bg-paper p-3">
-      {[40, 75, 55, 95, 65].map((h, i) => (
-        <span key={i} className={`flex-1 rounded-t-lg ${["bg-pink", "bg-grape", "bg-sky", "bg-tangerine", "bg-sun"][i]}`} style={{ height: `${h}%` }} />
-      ))}
+    <div className={`${win} !bg-ink flex flex-col gap-2 text-paper`}>
+      <div className="flex gap-1" aria-hidden="true">
+        {[1, 1, 1, 0, 0].map((on, i) => (
+          <span key={i} className={`h-1 flex-1 rounded-full ${on ? "bg-paper" : "bg-paper/25"}`} />
+        ))}
+      </div>
+      <span className="font-mono text-[0.6rem] uppercase opacity-70">Your fest status</span>
+      <span className="font-display text-[1.45rem] leading-none text-sun">Arena Hopper</span>
+      <span className="flex flex-wrap gap-1">
+        <span className="rounded-full bg-pink px-2 py-0.5 font-mono text-[0.6rem] font-bold uppercase">320 min</span>
+        <span className="rounded-full bg-grape px-2 py-0.5 font-mono text-[0.6rem] font-bold uppercase">3 events</span>
+      </span>
     </div>
   );
 }
 
+/** A line of real detail under each step (no invented promises) */
+const FOOT = ["Takes about 2 minutes", "Sent to your email", "QR at the door, stamps around campus", "Opens on your phone after the fest"];
+
+/** Final resting place: a gentle tilt and stagger, side by side (never overlapping) */
 const FAN = [
-  { rot: -4, y: 0 },
-  { rot: 3, y: 36 },
-  { rot: -2, y: 64 },
-  { rot: 4, y: 24 },
+  { rot: -2, y: 0 },
+  { rot: 1.5, y: 28 },
+  { rot: -1, y: 12 },
+  { rot: 2, y: 36 },
 ];
 
 /** Blush card: four step cards that slide in and fan out, overlapping, as the section scrolls in. */
-export function HowItWorks() {
+export function HowItWorks({ qr }: { qr: string }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -62,9 +101,9 @@ export function HowItWorks() {
     const mm = gsap.matchMedia(el);
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.from("[data-step]", {
-        xPercent: (i: number) => -100 * i,
-        y: 160,
-        rotate: (i: number) => [-14, -8, 6, 12][i],
+        xPercent: (i: number) => -60 * i,
+        y: 140,
+        rotate: (i: number) => [-10, -6, 5, 9][i],
         ease: "power2.out",
         stagger: 0.06,
         scrollTrigger: { trigger: el, start: "top 75%", end: "top 15%", scrub: 0.6 },
@@ -105,18 +144,24 @@ export function HowItWorks() {
         </div>
       </div>
 
-      <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:flex lg:justify-center lg:gap-0">
+      <ol className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:items-start">
         {STEPS.map((s, i) => (
           <li
             key={s.title}
             data-step
-            className={`flex flex-col gap-3 rounded-[2rem] p-5 lg:-mx-3 lg:min-h-[25rem] lg:w-[19rem] lg:[rotate:var(--r)] lg:[translate:0_var(--y)] ${s.colour}`}
+            className={`how-card flex flex-col gap-3 rounded-[1.75rem] border-[3px] border-ink p-4 text-ink lg:[rotate:var(--r)] lg:[translate:0_var(--y)] ${s.colour}`}
             style={{ zIndex: i + 1, "--r": `${FAN[i].rot}deg`, "--y": `${FAN[i].y}px` } as CSSProperties}
           >
-            <p className="hand text-center text-3xl text-ink">Step #{i + 1}</p>
-            <StepArt art={s.art} />
-            <h3 className="font-display mt-auto text-3xl">{s.title}</h3>
+            <div className="flex items-center justify-between">
+              <span className="grid size-11 place-items-center rounded-full border-[3px] border-ink bg-paper font-mono text-base font-black">
+                0{i + 1}
+              </span>
+              <span className="hand -rotate-3 text-2xl">Step #{i + 1}</span>
+            </div>
+            <StepArt art={s.art} qr={qr} />
+            <h3 className="font-display mt-1 text-[1.9rem] leading-[0.95]">{s.title}</h3>
             <p className="text-base leading-snug">{s.text}</p>
+            <p className="mt-auto border-t-2 border-dashed border-ink/40 pt-2.5 font-mono text-[0.7rem] font-bold uppercase">{FOOT[i]}</p>
           </li>
         ))}
       </ol>

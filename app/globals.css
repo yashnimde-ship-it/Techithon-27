@@ -803,3 +803,8 @@ html.has-cursor .site-cursor {
 .lineup-card { transition: translate 300ms var(--ease-bounce), rotate 300ms var(--ease-bounce); }
 .lineup-card:hover, .lineup-card:focus-within { translate: 0 -8px; rotate: 0deg; }
 @media (prefers-reduced-motion: reduce) { .lineup-card { transition: none; } .lineup-card:hover, .lineup-card:focus-within { translate: none; } }
+
+/* ── How it works sticker cards ─────────────────────────────────────────────────── */
+.how-card { transition: translate 300ms var(--ease-bounce), rotate 300ms var(--ease-bounce); }
+@media (min-width: 64rem) { .how-card:hover { rotate: 0deg; translate: 0 calc(var(--y) - 8px); } }
+@media (prefers-reduced-motion: reduce) { .how-card { transition: none; } }
