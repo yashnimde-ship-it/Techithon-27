@@ -218,11 +218,8 @@ export function AboutHero() {
             borderBottomRightRadius: "50% 30%",
           }}
         />
-        {/* Host logo (same official file as the homepage) on a paper card so the gold wreath reads on yellow */}
-        <div
-          className="absolute z-10 rounded-[0.9rem] bg-paper"
-          style={{ left: v(9), top: v(12), width: `max(78px, ${v(230)})`, padding: `max(4px, ${v(9)})` }}
-        >
+        {/* Host logo (same official file as the homepage), straight on the yellow: transparent PNG, no card */}
+        <div className="absolute z-10" style={{ left: v(9), top: v(12), width: `max(78px, ${v(230)})` }}>
           { }
           <img
             src="/atharva/atharva-university-logo.png"
