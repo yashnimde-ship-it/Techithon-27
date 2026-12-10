@@ -125,7 +125,7 @@ export function UploadForm({ demo }: { demo: boolean }) {
     <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       {demo && (
         <p className="mono-label rounded-2xl bg-butter px-4 py-3">
-          Demo mode: uploads switch on once Supabase is connected.
+          Preview: uploads open when the fest wall goes live.
         </p>
       )}
 

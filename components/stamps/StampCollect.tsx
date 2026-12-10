@@ -47,7 +47,7 @@ export function StampCollect({ spot, code }: { spot: string; code: string }) {
           <p className="mt-2 text-lg">
             {s.name}: <b>{n} of {SPOTS.length}</b> spots on this phone.
           </p>
-          {state.demo && <p className="mono-sm mt-1 uppercase text-muted">Demo mode: stamps aren&apos;t saved</p>}
+          {state.demo && <p className="mono-sm mt-1 uppercase text-muted">Preview: stamps aren&apos;t saved yet</p>}
         </div>
       )}
 

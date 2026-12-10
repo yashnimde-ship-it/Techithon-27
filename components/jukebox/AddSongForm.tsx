@@ -133,7 +133,7 @@ export function AddSongForm({ demo }: { demo: boolean }) {
   return (
     <div className="flex flex-col gap-6">
       {demo && (
-        <p className="mono-label rounded-2xl bg-butter px-4 py-3">Demo mode: adding songs switches on once Supabase is connected.</p>
+        <p className="mono-label rounded-2xl bg-butter px-4 py-3">Preview: adding songs opens when the Jukebox goes live.</p>
       )}
 
       <p className="mono-sm uppercase text-muted">Up to 2 songs per person · duplicates count as a vote</p>
