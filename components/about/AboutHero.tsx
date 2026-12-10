@@ -126,7 +126,7 @@ function ChancellorPolaroid({ photo }: { photo: string | null }) {
       </div>
       <figcaption className="text-center text-ink" style={{ paddingTop: v(16) }}>
         <span className="hand block leading-none" style={{ fontSize: t(40, 18) }}>
-          Shri Sunil Rane
+          Shri Sunil Rane Sir
         </span>
         <span className="block font-mono font-bold uppercase" style={{ fontSize: t(13, 8), marginTop: v(8), lineHeight: 1.3 }}>
           (Founder &amp; Chancellor, Atharva University, Mumbai)
@@ -368,12 +368,13 @@ export function AboutHero({ chancellorPhoto = null }: { chancellorPhoto?: string
       <ChancellorPolaroid photo={chancellorPhoto} />
 
       <div
-        className="absolute"
+        className="absolute z-[5]"
         style={{ left: v(652), top: v(1018), width: v(702), height: v(894) }}
       >
         <div className="size-full bg-butter" />
         <CharReveal
           text="An initiative of Shri Sunil Rane Sir, Founder & Chancellor of Atharva University: three days of building, breaking and showing off what students can make."
+          mark="Shri Sunil Rane Sir"
           className="font-condensed absolute -rotate-1 text-grape"
           start="top 85%"
           end="top 35%"
