@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Contours } from "./Contours";
 import { Story } from "./Story";
 import { buildSlides } from "./Slides";
@@ -11,11 +11,59 @@ import type { WrappedData } from "@/lib/wrapped/types";
  * mode: "mine" = this phone's own story; "sample" = demo; "empty" = nothing on this phone yet
  * (offers the sample and says how to build one).
  */
+/* The name on a device story is only a guess (the last name typed on this phone for a photo or a song),
+   so the visitor confirms it once; it's kept on this phone only. Pass holders use their registered name. */
+const NAME_KEY = "techithon27:wrapped-name";
+const nameListeners = new Set<() => void>();
+const readName = () => {
+  try {
+    return localStorage.getItem(NAME_KEY);
+  } catch {
+    return null;
+  }
+};
+const subscribeName = (fn: () => void) => {
+  nameListeners.add(fn);
+  return () => void nameListeners.delete(fn);
+};
+const saveName = (n: string) => {
+  try {
+    localStorage.setItem(NAME_KEY, n);
+  } catch {
+    /* private mode: keep it for this visit only */
+  }
+  nameListeners.forEach((f) => f());
+};
+/** First word, letters/digits only, max 16 chars ("rahul sharma" → "Rahul"). */
+const tidy = (raw: string) => {
+  const w = raw.trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{N}'-]/gu, "").slice(0, 16) ?? "";
+  return w ? w[0].toUpperCase() + w.slice(1) : "";
+};
+
 export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autoplay: boolean; mode: "mine" | "sample" | "empty" }) {
-  const [open, setOpen] = useState(autoplay);
+  const askName = mode === "mine" && data.source === "device";
+  const saved = useSyncExternalStore(subscribeName, readName, () => null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(data.firstName);
+  const [memo, setMemo] = useState<string | null>(null); // fallback if storage is blocked
+  const chosen = saved ?? memo;
+  const needName = askName && (!chosen || editing);
+  const shown = useMemo(() => (askName && chosen ? { ...data, firstName: chosen } : data), [askName, chosen, data]);
+
+  const [open, setOpen] = useState(autoplay && !(mode === "mine" && data.source === "device"));
   const [run, setRun] = useState(0); // bump to replay from the start
   const replay = useCallback(() => setRun((r) => r + 1), []);
-  const slides = useMemo(() => buildSlides(data, replay), [data, replay]);
+  const slides = useMemo(() => buildSlides(shown, replay), [shown, replay]);
+
+  const confirm = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = tidy(draft);
+    if (!n) return;
+    saveName(n);
+    setMemo(n);
+    setEditing(false);
+    setOpen(true);
+  };
 
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-grape px-6 py-28 text-center text-paper">
@@ -25,7 +73,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
         <h1 className="font-display mt-3 text-[clamp(4rem,16vw,11rem)] leading-[0.85] text-sun">Wrapped</h1>
         <p className="mx-auto mt-5 max-w-md text-lg">
           {mode === "mine"
-            ? `Hey ${data.firstName}, your fest is ready: ${[
+            ? `${needName ? "Your" : `Hey ${shown.firstName}, your`} fest is ready: ${[
                 data.stamps.length && `${data.stamps.length} stamps`,
                 data.photos.length && `${data.photos.length} photos`,
                 data.votesCast && `${data.votesCast} votes`,
@@ -34,6 +82,28 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
                 .join(", ")}, all from this phone.`
             : "Your fest as a story, built on your phone. No sign-up: scan stamp spots around campus, vote on the Jukebox and post to the Archive."}
         </p>
+        {needName ? (
+          <form onSubmit={confirm} className="mx-auto mt-8 flex max-w-sm flex-col items-center gap-3">
+            <label htmlFor="wrapped-name" className="mono-label uppercase">
+              What should we call you?
+            </label>
+            <input
+              id="wrapped-name"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={30}
+              autoComplete="given-name"
+              autoFocus
+              placeholder="Your first name"
+              className="w-full rounded-full border-2 border-paper bg-paper px-5 py-3 text-center text-lg font-bold text-ink outline-none focus-visible:ring-4 focus-visible:ring-sun"
+            />
+            <button type="submit" disabled={!tidy(draft)} className="split split--lg disabled:opacity-50">
+              <span>Play my Wrapped</span>
+              <span aria-hidden="true">▶</span>
+            </button>
+            <p className="text-sm opacity-80">Shown only on your story and share card. Saved on this phone only.</p>
+          </form>
+        ) : (
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => setOpen(true)} className="split split--lg">
             <span>{mode === "mine" ? "Play my Wrapped" : "Play a sample Wrapped"}</span>
@@ -42,7 +112,20 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
           <Link href="/jukebox" className="pill border-2 border-paper bg-transparent text-paper">
             Vote on the Jukebox
           </Link>
+          {askName && (
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(shown.firstName);
+                setEditing(true);
+              }}
+              className="pill border-2 border-paper bg-transparent text-paper"
+            >
+              Not {shown.firstName}? Change name
+            </button>
+          )}
         </div>
+        )}
         <p className="mx-auto mt-6 max-w-md text-sm opacity-80">
           {mode === "empty"
             ? "Nothing on this phone yet. Open Wrapped on the same phone you used at the fest. Photos and songs show up once organisers approve them."

@@ -63,7 +63,7 @@ export function Story({ slides, onClose }: { slides: Slide[]; onClose: () => voi
       if (!paused && !slide.wait) elapsed.current += dt;
       const p = slide.wait ? 1 : Math.min(elapsed.current / dur, 1);
       bars.current.forEach((b, j) => {
-        if (b) b.style.transform = `scaleX(${j < i ? 1 : j === i ? p : 0})`;
+        if (b) b.style.scale = `${j < i ? 1 : j === i ? p : 0} 1`;
       });
       if (p >= 1 && !slide.wait && i < slides.length - 1) go(i + 1);
       else raf = requestAnimationFrame(tick);
