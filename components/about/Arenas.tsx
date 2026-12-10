@@ -137,10 +137,13 @@ function SmileWord({ word, color }: { word: string; color: string }) {
  * (right) rotates the chosen one to the front; big disc, taped cards, EXPLORE, tags + blurb (reference: tape slider).
  */
 /** Taped showcase card: the arena's colour as a mat, a topic photo window, the event name under it. */
-function ShowCard({ a }: { a: (typeof ARENAS)[number] }) {
+function ShowCard({ a, own = false }: { a: (typeof ARENAS)[number]; own?: boolean }) {
+  // the current arena's own card sits on its own colour, so it gets a paper mat to stand out
+  const mat = own ? "var(--paper)" : a.bg;
+  const ink = own ? "var(--ink)" : a.title;
   const src = eventPhotoUrl(a.slug, 480, 400) ?? a.poster;
   return (
-    <div className="flex size-full flex-col" style={{ background: a.bg, borderRadius: v(47), padding: v(13), gap: v(8) }}>
+    <div className="flex size-full flex-col" style={{ background: mat, borderRadius: v(47), padding: v(13), gap: v(8) }}>
       <img
         src={src}
         alt={EVENT_PHOTO[a.slug]?.alt ?? ""}
@@ -150,7 +153,7 @@ function ShowCard({ a }: { a: (typeof ARENAS)[number] }) {
       />
       <span
         className="font-condensed text-center uppercase"
-        style={{ color: a.title, fontSize: v(34), lineHeight: 0.9 }}
+        style={{ color: ink, fontSize: v(34), lineHeight: 0.9 }}
       >
         {a.name}
       </span>
@@ -289,7 +292,7 @@ export function Arenas() {
             rotate: "-7deg",
           }}
         >
-          <ShowCard a={a} />
+          <ShowCard a={a} own />
         </div>
         <Peel
           style={{
