@@ -207,7 +207,7 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 **Decision:** The homepage "gift" slot (curved headline + 3D object) now sells **games** instead of teams, because the brief asks for games and the homepage had nothing playable.
 - The headline "Bring your whole squad ✦" became **"Press start ✦ Play the fest ✦"** (same scrolling curve).
 - The 3D "Squad pass" became a **CSS-3D arcade cabinet** in Fest Pop colours: sun marquee, grape bezel, lilac control panel, pink body with a ₹10 coin door, ink outlines. It tilts with scroll.
-- The cabinet screen runs **Bug Squash** (`components/home/BugSquash.tsx`): a 3×3 whack-a-bug, 15 seconds, with bugs getting faster as the round goes on. Tap or click to play, or press Enter and keys 1–9 in numpad layout. The best score is kept in this browser's localStorage only. A screen-reader announcement reads out the result.
+- The cabinet screen runs **Bug Squash** (`components/home/BugSquash.tsx`): a 3×3 whack-a-bug, 15 seconds, at a medium pace: each bug stays up 1.4 s at the start, easing to 0.9 s by the end (slowed down after the organiser tried it). Tap or click to play, or press Enter and keys 1–9 in numpad layout. The best score is kept in this browser's localStorage only. A screen-reader announcement reads out the result.
 - The CTA is "See the arenas" → /events.
 
 **Why:** It's a live "games and interactive activities" moment on the front page that a judge can play in 15 seconds. It needs no database and stores no personal data.

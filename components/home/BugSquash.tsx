@@ -77,11 +77,11 @@ export function BugSquash() {
       let next = Math.floor(Math.random() * CELLS);
       if (next === prev) next = (next + 1 + Math.floor(Math.random() * (CELLS - 1))) % CELLS;
       setBug(next);
-      const life = 520 + (remaining / ROUND_MS) * 480; // 1000 ms → 520 ms
+      const life = 900 + (remaining / ROUND_MS) * 500; // medium pace: 1400 ms → 900 ms
       timers.current.push(
         window.setTimeout(() => {
           setBug((b) => (b === next ? null : b));
-          timers.current.push(window.setTimeout(() => spawnRef.current(next), 140));
+          timers.current.push(window.setTimeout(() => spawnRef.current(next), 260));
         }, life),
       );
     };
@@ -135,7 +135,7 @@ export function BugSquash() {
       setBug(null);
       setSplat(i);
       timers.current.push(window.setTimeout(() => setSplat((s) => (s === i ? null : s)), 260));
-      timers.current.push(window.setTimeout(() => spawn(i), 160));
+      timers.current.push(window.setTimeout(() => spawn(i), 280));
     },
     [phase, bug, spawn],
   );
