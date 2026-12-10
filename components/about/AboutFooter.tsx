@@ -142,11 +142,14 @@ export function AboutFooter() {
           </Link>
         ))}
       </nav>
-      <div ref={area} className="relative touch-pan-y overflow-hidden select-none" style={{ height: v(644) }}>
-        <div className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: v(-25), width: v(181) }}>
-          <Badge tone="paper" className="mx-auto size-[8vw]" />
+      <div ref={area} className="relative touch-pan-y overflow-hidden select-none" style={{ height: v(744) }}>
+        {/* badge sits fully inside the area (not clipped) with clear space above the headline */}
+        <div className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: v(16), width: v(181) }}>
+          <div className="mx-auto" style={{ width: v(108), height: v(108), minWidth: 48, minHeight: 48 }}>
+            <Badge tone="paper" className="size-full" />
+          </div>
         </div>
-        <h2 className="font-condensed pointer-events-none text-center" style={{ fontSize: v(197), lineHeight: v(144), paddingTop: v(33) }}>
+        <h2 className="font-condensed pointer-events-none text-center" style={{ fontSize: v(197), lineHeight: v(144), paddingTop: v(150) }}>
           Build
           <br />
           with you

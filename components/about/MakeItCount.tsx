@@ -1,6 +1,7 @@
 import { CharReveal } from "./CharReveal";
 import { Peel } from "./Peel";
 import { t, v } from "./u";
+import { unsplashUrl } from "@/lib/home/wordPics";
 
 /** Square photo + deep rounded card whose headline assembles; tape across the join (reference: "let's make it stick"). */
 export function MakeItCount() {
@@ -8,10 +9,10 @@ export function MakeItCount() {
     <section className="paper-tex relative z-10 bg-sun" style={{ height: v(974), borderBottomLeftRadius: "50% 12%", borderBottomRightRadius: "50% 12%" }}>
       <div className="absolute flex" style={{ left: v(122), top: v(128), width: v(1110), height: v(577) }}>
         <div className="relative shrink-0" style={{ width: v(576), height: v(576), marginLeft: v(-14) }}>
-          { }
           <img
-            src="/seed/013.svg"
-            alt=""
+            src={unsplashUrl("1578269174936-2709b6aeb913", 720, 780)}
+            alt="Gold trophy"
+            loading="lazy"
             className="absolute left-0 object-cover"
             style={{ top: v(-55), width: v(579), height: v(631), borderRadius: v(166) }}
           />

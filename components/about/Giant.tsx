@@ -7,13 +7,17 @@ import { CharReveal } from "./CharReveal";
 import { EventDisc } from "./EventDisc";
 import { Peel } from "./Peel";
 import { t, v } from "./u";
+import { unsplashUrl } from "@/lib/home/wordPics";
+
+/** Topic photos (Unsplash License, hand-picked 10 Dec 2026, none repeated elsewhere on the site; D-025). */
+const pic = (id: string) => unsplashUrl(id, 640, 640);
 
 type Prop =
-  | { kind: "shot"; x: number; y: number; w: number; h: number; src: string; tape: [number, number, number, number] }
+  | { kind: "shot"; x: number; y: number; w: number; h: number; src: string; alt: string; tape: [number, number, number, number] }
   | { kind: "tag"; x: number; y: number; d: number; disc: { name: string; tag: string; ring: string; face: string } }
   | { kind: "note"; x: number; y: number; text: string };
 
-type Row = { word: string; slot: { x: number; y: number; d: number; src: string }; props: Prop[]; width: number };
+type Row = { word: string; slot: { x: number; y: number; d: number; src: string; alt: string }; props: Prop[]; width: number };
 
 /**
  * Three giant rows ("TO [card] WORD"), measured from the reference. x of props is a fraction of the
@@ -23,9 +27,9 @@ const ROWS: Row[] = [
   {
     word: "Build",
     width: 2274,
-    slot: { x: 554, y: -11, d: 327, src: "/seed/003.svg" },
+    slot: { x: 554, y: -11, d: 327, src: pic("1563461660947-507ef49e9c47"), alt: "Hackathon teams at laptops under balloons" },
     props: [
-      { kind: "shot", x: 2256, y: -77, w: 232, h: 237, src: "/seed/011.svg", tape: [2323, -136, 69, 150] },
+      { kind: "shot", x: 2256, y: -77, w: 232, h: 237, src: pic("1555664424-778a1e5e1b48"), alt: "Arduino board and electronics parts laid out", tape: [2323, -136, 69, 150] },
       { kind: "tag", x: 1495, y: -136, d: 376, disc: { name: "Hack 24", tag: "Hackathon", ring: "var(--sun)", face: "var(--butter)" } },
       { kind: "tag", x: 1160, y: 207, d: 324, disc: { name: "Code Sprint", tag: "Coding", ring: "var(--sky)", face: "var(--paper)" } },
       { kind: "tag", x: 2118, y: 150, d: 404, disc: { name: "Design Duel", tag: "Design", ring: "var(--lilac)", face: "var(--paper)" } },
@@ -35,9 +39,9 @@ const ROWS: Row[] = [
   {
     word: "Break",
     width: 1480,
-    slot: { x: 604, y: -153, d: 358, src: "/seed/002.svg" },
+    slot: { x: 604, y: -153, d: 358, src: pic("1558137623-ce933996c730"), alt: "Robot on a competition mat" },
     props: [
-      { kind: "shot", x: 496, y: 82, w: 312, h: 319, src: "/seed/008.svg", tape: [593, -7, 92, 209] },
+      { kind: "shot", x: 496, y: 82, w: 312, h: 319, src: pic("1581090465980-58ea88b43443"), alt: "Soldering iron at work on a board", tape: [593, -7, 92, 209] },
       { kind: "tag", x: -139, y: 191, d: 331, disc: { name: "Robo Race", tag: "Robotics", ring: "var(--lilac)", face: "var(--paper)" } },
       { kind: "note", x: 282, y: -103, text: "the quick fix|that outlasts|the demo" },
     ],
@@ -45,9 +49,9 @@ const ROWS: Row[] = [
   {
     word: "Play",
     width: 2538,
-    slot: { x: 554, y: -11, d: 327, src: "/seed/005.svg" },
+    slot: { x: 554, y: -11, d: 327, src: pic("1612287230202-1ff1d85d1bdf"), alt: "Game controller under neon light" },
     props: [
-      { kind: "shot", x: 2417, y: 42, w: 252, h: 258, src: "/seed/014.svg", tape: [2522, -29, 61, 167] },
+      { kind: "shot", x: 2417, y: 42, w: 252, h: 258, src: pic("1558008258-7ff8888b42b0"), alt: "Players gaming together at a LAN", tape: [2522, -29, 61, 167] },
       { kind: "tag", x: 1571, y: -142, d: 321, disc: { name: "Gaming Arena", tag: "Games", ring: "var(--pink)", face: "var(--blush)" } },
       { kind: "tag", x: 1045, y: 207, d: 316, disc: { name: "Tech Quiz", tag: "Quiz", ring: "var(--mint)", face: "var(--paper)" } },
       { kind: "note", x: 635, y: 321, text: "between rounds,|obviously" },
@@ -111,8 +115,7 @@ function GiantRow({ row, n }: { row: Row; n: number }) {
         <Index n={n} />
         <span style={{ marginLeft: v(14) }}>To</span>
         <span className="relative shrink-0" style={{ width: v(row.slot.d), height: v(row.slot.d), marginTop: v(row.slot.y), marginInline: v(18) }}>
-          { }
-          <img src={row.slot.src} alt="" className="size-full object-cover" style={{ borderRadius: v(60), border: `${v(6)} solid var(--grape)` }} />
+          <img src={row.slot.src} alt={row.slot.alt} loading="lazy" className="size-full object-cover" style={{ borderRadius: v(60), border: `${v(6)} solid var(--grape)` }} />
         </span>
         <span>{row.word}</span>
       </h3>
@@ -126,8 +129,7 @@ function GiantRow({ row, n }: { row: Row; n: number }) {
           );
         return (
           <div key={i} className="absolute" style={{ left: fx(p.x), top: v(p.y), width: v(p.w), height: v(p.h) }}>
-            { }
-            <img src={p.src} alt="" className="size-full rotate-3 object-cover" style={{ borderRadius: v(44) }} />
+              <img src={p.src} alt={p.alt} loading="lazy" className="size-full rotate-3 object-cover" style={{ borderRadius: v(44) }} />
             <Peel style={{ left: `${((p.tape[0] - p.x) / p.w) * 100}%`, top: v(p.tape[1] - p.y), width: v(p.tape[2]), height: v(p.tape[3]) }} />
           </div>
         );
