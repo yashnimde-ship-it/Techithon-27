@@ -342,7 +342,7 @@ export function FestKit() {
 
         {/* the inside of the lid, filling the screen: the headline is printed here */}
         <div data-reveal className="absolute inset-0 z-20 grid place-items-center bg-paper" style={{ opacity: 0, visibility: "hidden" }}>
-          <DotBands id="reveal-dots" />
+          <DotBands id="reveal-dots" className="opacity-40" />
           <div data-reveal-text className="relative flex flex-col items-center gap-8 px-4 text-center">
             <h2 className="font-display text-[length:var(--text-h1)] leading-[0.95]">
               Your whole fest,
