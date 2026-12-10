@@ -24,7 +24,6 @@ export function EventDisc({
       </defs>
       <circle cx="100" cy="100" r="98" fill={ring} />
       <circle cx="100" cy="100" r="70" fill={face} />
-      <path d="M86 50 Q100 36 114 50 Q100 44 86 50Z" fill={ring} />
       <text style={{ font: "800 11px var(--font-archivo), sans-serif", letterSpacing: "1.5px" }} fill={ink}>
         <textPath href={`#ring-${id}`} startOffset="2%">
           TECHITHON&apos;27 · ATHARVA UNIVERSITY · {tag.toUpperCase()} · ARENA ·
