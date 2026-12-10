@@ -201,9 +201,9 @@ const KIT = [
           {[
             ["HACK", "bg-pink", "-rotate-6"],
             ["T'27", "bg-sun", "rotate-3"],
-            ["★", "bg-mint", "rotate-12"],
+            ["WIN", "bg-mint", "rotate-12"],
             ["BUILD", "bg-lilac", "rotate-2"],
-            ["⚡", "bg-tangerine", "-rotate-12"],
+            ["GO!", "bg-tangerine", "-rotate-12"],
           ].map(([t, c, r]) => (
             <span key={t} className={`rounded-full border-2 border-ink px-1.5 py-px font-mono text-[8px] font-black ${c} ${r}`}>
               {t}
