@@ -141,8 +141,8 @@ export function PullTab() {
         ref={sheet}
         id="pull-menu"
         aria-hidden={!open}
-        className="paper-tex relative bg-paper text-grape"
-        style={{ padding: "max(0.75rem,1.4vw) max(0.9rem,1.4vw) max(0.4rem,0.5vw) max(0.75rem,1vw)", borderBottomLeftRadius: "max(1rem,1.4vw)", borderBottomRightRadius: "max(1rem,1.4vw)" }}
+        className="paper-tex relative overflow-y-auto overscroll-contain bg-paper text-grape"
+        style={{ maxHeight: "100svh", padding: "max(0.75rem,1.4vw) max(0.9rem,1.4vw) max(0.4rem,0.5vw) max(0.75rem,1vw)", borderBottomLeftRadius: "max(1rem,1.4vw)", borderBottomRightRadius: "max(1rem,1.4vw)" }}
       >
         <ul>
           {ITEMS.map((it) => (
@@ -154,12 +154,12 @@ export function PullTab() {
                 onClick={(e) => go(e, it.href)}
                 data-on={tapped === it.href || undefined}
                 className="group/item relative flex items-end"
-                style={{ height: "max(3.4rem, 6.6vw)" }}
+                style={{ height: "max(2.9rem, min(6.6vw, 9.6svh))" }}
               >
                 {/* Smooth pop: the word lifts and grows from its bottom-left, with a soft spring */}
                 <span
                   className="font-condensed flex origin-bottom-left transition-transform duration-500 ease-[cubic-bezier(0.22,1.3,0.36,1)] will-change-transform group-hover/item:-translate-y-[0.35vw] group-hover/item:scale-[1.1] group-focus-visible/item:-translate-y-[0.35vw] group-focus-visible/item:scale-[1.1] group-data-[on]/item:-translate-y-[0.35vw] group-data-[on]/item:scale-[1.1]"
-                  style={{ fontSize: "max(2.1rem, 4.167vw)", lineHeight: 1, letterSpacing: "-0.03em", paddingBottom: "0.08em" }}
+                  style={{ fontSize: "max(1.9rem, min(4.167vw, 6.1svh))", lineHeight: 1, letterSpacing: "-0.03em", paddingBottom: "0.08em" }}
                 >
                   {[...it.label].map((c, k) => (
                     <span key={k} className="block overflow-hidden" style={{ margin: "-0.1em -0.06em 0", padding: "0.1em 0.06em 0" }}>
