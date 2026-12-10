@@ -765,13 +765,15 @@ html.has-cursor .site-cursor {
 .word-item[data-on="true"] .word-default { opacity: 0; scale: 0.9; }
 .word-item[data-on="true"] .word-hand { opacity: 1; scale: 1; }
 .word-card {
+  --x: var(--xm);
+  --y: var(--ym);
   opacity: 0;
   translate: var(--from-x) var(--from-y);
   scale: 0.55;
   rotate: var(--rm);
   transition: translate 850ms var(--ease-bounce), scale 650ms var(--ease-bounce), opacity 160ms var(--ease-out);
 }
-@media (min-width: 48rem) { .word-card { rotate: var(--rd); } }
+@media (min-width: 48rem) { .word-card { rotate: var(--rd); --x: var(--xd); --y: var(--yd); } }
 .word-card[data-on="true"] { opacity: 1; translate: 0 0; scale: 1; }
 @media (prefers-reduced-motion: reduce) {
   .word-card { translate: 0 0; scale: 1; transition: opacity 150ms linear; }

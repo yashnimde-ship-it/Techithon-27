@@ -9,15 +9,19 @@ import { Badge } from "./Badge";
 import { HandNote } from "./HandNote";
 
 /**
- * Four card slots around the viewport, measured from the reference's genre list
- * (left/top % of the viewport, width in vw, tilt) — desktop · mobile.
+ * Four card slots in the screen corners (reference genre list). Sized from the screen HEIGHT as well
+ * as width so all four always fit, even on short laptop screens: card ≈ 1.45 × its width tall.
+ * x = % from that side, y = svh from that edge, r = tilt — desktop · mobile.
  */
 const SLOTS = [
-  { d: [11, 16, 15, -4], m: [3, 12, 27, -6] },
-  { d: [73, 9, 14, 2], m: [70, 8, 26, 4] },
-  { d: [9, 68, 16, -10], m: [4, 76, 26, -9] },
-  { d: [74, 63, 14, 5], m: [69, 79, 26, 6] },
+  { h: "left", v: "top", d: [9, 13, -5], m: [3, 11, -6] },
+  { h: "right", v: "top", d: [9, 10, 3], m: [3, 9, 5] },
+  { h: "left", v: "bottom", d: [11, 5, -3], m: [4, 4, -4] },
+  { h: "right", v: "bottom", d: [8, 6, 5], m: [3, 5, 6] },
 ] as const;
+
+/** Sticker mats in Fest Pop colours (the section itself is pink, so no pink mat) */
+const MATS = ["var(--sun)", "var(--sky)", "var(--mint)", "var(--lilac)"];
 
 const LIST = [...WORDS, "and more!"];
 
@@ -87,53 +91,64 @@ export function WordList({ pics }: { pics: WordPics }) {
   }, [pickByScroll]);
 
   const cards = active ? (pics[active] ?? []) : [];
+  // keep the last word on the label while the cards fly out
+  const [label, setLabel] = useState(LIST[0]);
+  if (active && active !== label) setLabel(active);
 
   return (
     <section
       ref={root}
       className="relative z-20 mt-2 rounded-b-[2.5rem] bg-pink px-3 pt-20 pb-16 md:mt-4 md:rounded-b-[5rem] md:pt-28 md:pb-24"
     >
-      {/* Card layer: sticks to the screen while the section scrolls, clipped to the section */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-b-[2.5rem] [overflow:clip] md:rounded-b-[5rem]">
-        <div className="sticky top-0 h-[100svh]">
+      {/* Card layer: pinned to the screen (not the section) so all four cards are always fully in
+          view while a word is active; nothing shows once no word is in the middle of the screen */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-10">
+        <div className="relative h-[100svh]">
           {SLOTS.map((s, k) => {
             const pic = cards[k];
             return (
               <div
                 key={k}
-                className="word-card absolute left-[var(--xm)] top-[var(--ym)] w-[var(--wm)] md:left-[var(--xd)] md:top-[var(--yd)] md:w-[var(--wd)]"
+                className="word-card absolute w-[min(26vw,17svh)] md:w-[min(15vw,26svh)]"
                 data-on={pic ? "true" : "false"}
                 style={
                   {
+                    [s.h]: `var(--x)`,
+                    [s.v]: `var(--y)`,
                     "--xd": `${s.d[0]}%`,
-                    "--yd": `${s.d[1]}%`,
-                    "--wd": `${s.d[2]}vw`,
-                    "--rd": `${s.d[3]}deg`,
+                    "--yd": `${s.d[1]}svh`,
+                    "--rd": `${s.d[2]}deg`,
                     "--xm": `${s.m[0]}%`,
-                    "--ym": `${s.m[1]}%`,
-                    "--wm": `${s.m[2]}vw`,
-                    "--rm": `${s.m[3]}deg`,
-                    "--from-x": k % 2 ? "-40%" : "40%",
-                    "--from-y": k < 2 ? "35%" : "-35%",
+                    "--ym": `${s.m[1]}svh`,
+                    "--rm": `${s.m[2]}deg`,
+                    "--from-x": s.h === "left" ? "40%" : "-40%",
+                    "--from-y": s.v === "top" ? "35%" : "-35%",
                     transitionDelay: pic ? `${k * 45}ms` : "0ms",
                   } as CSSProperties
                 }
               >
-                {/* every word's pictures stay mounted so switching is instant (they're small thumbs) */}
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[1rem] bg-paper ring-2 ring-paper">
-                  {LIST.map((w) => {
-                    const p = pics[w]?.[k];
-                    return p ? (
-                      <img
-                        key={w}
-                        src={p.src}
-                        alt=""
-                        decoding="async"
-                        loading="lazy"
-                        className={`absolute inset-0 size-full object-cover transition-opacity duration-150 ${w === active ? "opacity-100" : "opacity-0"}`}
-                      />
-                    ) : null;
-                  })}
+                {/* Fest Pop sticker: coloured mat, ink outline, photo window, mono label strip */}
+                <div className="rounded-[1.1rem] border-[3px] border-ink px-[7%] pt-[7%]" style={{ background: MATS[k] }}>
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[0.7rem] border-2 border-ink bg-paper">
+                    {/* every word's pictures stay mounted so switching is instant */}
+                    {LIST.map((w) => {
+                      const p = pics[w]?.[k];
+                      return p ? (
+                        <img
+                          key={w}
+                          src={p.src}
+                          alt=""
+                          decoding="async"
+                          loading="lazy"
+                          className={`absolute inset-0 size-full object-cover transition-opacity duration-150 ${w === active ? "opacity-100" : "opacity-0"}`}
+                        />
+                      ) : null;
+                    })}
+                  </div>
+                  <p className="flex justify-between py-[0.45em] font-mono text-[clamp(0.5rem,0.8svh,0.72rem)] font-bold tracking-wide text-ink uppercase">
+                    <span className="truncate">{label}</span>
+                    <span>0{k + 1}</span>
+                  </p>
                 </div>
               </div>
             );

@@ -50,11 +50,12 @@ const UNSPLASH: Record<string, { id: string; alt: string }[]> = {
     { id: "1768054183832-8b2307d994ab", alt: "Confetti over a cheering crowd" },
     { id: "1574155376612-bfa4ed8aabfd", alt: "Crowd under red stage lights" },
   ],
+  // no faces here (organiser's call): things that say "memories" instead
   Memories: [
-    { id: "1558023598-0afa967eac90", alt: "Group of smiling college friends" },
-    { id: "1779903599131-da9851680d35", alt: "Five friends outside college" },
-    { id: "1660734194655-d5a4ca09d82e", alt: "Two students laughing" },
-    { id: "1682962232755-f1d051ddb638", alt: "Friends around a table" },
+    { id: "1622126128180-ba5db1f738d8", alt: "Polaroid photo in a pink frame" },
+    { id: "1595401735913-4ca17c66e755", alt: "Film camera" },
+    { id: "1608991969807-3833f043d0ca", alt: "String lights glowing at night" },
+    { id: "1513151233558-d860c5398176", alt: "Colourful confetti in the air" },
   ],
   "and more!": [
     { id: "1587825140708-dfaf72ae4b04", alt: "Speaker on stage before a big audience" },
@@ -64,8 +65,8 @@ const UNSPLASH: Record<string, { id: string; alt: string }[]> = {
   ],
 };
 
-/** Which Archive events count as each word ("latest" = newest fest photos of any event). */
-const WORD_EVENTS: Record<string, string[] | "latest" | null> = {
+/** Which Archive events count as each word (null = topic photos only). */
+const WORD_EVENTS: Record<string, string[] | null> = {
   Code: ["code-sprint"],
   Robots: ["robo-race"],
   Hackathons: ["hack-24"],
@@ -73,7 +74,7 @@ const WORD_EVENTS: Record<string, string[] | "latest" | null> = {
   Games: ["gaming-arena"],
   Design: ["design-duel"],
   Music: null,
-  Memories: "latest",
+  Memories: null, // stock only: the newest uploads could be anything (and faces)
   "and more!": null,
 };
 
@@ -88,7 +89,7 @@ export function buildWordPics(archive: Photo[]): WordPics {
   const out: WordPics = {};
   for (const [word, stock] of Object.entries(UNSPLASH)) {
     const rule = WORD_EVENTS[word];
-    const real = rule === "latest" ? archive : rule ? archive.filter((p) => !!p.eventSlug && rule.includes(p.eventSlug)) : [];
+    const real = rule ? archive.filter((p) => !!p.eventSlug && rule.includes(p.eventSlug)) : [];
     out[word] = [
       ...real.map((p) => ({ src: p.thumb, alt: p.caption ?? `Fest photo #${p.number}` })),
       ...stock.map((s) => ({ src: unsplash(s.id), alt: s.alt })),
