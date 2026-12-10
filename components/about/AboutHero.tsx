@@ -104,7 +104,40 @@ function Clip({ style }: { style: CSSProperties }) {
  * project expo, talks) and the "from thought to innovation" idea follow the fest's usual shape; no
  * dates, counts or prizes until they are announced.
  */
-export function AboutHero() {
+/**
+ * Polaroid of the Founder & Chancellor. We never pull his picture from the web: the photo appears only
+ * once the organisers drop an approved file at public/atharva/sunil-rane.jpg (the page checks for it).
+ * Until then the frame shows a monogram.
+ */
+function ChancellorPolaroid({ photo }: { photo: string | null }) {
+  return (
+    <figure
+      className="absolute z-20 -rotate-[5deg] bg-paper"
+      style={{ left: v(70), top: v(1330), width: v(390), padding: `${v(22)} ${v(22)} ${v(18)}` }}
+    >
+      <div className="relative aspect-square w-full overflow-hidden bg-grape">
+        {photo ? (
+          <img src={photo} alt="Shri Sunil Rane, Founder & Chancellor, Atharva University, Mumbai" className="size-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="font-condensed absolute inset-0 grid place-items-center text-sun" style={{ fontSize: v(150) }}>
+            SR
+          </span>
+        )}
+      </div>
+      <figcaption className="text-center text-ink" style={{ paddingTop: v(16) }}>
+        <span className="hand block leading-none" style={{ fontSize: t(40, 18) }}>
+          Shri Sunil Rane
+        </span>
+        <span className="block font-mono font-bold uppercase" style={{ fontSize: t(13, 8), marginTop: v(8), lineHeight: 1.3 }}>
+          (Founder &amp; Chancellor, Atharva University, Mumbai)
+        </span>
+      </figcaption>
+      <Peel style={{ left: "32%", top: v(-26), width: v(140), height: v(48), rotate: "4deg" }} />
+    </figure>
+  );
+}
+
+export function AboutHero({ chancellorPhoto = null }: { chancellorPhoto?: string | null }) {
   const root = useRef<HTMLElement>(null);
   const col = useRef<HTMLDivElement>(null);
   const roll = useRef<HTMLDivElement>(null);
@@ -332,6 +365,7 @@ export function AboutHero() {
       <Clip
         style={{ left: v(68), top: v(1120), width: v(112), height: v(124) }}
       />
+      <ChancellorPolaroid photo={chancellorPhoto} />
 
       <div
         className="absolute"
