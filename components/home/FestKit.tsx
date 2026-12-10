@@ -252,6 +252,7 @@ export function FestKit() {
       });
       gsap.set("[data-zoom]", { transformOrigin: lidOrigin() });
       tl.to(box, { rotateY: -24, rotateX: -26, duration: 0.24, ease: "power2.out" }, 0) // spin into 3/4 view
+      tl.to(el.querySelector("[data-kit-note]"), { autoAlpha: 0, y: -16, duration: 0.05, ease: "power1.in" }, 0.29)
         .to(lid, { rotateX: 112, duration: 0.22, ease: "power1.inOut" }, 0.22) // lid swings open
         // kit pops up out of the box and stands facing you
         .to(
@@ -306,10 +307,13 @@ export function FestKit() {
   return (
     <div ref={root} className="px-2 md:px-4">
       <section className="relative h-svh overflow-hidden rounded-[var(--radius-card)] bg-sky">
-        <HandNote
-          text="every pass comes with|QR entry, a stamp passport,|your photos, songs & a Wrapped"
-          className="absolute top-[12%] right-4 z-10 rotate-[5deg] text-right text-xl md:top-[30%] md:right-[7%] md:text-3xl"
-        />
+        {/* intro note: fades out before the kit pops up so it never sits on top of it */}
+        <div data-kit-note className="absolute top-[12%] right-4 z-10 md:top-[30%] md:right-[7%]">
+          <HandNote
+            text="every pass comes with|QR entry, a stamp passport,|your photos, songs & a Wrapped"
+            className="rotate-[5deg] text-right text-xl md:text-3xl"
+          />
+        </div>
 
         <div className="scene absolute inset-0 grid place-items-center" style={{ perspective: 1700 }}>
           <div data-zoom className="p3d">
