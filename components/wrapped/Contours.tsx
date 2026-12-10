@@ -10,11 +10,16 @@ import { useEffect, useRef } from "react";
 export function Contours({
   rings = 9,
   colour = "var(--sun)",
+  palette,
+  stroke = 3,
   className = "",
   energyOnTap = true,
 }: {
   rings?: number;
   colour?: string;
+  /** Multi-colour rings (Wrapped auras): ring i uses palette[i % n] */
+  palette?: string[];
+  stroke?: number;
   className?: string;
   energyOnTap?: boolean;
 }) {
@@ -90,9 +95,9 @@ export function Contours({
 
   return (
     <svg viewBox="0 0 1000 1000" aria-hidden="true" className={`pointer-events-none ${className}`} preserveAspectRatio="xMidYMid slice">
-      <g ref={g} fill="none" stroke={colour} strokeWidth="3" strokeLinejoin="round">
+      <g ref={g} fill="none" stroke={colour} strokeWidth={stroke} strokeLinejoin="round">
         {Array.from({ length: rings }, (_, i) => (
-          <path key={i} opacity={1 - i * (0.6 / rings)} />
+          <path key={i} stroke={palette ? palette[i % palette.length] : undefined} opacity={palette ? 1 : 1 - i * (0.6 / rings)} />
         ))}
       </g>
     </svg>

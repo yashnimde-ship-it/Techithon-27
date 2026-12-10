@@ -703,3 +703,48 @@ html.has-cursor .site-cursor {
 @media (prefers-reduced-motion: reduce) {
   .wrap-slide *, .wrap-slide { animation: none !important; }
 }
+
+/* ── Wrapped v2 (D-020: glow + gradients allowed inside /wrapped only) ─── */
+.wrap-enter { animation: wrap-enter 520ms var(--ease-out) both; }
+.wrap-exit { animation: wrap-exit 420ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes wrap-enter { from { opacity: 0; transform: translateY(9%); } }
+@keyframes wrap-exit { to { opacity: 0; transform: translateY(-14%); } }
+.aura-in { animation: aura-in 900ms var(--ease-out) both; }
+@keyframes aura-in { from { opacity: 0; transform: scale(1.12); } }
+.wrap-slide .orb-in { animation: orb-in 1400ms var(--ease-out) both, orb-pulse 2.4s ease-in-out 1.4s infinite; box-shadow: 0 0 60px 6px rgb(184 166 255 / 0.55); }
+@keyframes orb-in { from { opacity: 0; transform: scale(0.4); filter: blur(12px); } }
+@keyframes orb-pulse { 50% { transform: scale(1.06); } }
+.glow-num { text-shadow: 0 0 28px currentColor, 0 0 2px currentColor; }
+.wrap-slide .label-pop { animation: label-pop 380ms var(--ease-bounce) both; }
+@keyframes label-pop { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+.foil {
+  background: linear-gradient(115deg, #b8f3ff 0%, #f4d9ff 22%, #fffbf2 38%, #c7fff0 55%, #ffd8ef 72%, #d8ccff 88%, #b8f3ff 100%);
+  background-size: 220% 220%;
+  animation: foil-shift 5s ease-in-out infinite;
+}
+@keyframes foil-shift { 50% { background-position: 100% 100%; } }
+.wrap-slide .pack-float { animation: rise 700ms var(--ease-out) both, pack-float 3.2s ease-in-out 700ms infinite; }
+@keyframes pack-float { 50% { transform: translateY(-8px) rotate(-1.5deg); } }
+.pack-ripping .pack-strip { animation: strip-fly 600ms cubic-bezier(0.3, 0, 0.7, 1) forwards; }
+.pack-ripping { animation: pack-drop 650ms var(--ease-out) forwards !important; }
+@keyframes strip-fly { to { transform: translate(40%, -240%) rotate(-14deg); opacity: 0; } }
+@keyframes pack-drop { 60% { transform: scale(1.04); } to { transform: translateY(30%) scale(0.85); opacity: 0; } }
+.wrap-slide .card-deal { animation: card-deal 700ms var(--ease-bounce) both; }
+@keyframes card-deal { from { opacity: 0; transform: translateY(40%) rotate(-8deg) scale(0.8); } }
+.card-3d { transform-style: preserve-3d; transition: transform 650ms var(--ease-out); }
+.card-3d.is-flipped { transform: rotateY(180deg); }
+.card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-back { transform: rotateY(180deg); }
+.wrap-slide .charm-float { animation: charm-pop 700ms var(--ease-bounce) both, charm-bob 3s ease-in-out infinite; animation-delay: var(--d, 0ms), calc(var(--d, 0ms) + 700ms); transform: rotate(var(--r)); }
+@keyframes charm-pop { from { opacity: 0; transform: scale(0.2) rotate(0); } }
+@keyframes charm-bob { 50% { transform: translateY(-10px) rotate(var(--r)); } }
+.wrap-slide .charm-spin { animation: charm-in 1100ms var(--ease-bounce) 200ms both, charm-turn 7s ease-in-out 1.3s infinite; filter: drop-shadow(0 0 24px rgb(255 201 60 / 0.45)); }
+@keyframes charm-in { from { opacity: 0; transform: scale(0.3) rotate(-120deg); } }
+@keyframes charm-turn { 50% { transform: rotate(10deg) scale(1.04); } }
+.wrap-slide .kenburns { animation: kenburns 9s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.18); } }
+.wrap-slide .share-pill, .share-pill { animation: rise 500ms var(--ease-out) 900ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .wrap-enter, .wrap-exit, .aura-in, .foil, .wrap-slide .orb-in, .wrap-slide .kenburns, .share-pill { animation: none !important; }
+  .card-3d { transition: none; }
+}

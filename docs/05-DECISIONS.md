@@ -134,6 +134,21 @@ All art is ours (Fest Pop colours, EventDisc, our charms). No Spotify assets, fo
 **Decision:** The demo Wrapped includes a "Your soundtrack" slide built from the organiser's real Spotify top artists and tracks (long-term range, ~12 months). They were read once through Composio (Spotify toolkit, own developer app "TECHITHON27 Wrapped", read-only scopes `user-top-read`, `user-read-recently-played`, `user-library-read`, `playlist-read-private`) with his consent, and saved as a snapshot in `lib/wrapped/soundtrack.ts`. Only names and open.spotify.com links are stored; no Spotify artwork, logos or audio. Only the small ↗ buttons open Spotify, so taps elsewhere still move the story on.
 **Why not live for every student:** that would need "Log in with Spotify" on our site, and a Spotify app in development mode only lets hand-added test users log in. A stored snapshot is reliable on stage with no login.
 
+### D-020 · Wrapped v2: Spotify-2026 polish, with glow and gradients allowed only inside /wrapped
+**Date:** 10 Dec 2026
+**Decision:** Rebuilt `/wrapped` after studying the organiser's own Spotify Wrapped 2026 screen recording frame by frame (4 min 25 s, plus 5–8 fps passes on the intro, count-up, transitions and card pack). The design rules it follows:
+- near-black stage with a glowing, blurred, multi-colour **aura** (our contour rings, Fest Pop colours, edges only)
+- one line per slide, with **teaser → reveal** pairs
+- giant glowing numbers that **count up** while a label changes ("Nice → Going strong → On fire → Legend")
+- the old slide slides up and away while the new one rises in
+- big numbered lists that stagger in
+- a **foil card pack** you swipe or tap to rip, with flip-able event cards counting down #3 → #1
+- full-bleed Archive photo
+- "Next ↓" and "Share this story" on every reveal
+- a summary poster as the 1080×1920 share card
+
+**Exception:** gradients, blur and glow (text-shadow, foil) are allowed **only inside /wrapped**, because a story people post needs that finish. The rest of the site stays flat Fest Pop (D-012). No Spotify assets, logos, fonts or text are used; all art and copy are ours.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
