@@ -113,13 +113,15 @@ Also store `primaryGenreName` when adding iTunes songs (small change in `lib/juk
 | # | Check | How | ✅ |
 |---|---|---|---|
 | 1 | Story taps forward/back, hold pauses, auto-advance works | Phone | ✅ demo (10 Dec) |
-| 2 | Slides with no data are skipped | Fresh registration | ☐ |
+| 2 | Slides with no data are skipped | Fresh registration | ✅ visitor story drops event slides (10 Dec) |
 | 3 | Hours = scheduled durations of checked-in events; overlap capped | 2 overlapping events | ☐ |
 | 4 | Twin only picks opted-in people; shows first name + shared song | Two test users | ☐ |
 | 5 | Photos/songs from all linked devices appear | Register on 2 phones | ☐ |
 | 6 | Share card downloads as 1080 × 1920 PNG | Phone | ✅ canvas PNG, 1080×1920 |
-| 7 | `/wrapped` blocked without session; demo mode works without | Incognito | ☐ |
+| 7 | `/wrapped` shows only this phone's own data (D-023); nothing on the phone → sample + how-to | Incognito | ✅ empty landing; loader unit-tested (other phones never leak) |
 | 8 | 360 px + reduced motion | DevTools | ✅ 360 px, no overflow; animations off with reduced motion |
+| 9 | Stamp spot: valid code stamps once, bad code refused, passport shows count | Scan poster | ✅ demo mode; migration tested on Postgres |
+| 10 | Visitor story (stamps, status, receipt GUEST, poster 6/8) | `/wrapped?demo=visitor` | ✅ 12 slides, 360 + desktop |
 
 ---
 
@@ -129,5 +131,7 @@ Also store `primaryGenreName` when adding iTunes songs (small change in `lib/juk
 |---|---|
 | "How do you know how long I stayed?" | QR check-in at the door × the event's scheduled length. It's approximate, and the slide says "~". |
 | "Isn't the twin a privacy problem?" | Opt-in, first name only, no contact details. |
-| "Can someone see my Wrapped?" | No. It needs your own login link; the share card exists only if you download it. |
+| "Can someone see my Wrapped?" | No. It's built from a secret cookie on your own phone (only its hash is stored); the share card exists only if you download it. |
+| "What about people who didn't compete?" | They scan QR stamp spots around campus, vote and post photos; Wrapped builds itself on their phone. No sign-up. |
+| "Why not match people by name?" | Names collide (lots of Rahuls) and anyone could type a friend's name. The phone's own cookie can't be guessed. |
 | "Is this just a copy of Spotify Wrapped?" | Same format people love, but the data is the fest's own: attendance, the Archive and the Jukebox. |

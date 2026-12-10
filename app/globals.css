@@ -748,3 +748,12 @@ html.has-cursor .site-cursor {
   .wrap-enter, .wrap-exit, .aura-in, .foil, .wrap-slide .orb-in, .wrap-slide .kenburns, .share-pill { animation: none !important; }
   .card-3d { transition: none; }
 }
+
+/* ── Stamp spots (D-023) ─────────────────────────────────────────────── */
+.stamp-hit { animation: stamp-hit 650ms var(--ease-bounce) both; }
+@keyframes stamp-hit { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(0.94) rotate(3deg); opacity: 1; } }
+@media print {
+  #site-nav, [data-pulltab], .no-print { display: none !important; }
+  .stamp-poster { break-after: page; break-inside: avoid; min-height: 26cm; justify-content: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) { .stamp-hit { animation: none; } }

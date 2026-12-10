@@ -32,6 +32,17 @@ export async function deviceHash(): Promise<string> {
   return createHash("sha256").update(`${id}|${salt}`).digest("hex");
 }
 
+/**
+ * Read-only variant for Server Components (they can't set cookies): the hash of this browser's
+ * existing ID, or null if it has never uploaded, voted or scanned a stamp.
+ */
+export async function readDeviceHash(): Promise<string | null> {
+  const id = (await cookies()).get(COOKIE)?.value;
+  if (!id || !UUID.test(id)) return null;
+  const salt = process.env.VOTE_SALT || "techithon27";
+  return createHash("sha256").update(`${id}|${salt}`).digest("hex");
+}
+
 /** Network address, only for coarse abuse caps (shared on campus Wi-Fi, so keep these generous). */
 export const clientIp = (request: Request) =>
   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

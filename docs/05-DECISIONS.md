@@ -170,6 +170,20 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 **Photos slide:** an equal-size grid of every Archive photo (1–3 in a row, 2×2 for 4, 3 columns for 5–6) on the gradient, replacing the full-bleed single photo.
 **Why:** The flat blurred rings read as a "random dull gradient". The gradient-map technique is the standard way heatmap-style backgrounds are built, and it's cheap: 60 fps even with software rendering.
 
+### D-023 · Wrapped without a pass: "Wrapped on this phone" + QR stamp spots
+**Date:** 10 Dec 2026
+**Decision:** People who never registered (spectators, friends, DJ-night crowd) still get a Wrapped, with no sign-up and no login:
+- **This phone is the key.** Each browser already has a random httpOnly ID cookie (D-011), and its salted hash is stored with uploads (`submitter_hash`) and votes (`voter_hash`). `/wrapped` reads that cookie on the server and builds the story from that one browser's approved Archive photos, approved Jukebox songs, votes and stamps (`lib/wrapped/device.ts`). The first name comes from what that phone typed on its own uploads.
+- **We don't match by typed name.** A campus has many people called Rahul, and anyone could type a friend's name to see their story.
+- **QR stamp spots** (`/stamp/<spot>?k=<code>`): 8 sample spots (main gate, info desk, food court, …), each with a printable poster at `/admin/stamps`. `k` is an HMAC of the spot (`STAMP_SECRET`), so typing the URL from home without the code does nothing. The `stamps` table stores only (device hash, spot, time), with RLS on and no browser access.
+- New statuses for people without events: **Campus Roamer** (3+ stamps), **Vibe Curator** (Jukebox), **Front-Row Fan**. New slides: first stamp, "6 of 8 spots stamped" with time on campus. The receipt shows GUEST, spots and votes. The poster lists spots and shows "6/8".
+- Passes bought in test mode now also save the phone's hash (`registrations.device_hash`), for later.
+- `/wrapped?demo=visitor` is a sample walk-in story. `/wrapped` with nothing on the phone explains how to build one and offers the sample.
+
+**Privacy:** nobody can open another phone's Wrapped (the cookie is httpOnly and only its hash is stored); only approved photos and songs appear; twins are skipped (they were opt-in, and there's no opt-in without a pass); stamps store no name and no location.
+**Limits:** clearing the browser, incognito or a new phone starts over; a friend using your phone counts as you. A later "Save my Wrapped" email link fixes the first.
+**Service role:** `lib/wrapped/device.ts` reads rows for one device hash only, the same pattern as `lib/pass/load.ts` (CLAUDE.md updated).
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

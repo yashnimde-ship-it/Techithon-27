@@ -15,7 +15,7 @@ You are working on the **TECHITHON'27 fest website** for a college website compe
 
 - Stack: Next.js App Router + TypeScript, Tailwind v4, GSAP, Lenis, Supabase. Don't add libraries without a reason in `05-DECISIONS.md`.
 - Fonts: Archivo, JetBrains Mono, Caveat (notes) only. Colours: the "Fest Pop" tokens in `02-DESIGN-SYSTEM.md` only. Rounded pills/cards are the norm; no shadows, no gradients (disc shimmer excepted).
-- `SUPABASE_SERVICE_ROLE_KEY` is used **only** in server code: `app/api/**` route handlers, the admin server page (`app/admin/**/page.tsx`, after the allowlist check), `lib/pass/load.ts` (one pass by its secret token, D-017) and `lib/supabase/admin.ts` (which imports `server-only`). Never in a client component.
+- `SUPABASE_SERVICE_ROLE_KEY` is used **only** in server code: `app/api/**` route handlers, the admin server page (`app/admin/**/page.tsx`, after the allowlist check), `lib/pass/load.ts` (one pass by its secret token, D-017), `lib/wrapped/device.ts` (one browser's own rows by its device-cookie hash, D-023) and `lib/supabase/admin.ts` (which imports `server-only`). Never in a client component.
 - RLS on every table. Browser never writes to the DB directly.
 - Mobile-first: check 360 px width for every component.
 - Respect `prefers-reduced-motion`.

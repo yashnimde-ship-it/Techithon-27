@@ -20,7 +20,7 @@ export const MIGRATION_HINT =
 export async function createRegistration(
   draft: Draft,
   items: PricedLine[],
-  opts: { status: "paid" | "pending"; method?: string; markedBy?: string },
+  opts: { status: "paid" | "pending"; method?: string; markedBy?: string; deviceHash?: string },
 ): Promise<{ ok: true; reg: Created } | { ok: false; error: string }> {
   const db = createAdminClient();
   const total = items.reduce((s, i) => s + i.option.price, 0);
@@ -46,6 +46,10 @@ export async function createRegistration(
     if (error && MISSING_TABLE.has(error.code)) return { ok: false, error: MIGRATION_HINT };
     return { ok: false, error: "Couldn't save the registration. Try again." };
   }
+
+  // Link the pass to the phone it was bought on (D-023). Separate update so a project that hasn't
+  // run the stamps migration yet (no device_hash column) still registers fine.
+  if (opts.deviceHash) await db.from("registrations").update({ device_hash: opts.deviceHash }).eq("id", reg.id);
 
   const rollback = async () => {
     await db.from("registrations").delete().eq("id", reg.id); // cascades to items + members

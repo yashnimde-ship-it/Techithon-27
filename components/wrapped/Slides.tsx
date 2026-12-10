@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { EventDisc } from "@/components/about/EventDisc";
 import { AURAS } from "./Aura";
 import { Charm } from "./Charm";
 import { ShareCard } from "./ShareCard";
 import type { Slide } from "./Story";
+import { SPOTS } from "@/lib/stamps/spots";
 import { fmtDuration, type WrappedData } from "@/lib/wrapped/types";
 
 /*
@@ -430,12 +431,80 @@ function Twin({ d }: { d: WrappedData }) {
   );
 }
 
+/* ── Stamp spots (D-023): walk-ins without a pass ───────────────────────── */
+
+function FirstStamp({ d }: { d: WrappedData }) {
+  const s = d.stamps[0];
+  return (
+    <Center>
+      <Rise>
+        <p className="text-sm text-paper/70">Let&apos;s start at the very beginning</p>
+      </Rise>
+      <Rise d={300}>
+        <p className="glow-num mt-1 text-[clamp(2.6rem,13vw,4rem)] leading-none font-black text-sun" style={WIDE}>
+          {s.at}
+        </p>
+      </Rise>
+      <div className="spin-in my-6 w-[min(62%,15rem)]">
+        <EventDisc id={`ws-${s.slug}`} name={s.name} tag="STAMP" ring={s.ring} face={s.face} className="w-full" />
+      </div>
+      <Rise d={1100}>
+        <p className="text-sm text-paper/70">Your first stamp of the fest</p>
+        <p className="text-2xl font-extrabold" style={WIDE}>
+          {s.name}
+        </p>
+      </Rise>
+    </Center>
+  );
+}
+
+const STAMP_LABELS = ["Warming up", "Exploring", "Everywhere", "Legend"];
+/** End on a label the count has earned: "Legend" only for a full passport */
+const stampLabels = (n: number, total: number) => STAMP_LABELS.slice(0, n >= total ? 4 : n >= Math.ceil(total / 2) ? 3 : 2);
+
+function Stamps({ d }: { d: WrappedData }) {
+  const got = new Set(d.stamps.map((s) => s.slug));
+  const labels = useMemo(() => stampLabels(d.stamps.length, d.stampTotal), [d.stamps.length, d.stampTotal]);
+  return (
+    <Center>
+      <CountUp to={d.stamps.length} ms={1800} labels={labels} colour="var(--mint)" />
+      <Rise d={300}>
+        <p className="mt-1 text-xl font-extrabold text-mint" style={WIDE}>
+          of {d.stampTotal} spots stamped
+        </p>
+      </Rise>
+      <div className="mt-6 grid w-full max-w-[18rem] grid-cols-4 gap-2.5">
+        {SPOTS.map((x, k) => (
+          <Rise key={x.slug} d={700 + k * 110}>
+            <span
+              className={`block aspect-square rounded-full ${got.has(x.slug) ? "ring-2 ring-paper" : "border-2 border-dashed border-paper/35"}`}
+              style={{ background: got.has(x.slug) ? x.ring : "transparent" }}
+              title={x.name}
+              aria-label={`${x.name}: ${got.has(x.slug) ? "stamped" : "missed"}`}
+            />
+          </Rise>
+        ))}
+      </div>
+      {d.campusMinutes > 0 && (
+        <Rise d={1700}>
+          <p className="mt-5 text-sm text-paper/70">
+            ~{fmtDuration(d.campusMinutes)} between your first and last stamp
+          </p>
+        </Rise>
+      )}
+    </Center>
+  );
+}
+
 function Receipt({ d }: { d: WrappedData }) {
   const rows: [string, string][] = [
     ...d.events.map((e) => [e.name, fmtDuration(e.minutes)] as [string, string]),
+    ...(d.stamps.length ? ([["Spots stamped", `${d.stamps.length}/${d.stampTotal}`]] as [string, string][]) : []),
     ["Photos in the Archive", String(d.photos.length)],
     ...(d.song ? ([["Your disc", `${d.song.votes} votes`]] as [string, string][]) : []),
+    ...(d.votesCast ? ([["Jukebox votes", String(d.votesCast)]] as [string, string][]) : []),
   ];
+  const time = d.minutes > 0 ? ["TOTAL TIME", `~${fmtDuration(d.minutes)}`] : d.campusMinutes > 0 ? ["ON CAMPUS", `~${fmtDuration(d.campusMinutes)}`] : null;
   return (
     <Center className="justify-start pt-20">
       <Rise>
@@ -446,7 +515,7 @@ function Receipt({ d }: { d: WrappedData }) {
           <p className="text-center font-bold">TECHITHON&apos;27</p>
           <p className="text-center">ATHARVA UNIVERSITY · MUMBAI</p>
           <p className="text-center">
-            {d.date} · PASS: {d.firstName.toUpperCase()}
+            {d.date} · {d.source === "pass" ? "PASS" : "GUEST"}: {d.firstName.toUpperCase()}
           </p>
           <p className="my-2 border-t border-dashed border-ink" />
           {rows.map(([k, v]) => (
@@ -456,10 +525,12 @@ function Receipt({ d }: { d: WrappedData }) {
             </p>
           ))}
           <p className="my-2 border-t border-dashed border-ink" />
-          <p className="flex justify-between font-bold">
-            <span>TOTAL TIME</span>
-            <span>~{fmtDuration(d.minutes)}</span>
-          </p>
+          {time && (
+            <p className="flex justify-between font-bold">
+              <span>{time[0]}</span>
+              <span>{time[1]}</span>
+            </p>
+          )}
           <p className="flex justify-between font-bold">
             <span>STATUS</span>
             <span>{d.status.title.toUpperCase()}</span>
@@ -522,6 +593,7 @@ function Share({ d, onReplay }: { d: WrappedData; onReplay: () => void }) {
 
 export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
   const ev = d.events.length > 0;
+  const st = d.stamps.length > 0;
   const s: (Slide | false)[] = [
     { key: "intro", label: "Intro", aura: AURAS.grape, seconds: 4.5, node: <Intro d={d} /> },
     ev && { key: "first", label: "Your first scan", aura: AURAS.sunset, share: true, node: <FirstScan d={d} /> },
@@ -530,6 +602,9 @@ export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
     ev && { key: "top-events", label: "Your top events", aura: AURAS.sunset, auraFocus: "top", share: true, node: <TopEvents d={d} /> },
     ev && { key: "t-pack", label: "Teaser", aura: AURAS.lilac, auraFocus: "haze", seconds: 3.5, node: <Teaser title={`You checked into ${d.events.length} events`} sub="Your cards are sealed inside." colour="text-lilac" /> },
     ev && { key: "pack", label: "Your event card pack", aura: AURAS.lilac, auraFocus: "haze", wait: true, node: <Pack d={d} /> },
+    st && !ev && { key: "first-stamp", label: "Your first stamp", aura: AURAS.sunset, share: true, node: <FirstStamp d={d} /> },
+    st && { key: "t-stamps", label: "Teaser", aura: AURAS.mint, auraFocus: "bottom", seconds: 3.5, node: <Teaser title="You got around." sub="We counted your stamps." colour="text-mint" /> },
+    st && { key: "stamps", label: "Your stamp spots", aura: AURAS.mint, share: true, node: <Stamps d={d} /> },
     { key: "t-status", label: "Teaser", aura: AURAS.candy, seconds: 4, node: <StatusTeaser /> },
     { key: "status", label: "Your fest status", aura: AURAS.candy, share: true, node: <Status d={d} /> },
     d.photos.length > 0 && { key: "photos", label: "Your photos", aura: AURAS.sunset, share: true, node: <Photos d={d} /> },

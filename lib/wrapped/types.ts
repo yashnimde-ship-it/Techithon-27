@@ -12,8 +12,13 @@ export type WrappedEvent = {
 
 export type FestStatus = { key: string; title: string; line: string; charm: string };
 
+/** One QR stamp spot this phone scanned (D-023) */
+export type WrappedStamp = { slug: string; name: string; ring: string; face: string; at: string };
+
 export type WrappedData = {
   demo: boolean;
+  /** "pass" = a registered competitor; "device" = built from what this phone did (no pass needed) */
+  source: "pass" | "device";
   firstName: string;
   date: string; // "11.12.26"
   events: WrappedEvent[]; // in check-in order; [0] is the intro event
@@ -23,6 +28,11 @@ export type WrappedData = {
   song: { title: string; artist: string; cover: string; votes: number; rank: number } | null;
   votesCast: number;
   twin: { firstName: string; song: string; more: number } | null;
+  /** stamps in scan order, and how many spots exist */
+  stamps: WrappedStamp[];
+  stampTotal: number;
+  /** minutes between first and last stamp ("on campus"), 0 if fewer than 2 */
+  campusMinutes: number;
   fest: { photos: number; songs: number; topSong: string | null; busiestEvent: string | null; passes: number; live: boolean };
 };
 
@@ -34,6 +44,9 @@ export const STATUSES: Record<string, FestStatus> = {
   crowd: { key: "crowd", title: "Crowd Favourite", line: "Your song got the votes. The fest literally ran on your playlist.", charm: "star" },
   shutter: { key: "shutter", title: "Shutterbug", line: "If it happened, you have the photo. The Archive thanks you.", charm: "camera" },
   explorer: { key: "explorer", title: "First-Timer", line: "One event, full send. Next year we'll see you in three.", charm: "spark" },
+  roamer: { key: "roamer", title: "Campus Roamer", line: "No single arena could hold you. You were all over campus.", charm: "hop" },
+  vibe: { key: "vibe", title: "Vibe Curator", line: "You didn't compete. You set the mood instead.", charm: "heart" },
+  spectator: { key: "spectator", title: "Front-Row Fan", line: "Every fest needs a crowd. You showed up and cheered.", charm: "star" },
 };
 
 export const fmtDuration = (m: number) => {

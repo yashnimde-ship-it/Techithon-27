@@ -8,11 +8,19 @@ const W = 1080;
 const H = 1920;
 const tok = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Left/right poster lists: top events + fest highlights */
+/** Left/right poster lists: top events (or stamp spots for guests) + fest highlights */
 function lists(d: WrappedData) {
   const events = [...d.events].sort((a, b) => b.minutes - a.minutes).map((e) => e.name).slice(0, 5);
-  const right = { title: "Highlights", items: [d.song ? `Disc: ${d.song.title}` : "", d.twin ? `Twin: ${d.twin.firstName}` : "", `${d.photos.length} photos`].filter(Boolean) };
-  return { left: { title: "Top events", items: events }, right };
+  const leftList = events.length ? { title: "Top events", items: events } : { title: "Spots stamped", items: d.stamps.map((s) => s.name).slice(0, 5) };
+  const right = { title: "Highlights", items: [d.song ? `Disc: ${d.song.title}` : "", d.twin ? `Twin: ${d.twin.firstName}` : "", `Photos: ${d.photos.length}`].filter(Boolean) };
+  return { left: leftList, right, stat: bigStat(d) };
+}
+
+/** The poster's big number: minutes for pass holders, stamps for guests, else Jukebox votes */
+function bigStat(d: WrappedData): { label: string; value: string } {
+  if (d.minutes > 0) return { label: "Minutes at the fest", value: d.minutes.toLocaleString("en-IN") };
+  if (d.stamps.length) return { label: "Spots stamped", value: `${d.stamps.length}/${d.stampTotal}` };
+  return { label: "Jukebox votes", value: String(d.votesCast) };
 }
 
 /** Summary poster (after Wrapped's final card): aura art block, two lists, two big stats. */
@@ -59,7 +67,7 @@ async function renderCard(d: WrappedData): Promise<Blob> {
   text("TECHITHON'27 · WRAPPED", ax + 40, ay + 70, 32, { font: mono, weight: 700 });
 
   // two lists
-  const { left, right } = lists(d);
+  const { left, right, stat } = lists(d);
   const col = (title: string, items: string[], x: number) => {
     text(title, x, 1110, 34, { weight: 700, colour: lilac });
     items.forEach((it, k) => text(`${k + 1}  ${it}`, x, 1170 + k * 60, 40, { weight: 800, max: 400 }));
@@ -68,8 +76,8 @@ async function renderCard(d: WrappedData): Promise<Blob> {
   col(right.title, right.items, 570);
 
   // stats
-  text("Minutes at the fest", 110, 1560, 34, { weight: 700, colour: lilac });
-  text(d.minutes.toLocaleString("en-IN"), 110, 1650, 96, { weight: 900, colour: mint });
+  text(stat.label, 110, 1560, 34, { weight: 700, colour: lilac });
+  text(stat.value, 110, 1650, 96, { weight: 900, colour: mint });
   text("Fest status", 570, 1560, 34, { weight: 700, colour: lilac });
   // shrink (don't cut) long statuses to fit the column
   let size = 64;
@@ -84,7 +92,7 @@ async function renderCard(d: WrappedData): Promise<Blob> {
 
 export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => void }) {
   const [msg, setMsg] = useState("");
-  const { left, right } = lists(d);
+  const { left, right, stat } = lists(d);
   const file = async () => new File([await renderCard(d)], `techithon27-wrapped-${d.firstName.toLowerCase()}.png`, { type: "image/png" });
   const download = async () => {
     const f = await file();
@@ -126,8 +134,8 @@ export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => voi
         </div>
         <div className="absolute inset-x-[6%] bottom-[9%] grid grid-cols-2 gap-2 text-[0.55rem]">
           <div>
-            <p className="font-bold text-lilac">Minutes at the fest</p>
-            <p className="text-xl font-black text-mint">{d.minutes.toLocaleString("en-IN")}</p>
+            <p className="font-bold text-lilac">{stat.label}</p>
+            <p className="text-xl font-black text-mint">{stat.value}</p>
           </div>
           <div>
             <p className="font-bold text-lilac">Fest status</p>
@@ -154,7 +162,9 @@ export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => voi
           {msg}
         </p>
       )}
-      <p className="mt-2 text-[0.65rem] opacity-50">~{fmtDuration(d.minutes)} · {d.events.length} events</p>
+      <p className="mt-2 text-[0.65rem] opacity-50">
+        {d.source === "pass" ? `~${fmtDuration(d.minutes)} · ${d.events.length} events` : `${d.stamps.length} stamps · ${d.photos.length} photos · ${d.votesCast} votes`}
+      </p>
     </div>
   );
 }

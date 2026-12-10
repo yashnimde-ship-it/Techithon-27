@@ -1,4 +1,4 @@
-import { clientIp } from "@/lib/device";
+import { clientIp, deviceHash } from "@/lib/device";
 import { rateLimit } from "@/lib/rate-limit";
 import { fetchTaken, seatsLeft } from "@/lib/events/seats";
 import { checkDetails, checkTeams, pricePass, EMPTY_DRAFT, type Draft } from "@/lib/events/validate";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   if (body.test) {
     if (!testModeOn()) return fail(403, "Test registrations are switched off.");
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Supabase isn't connected: add SUPABASE_SERVICE_ROLE_KEY to .env.");
-    const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode" });
+    const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode", deviceHash: await deviceHash() });
     if (!saved.ok) return fail(500, saved.error);
     const mail = await passEmail(passFromDraft(draft, priced.items, saved.reg, "TEST (no payment)"), await siteOrigin());
     const sent = await sendMail(mail);
