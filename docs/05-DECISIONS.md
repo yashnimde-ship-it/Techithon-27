@@ -123,6 +123,12 @@ Event content (names, fees, team sizes, seats, slots) lives in `lib/events/catal
 **Decision:** Passes are emailed from a fest Gmail account over SMTP with a Google app password (`GMAIL_USER`, `GMAIL_APP_PASSWORD`, server only), using **nodemailer**. QR images come from **qrcode**. The QR holds `/pass/<pass_token>` (32 random hex characters). The pass page looks the token up server-side with the service role through `lib/pass/load.ts`; it returns only that one registration, with no search or listing. `/pass/demo` shows a sample pass, and its form emails the sample only to `ADMIN_EMAILS` addresses so the team can check delivery before payments are live.
 **Why:** Gmail can email any student without owning a domain (Resend's free test sender only reaches the account owner) and stays within free limits for a college fest. Both libraries are small, pure JavaScript and widely used. An unguessable link means students don't need an account to open their pass.
 
+### D-018 · Wrapped follows Spotify Wrapped 2026's story format, in our own art
+**Date:** 10 Dec 2026
+**Decision:** `/wrapped` is an 11-slide tap-through story modelled on the 2026 Wrapped format: an intro event (their "Intro Track"), time spent, an event **card pack** you tear open (their trading-card packs), one of six **fest statuses** with a charm (their "Sound Status"), photos, your Jukebox disc, a **fest twin** (their "Audio Twin"), a **receipt** (their listening receipts), live fest totals and a 1080×1920 share card drawn on a canvas. The contour-ring background moves on its own and with your finger, after their contour/globe graphics that react to music and touch.
+All art is ours (Fest Pop colours, EventDisc, our charms). No Spotify assets, fonts or text are used. `/wrapped?demo=1` autoplays a labelled sample story; the "whole fest" slide uses live Archive, Jukebox and registration counts. Personal stories need door check-ins (spec 07). A Spotify connection through Composio was tried, but the Spotify API has no Wrapped data, so the design came from Spotify's launch coverage.
+**Why:** It's the format everyone knows from December, and it ties registration, Archive and Jukebox into one shareable payoff for the judges.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

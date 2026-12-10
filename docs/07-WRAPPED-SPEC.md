@@ -1,5 +1,7 @@
 # 07 — Feature Spec: TECHITHON'27 Wrapped
 
+> **10 Dec update (D-018):** slides now follow the 2026 Wrapped format: intro event, time, event card pack, fest status (6 types), photos, disc, fest twin, receipt, the whole fest (live) and share card. Built and tested in demo mode (`/wrapped?demo=1`); personal data waits on door check-ins.
+
 **Route:** `/wrapped` · **Build day:** Mon 7 Dec (after registration + check-in) · **Depends on:** registration (Day 5–6), Archive (✅), Jukebox (✅)
 
 A Spotify-Wrapped-style story that each student taps through after the fest. It shows their events and hours, their photos, their discs, their vibe and their **fest twin**, and ends on a share card for Instagram stories. It ties every feature into one product: judges see registration, Archive and Jukebox all feed one personal payoff.
@@ -110,14 +112,14 @@ Also store `primaryGenreName` when adding iTunes songs (small change in `lib/juk
 
 | # | Check | How | ✅ |
 |---|---|---|---|
-| 1 | Story taps forward/back, hold pauses, auto-advance works | Phone | ☐ |
+| 1 | Story taps forward/back, hold pauses, auto-advance works | Phone | ✅ demo (10 Dec) |
 | 2 | Slides with no data are skipped | Fresh registration | ☐ |
 | 3 | Hours = scheduled durations of checked-in events; overlap capped | 2 overlapping events | ☐ |
 | 4 | Twin only picks opted-in people; shows first name + shared song | Two test users | ☐ |
 | 5 | Photos/songs from all linked devices appear | Register on 2 phones | ☐ |
-| 6 | Share card downloads as 1080 × 1920 PNG | Phone | ☐ |
+| 6 | Share card downloads as 1080 × 1920 PNG | Phone | ✅ canvas PNG, 1080×1920 |
 | 7 | `/wrapped` blocked without session; demo mode works without | Incognito | ☐ |
-| 8 | 360 px + reduced motion | DevTools | ☐ |
+| 8 | 360 px + reduced motion | DevTools | ✅ 360 px, no overflow; animations off with reduced motion |
 
 ---
 

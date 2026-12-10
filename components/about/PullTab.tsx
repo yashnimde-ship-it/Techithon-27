@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/archive", label: "Archive" },
   { href: "/jukebox", label: "Jukebox" },
   { href: "/archive/upload", label: "Upload" },
+  { href: "/wrapped", label: "Wrapped" },
   { href: "/register", label: "Register" },
 ];
 
@@ -127,6 +128,7 @@ export function PullTab() {
   return (
     <div
       ref={rig}
+      data-pulltab
       className="fixed top-0 z-[450]"
       style={{
         right: "max(0.75rem, 1.4vw)",

@@ -674,3 +674,32 @@ html.has-cursor .site-cursor {
     transition: none !important;
   }
 }
+
+/* ── Wrapped story (D-018) ───────────────────────────────────────────────── */
+.wrap-slide .rise { animation: rise 700ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.wrap-slide .spin-in { animation: spin-in 1100ms var(--ease-bounce) 250ms both; }
+.wrap-slide .bar-grow { animation: bar-grow 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); transform-origin: left; }
+.wrap-slide .pack-wobble { animation: pack-wobble 1.6s ease-in-out infinite; }
+.wrap-slide .pack-teeth { clip-path: polygon(0 0,5% 100%,10% 0,15% 100%,20% 0,25% 100%,30% 0,35% 100%,40% 0,45% 100%,50% 0,55% 100%,60% 0,65% 100%,70% 0,75% 100%,80% 0,85% 100%,90% 0,95% 100%,100% 0); }
+.wrap-slide .card-out { animation: card-out 900ms var(--ease-bounce) both; animation-delay: var(--d, 0ms); transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
+.wrap-slide .charm-drop { animation: charm-drop 1000ms var(--ease-bounce) 200ms both; }
+.wrap-slide .photo-drop { animation: photo-drop 800ms var(--ease-bounce) both; animation-delay: var(--d, 0ms); transform: rotate(var(--r)); }
+.wrap-slide .disc-spin { animation: rise 600ms var(--ease-out) both, spin 6s linear 600ms infinite; }
+.wrap-slide .twin-l { animation: twin-l 900ms var(--ease-bounce) 200ms both; }
+.wrap-slide .twin-r { animation: twin-r 900ms var(--ease-bounce) 200ms both; }
+.wrap-slide .receipt-print { animation: receipt 1600ms steps(14) 300ms both; }
+.receipt { clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px)); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes spin-in { from { opacity: 0; transform: scale(0.3) rotate(-220deg); } }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+@keyframes pack-wobble { 0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); } 50% { transform: translate(-50%, -52%) rotate(3deg); } }
+@keyframes card-out { from { opacity: 0; transform: translate(-50%, -30%) rotate(0) scale(0.6); } }
+@keyframes charm-drop { from { opacity: 0; transform: translateY(-140%) rotate(-30deg); } }
+@keyframes photo-drop { from { opacity: 0; transform: translateY(-40px) rotate(0) scale(1.15); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twin-l { from { transform: translateX(-120%); opacity: 0; } }
+@keyframes twin-r { from { transform: translateX(120%); opacity: 0; } }
+@keyframes receipt { from { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .wrap-slide *, .wrap-slide { animation: none !important; }
+}
