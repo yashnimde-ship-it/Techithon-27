@@ -131,10 +131,10 @@ const KIT = [
         <span className={`${win} mx-auto w-[78%] bg-white p-1.5`}>
           <MiniQr />
         </span>
-        <span className="font-display text-[1.35rem] leading-none">TEC-0001</span>
+        <span className="font-display text-[1.1rem] leading-none whitespace-nowrap">TEC-0001</span>
         <span className="mt-auto flex items-center justify-between">
           <span className="rounded-full border-2 border-ink bg-mint px-1.5 py-px font-mono text-[8px] font-black uppercase">Paid ✓</span>
-          <span className="hand -rotate-6 text-base leading-none">gate&apos;s open</span>
+          <span className="hand -rotate-6 text-base leading-none text-ink">gate&apos;s open</span>
         </span>
       </div>
     ),
