@@ -308,7 +308,7 @@ export function FestKit() {
     <div ref={root} className="px-2 md:px-4">
       <section className="relative h-svh overflow-hidden rounded-[var(--radius-card)] bg-sky">
         {/* intro note: fades out before the kit pops up so it never sits on top of it */}
-        <div data-kit-note className="absolute top-[12%] right-4 z-10 md:top-[30%] md:right-[7%]">
+        <div data-kit-note className="absolute top-[10%] right-4 z-10 md:top-[7%] md:right-[6%]">
           <HandNote
             text="every pass comes with|QR entry, a stamp passport,|your photos, songs & a Wrapped"
             className="rotate-[5deg] text-right text-xl md:text-3xl"
