@@ -5,7 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { LINEUP } from "@/lib/home/content";
 import { EventDisc } from "./EventDisc";
-import { EVENT_PHOTO, eventPhotoUrl } from "@/lib/home/eventPhotos";
+import { eventPic } from "@/lib/home/eventPhotos";
 import { Peel } from "./Peel";
 import { t, v } from "./u";
 
@@ -136,25 +136,22 @@ function SmileWord({ word, color }: { word: string; color: string }) {
  * "Meet the arenas": the whole section re-colours with an arc wipe on every switch; a wheel of discs
  * (right) rotates the chosen one to the front; big disc, taped cards, EXPLORE, tags + blurb (reference: tape slider).
  */
-/** Taped showcase card: the arena's colour as a mat, a topic photo window, the event name under it. */
-function ShowCard({ a, own = false }: { a: (typeof ARENAS)[number]; own?: boolean }) {
-  // the current arena's own card sits on its own colour, so it gets a paper mat to stand out
-  const mat = own ? "var(--paper)" : a.bg;
-  const ink = own ? "var(--ink)" : a.title;
-  const src = eventPhotoUrl(a.slug, 480, 400) ?? a.poster;
+/** Taped showcase card for the arena on screen: a topic photo window and the event name under it.
+ *  Left card = main photo on a paper mat; right card = a second photo on the arena's tag colour. */
+function ShowCard({ a, which }: { a: (typeof ARENAS)[number]; which: 0 | 1 }) {
+  const pic = eventPic(a.slug, which, 480, 400);
+  const mat = which === 0 ? "var(--paper)" : a.tagBg;
+  const ink = which === 0 ? "var(--ink)" : a.tagFg;
   return (
     <div className="flex size-full flex-col" style={{ background: mat, borderRadius: v(47), padding: v(13), gap: v(8) }}>
       <img
-        src={src}
-        alt={EVENT_PHOTO[a.slug]?.alt ?? ""}
+        src={pic?.src ?? a.poster}
+        alt={pic?.alt ?? ""}
         loading="lazy"
         className="min-h-0 w-full flex-1 object-cover"
         style={{ borderRadius: v(34) }}
       />
-      <span
-        className="font-condensed text-center uppercase"
-        style={{ color: ink, fontSize: v(34), lineHeight: 0.9 }}
-      >
+      <span className="font-condensed text-center uppercase" style={{ color: ink, fontSize: v(34), lineHeight: 0.9 }}>
         {a.name}
       </span>
     </div>
@@ -292,7 +289,7 @@ export function Arenas() {
             rotate: "-7deg",
           }}
         >
-          <ShowCard a={a} own />
+          <ShowCard a={a} which={0} />
         </div>
         <Peel
           style={{
@@ -314,7 +311,7 @@ export function Arenas() {
             rotate: "8deg",
           }}
         >
-          <ShowCard a={ARENAS[(i + 3) % N]} />
+          <ShowCard a={a} which={1} />
         </div>
         <Peel
           style={{
