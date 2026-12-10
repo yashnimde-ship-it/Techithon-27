@@ -145,6 +145,7 @@ function ShowCard({ a, which }: { a: (typeof ARENAS)[number]; which: 0 | 1 }) {
   return (
     <div className="flex size-full flex-col" style={{ background: mat, borderRadius: v(47), padding: v(13), gap: v(8) }}>
       <img
+        key={a.slug}
         src={pic?.src ?? a.poster}
         alt={pic?.alt ?? ""}
         loading="lazy"
@@ -159,6 +160,15 @@ function ShowCard({ a, which }: { a: (typeof ARENAS)[number]; which: 0 | 1 }) {
 }
 
 export function Arenas() {
+  // warm the cache with both photos of every arena, so switching never waits on the network
+  useEffect(() => {
+    for (const x of ARENAS) {
+      for (const w of [0, 1] as const) {
+        const p = eventPic(x.slug, w, 480, 400);
+        if (p) new Image().src = p.src;
+      }
+    }
+  }, []);
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState(0);
   const a = ARENAS[i];
