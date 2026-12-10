@@ -92,16 +92,30 @@ function Face({
   );
 }
 
-/* ── The kit in the tray: flat cards lying in the box ── */
+/* ── The kit: four sticker cards in the same style as the rest of the page
+   (coloured mat, 3px ink outline, paper window, mono label strip, hand note) ── */
 function MiniQr() {
   return (
-    <span className="grid aspect-square w-[58%] grid-cols-5 gap-[3px] rounded-md border-2 border-ink bg-white p-1.5">
+    <span className="grid aspect-square w-full grid-cols-5 gap-[2px]">
       {Array.from({ length: 25 }, (_, i) => (
         <span key={i} className={`rounded-[1px] ${[0, 1, 2, 5, 7, 10, 11, 12, 4, 9, 14, 20, 21, 22, 15, 17, 24, 13, 18, 6].includes(i) ? "bg-ink" : ""}`} />
       ))}
     </span>
   );
 }
+
+/** Mono label strip at the top of each card: "PASS · 01" with a punched dot. */
+function Strip({ label, n }: { label: string; n: number }) {
+  return (
+    <span className="flex items-center justify-between font-mono text-[9px] font-black tracking-wide uppercase">
+      {label} · 0{n}
+      <span className="size-2.5 rounded-full border-2 border-ink bg-paper" />
+    </span>
+  );
+}
+
+const card = "flex size-full flex-col gap-1.5 rounded-[1.1rem] border-[3px] border-ink p-2.5 text-ink";
+const win = "rounded-[0.7rem] border-2 border-ink bg-paper";
 
 const KIT = [
   {
@@ -112,10 +126,16 @@ const KIT = [
     h: 196,
     rot: -7,
     node: (
-      <div className="flex size-full flex-col items-center justify-between rounded-[14px] border-[3px] border-ink bg-pink p-3 text-paper">
-        <span className="font-mono text-[10px] font-bold">TECHITHON&apos;27</span>
-        <MiniQr />
-        <span className="font-display text-xl leading-none">TEC-0001</span>
+      <div className={`${card} bg-pink`}>
+        <Strip label="Pass" n={1} />
+        <span className={`${win} mx-auto w-[78%] bg-white p-1.5`}>
+          <MiniQr />
+        </span>
+        <span className="font-display text-[1.35rem] leading-none">TEC-0001</span>
+        <span className="mt-auto flex items-center justify-between">
+          <span className="rounded-full border-2 border-ink bg-mint px-1.5 py-px font-mono text-[8px] font-black uppercase">Paid ✓</span>
+          <span className="hand -rotate-6 text-base leading-none">gate&apos;s open</span>
+        </span>
       </div>
     ),
   },
@@ -127,12 +147,20 @@ const KIT = [
     h: 150,
     rot: 5,
     node: (
-      <div className="flex size-full flex-col gap-2 rounded-[14px] border-[3px] border-ink bg-sun p-3">
-        <span className="font-mono text-[10px] font-bold">STAMP PASSPORT</span>
-        <span className="grid flex-1 grid-cols-4 gap-1.5">
-          {["bg-pink", "bg-sky", "", "bg-mint", "bg-grape", "", "bg-tangerine", ""].map((c, i) => (
-            <span key={i} className={`rounded-full border-2 ${c ? `${c} border-ink` : "border-dashed border-ink/40"}`} />
+      <div className={`${card} bg-sun`}>
+        <Strip label="Passport" n={2} />
+        <span className={`${win} grid flex-1 grid-cols-4 place-items-center gap-1 p-1.5`}>
+          {["bg-pink", "bg-sky", "bg-mint", "", "bg-grape", "bg-tangerine", "", ""].map((c, i) => (
+            <span
+              key={i}
+              className={`grid aspect-square w-full place-items-center rounded-full border-2 text-[9px] font-black ${c ? `${c} border-ink` : "border-dashed border-ink/35"}`}
+            >
+              {c ? "✓" : ""}
+            </span>
           ))}
+        </span>
+        <span className="flex items-center justify-between rounded-full bg-ink px-2 py-0.5 font-mono text-[8px] font-bold text-paper uppercase">
+          Stamped <span className="text-sun">5 / 8</span>
         </span>
       </div>
     ),
@@ -145,8 +173,17 @@ const KIT = [
     h: 128,
     rot: 0,
     node: (
-      <div className="grid size-full place-items-center rounded-full border-[3px] border-ink bg-grape">
-        <span className="grid size-[62%] place-items-center rounded-full border-[3px] border-ink bg-sun font-display text-lg">T&apos;27</span>
+      <div className="relative grid size-full place-items-center rounded-full border-[3px] border-ink bg-grape">
+        {/* grooves: flat ink rings, no gradients */}
+        <span className="absolute inset-[10%] rounded-full border-2 border-ink/45" />
+        <span className="absolute inset-[19%] rounded-full border-2 border-ink/45" />
+        <span className="relative grid size-[50%] place-items-center rounded-full border-[3px] border-ink bg-sun">
+          <span className="font-display text-[0.95rem] leading-none">T&apos;27</span>
+          <span className="font-mono text-[6px] font-black uppercase">Side A</span>
+        </span>
+        <span className="absolute -right-1 bottom-2 rotate-12 rounded-full border-2 border-ink bg-paper px-1.5 py-px font-mono text-[8px] font-black uppercase">
+          Jukebox
+        </span>
       </div>
     ),
   },
@@ -158,10 +195,21 @@ const KIT = [
     h: 104,
     rot: -6,
     node: (
-      <div className="grid size-full grid-cols-3 place-items-center gap-1 rounded-[14px] border-[3px] border-ink bg-mint p-2">
-        {["bg-pink", "bg-sun", "bg-paper", "bg-sky", "bg-tangerine", "bg-lilac"].map((c) => (
-          <span key={c} className={`size-8 rounded-full border-2 border-ink ${c}`} />
-        ))}
+      <div className={`${card} bg-sky`}>
+        <Strip label="Stickers" n={4} />
+        <span className={`${win} flex flex-1 flex-wrap content-center items-center justify-center gap-1 p-1`}>
+          {[
+            ["HACK", "bg-pink", "-rotate-6"],
+            ["T'27", "bg-sun", "rotate-3"],
+            ["★", "bg-mint", "rotate-12"],
+            ["BUILD", "bg-lilac", "rotate-2"],
+            ["⚡", "bg-tangerine", "-rotate-12"],
+          ].map(([t, c, r]) => (
+            <span key={t} className={`rounded-full border-2 border-ink px-1.5 py-px font-mono text-[8px] font-black ${c} ${r}`}>
+              {t}
+            </span>
+          ))}
+        </span>
       </div>
     ),
   },
