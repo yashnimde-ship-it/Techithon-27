@@ -5,6 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { LINEUP } from "@/lib/home/content";
 import { EventDisc } from "./EventDisc";
+import { EVENT_PHOTO, eventPhotoUrl } from "@/lib/home/eventPhotos";
 import { Peel } from "./Peel";
 import { t, v } from "./u";
 
@@ -135,6 +136,28 @@ function SmileWord({ word, color }: { word: string; color: string }) {
  * "Meet the arenas": the whole section re-colours with an arc wipe on every switch; a wheel of discs
  * (right) rotates the chosen one to the front; big disc, taped cards, EXPLORE, tags + blurb (reference: tape slider).
  */
+/** Taped showcase card: the arena's colour as a mat, a topic photo window, the event name under it. */
+function ShowCard({ a }: { a: (typeof ARENAS)[number] }) {
+  const src = eventPhotoUrl(a.slug, 480, 400) ?? a.poster;
+  return (
+    <div className="flex size-full flex-col" style={{ background: a.bg, borderRadius: v(47), padding: v(13), gap: v(8) }}>
+      <img
+        src={src}
+        alt={EVENT_PHOTO[a.slug]?.alt ?? ""}
+        loading="lazy"
+        className="min-h-0 w-full flex-1 object-cover"
+        style={{ borderRadius: v(34) }}
+      />
+      <span
+        className="font-condensed text-center uppercase"
+        style={{ color: a.title, fontSize: v(34), lineHeight: 0.9 }}
+      >
+        {a.name}
+      </span>
+    </div>
+  );
+}
+
 export function Arenas() {
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState(0);
@@ -266,13 +289,7 @@ export function Arenas() {
             rotate: "-7deg",
           }}
         >
-          {}
-          <img
-            src={a.poster}
-            alt=""
-            className="size-full object-cover"
-            style={{ borderRadius: v(47) }}
-          />
+          <ShowCard a={a} />
         </div>
         <Peel
           style={{
@@ -294,13 +311,7 @@ export function Arenas() {
             rotate: "8deg",
           }}
         >
-          {}
-          <img
-            src={ARENAS[(i + 3) % N].poster}
-            alt=""
-            className="size-full object-cover"
-            style={{ borderRadius: v(47) }}
-          />
+          <ShowCard a={ARENAS[(i + 3) % N]} />
         </div>
         <Peel
           style={{

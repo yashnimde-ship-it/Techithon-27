@@ -2,18 +2,9 @@ import Link from "next/link";
 import { LINEUP } from "@/lib/home/content";
 import { EVENTS, bySlug, slotLabel } from "@/lib/events/catalog";
 import { unsplashUrl } from "@/lib/home/wordPics";
+import { EVENT_PHOTO as PHOTO } from "@/lib/home/eventPhotos";
 import { HandNote } from "./HandNote";
 import { Slider } from "./Slider";
-
-/** Topic photos per event (Unsplash License, hand-picked; same set as the word list, D-025) */
-const PHOTO: Record<string, { id: string; alt: string }> = {
-  "code-sprint": { id: "1555066931-4365d14bab8c", alt: "Laptop showing code" },
-  "robo-race": { id: "1775826476148-1e35e8a74f09", alt: "Competition robot" },
-  "hack-24": { id: "1504384764586-bb4cdc1707b0", alt: "Coder typing on a laptop late at night" },
-  "tech-quiz": { id: "1701688821013-232a313f8cf8", alt: "Students seated at desks in a hall" },
-  "gaming-arena": { id: "1758410473735-c76baff30a79", alt: "People playing video games" },
-  "design-duel": { id: "1586717791821-3f44a563fa4c", alt: "Wireframes on a tablet with a stylus" },
-};
 
 const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "-rotate-1", "rotate-1"];
 const DROPS = ["mt-5", "mt-0", "mt-3", "mt-6", "mt-1", "mt-4"];
