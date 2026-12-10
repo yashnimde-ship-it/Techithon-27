@@ -225,6 +225,14 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 
 **Why:** The end of the page now answers "what, when, where, how many seats", and shows nothing we can't stand behind.
 
+### D-028 · Line-up cards: sticker style, topic photos, arrows on the cards, "Explore more" card
+**Date:** 10 Dec 2026
+**Decision:** The homepage line-up slider was reworked after the organiser's review:
+- Cards use the Fest Pop sticker style: 3 px ink outline, coloured mat, photo in an outlined window with a `#01` chip, outlined tag pills, and the event's real slot from `lib/events/catalog.ts` (e.g. "Day 1 · 11 AM–1 PM") instead of "Details soon".
+- Photos are hand-picked Unsplash topic photos (same set and licence as D-025) instead of generated posters.
+- The ← → arrows float on the cards' left and right edges (`Slider controls="sides"`), so they're on screen with the cards. Before, they sat above the row and scrolled away.
+- A 7th **"Explore all 9 events"** card links to /events.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

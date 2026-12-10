@@ -798,3 +798,8 @@ html.has-cursor .site-cursor {
 @media (prefers-reduced-motion: reduce) {
   .fest-board .board-row, .fest-board[data-on="false"] .board-row { animation: none; opacity: 1; transform: none; }
 }
+
+/* ── Line-up sticker cards (D-028) ─────────────────────────────────────────────── */
+.lineup-card { transition: translate 300ms var(--ease-bounce), rotate 300ms var(--ease-bounce); }
+.lineup-card:hover, .lineup-card:focus-within { translate: 0 -8px; rotate: 0deg; }
+@media (prefers-reduced-motion: reduce) { .lineup-card { transition: none; } .lineup-card:hover, .lineup-card:focus-within { translate: none; } }

@@ -82,7 +82,9 @@ export type WordPic = { src: string; alt: string };
 export type WordPics = Record<string, WordPic[]>;
 
 const PER_WORD = 4;
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?w=480&h=600&fit=crop&auto=format&q=70`;
+/** Hotlinked Unsplash image, cropped server-side by Unsplash's CDN */
+export const unsplashUrl = (id: string, w = 480, h = 600) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=70`;
+const unsplash = (id: string) => unsplashUrl(id);
 
 /** `archive` = approved real fest photos only (pass [] in demo mode: seed posters never show here). */
 export function buildWordPics(archive: Photo[]): WordPics {

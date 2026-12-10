@@ -11,7 +11,8 @@ export function Slider({
 }: {
   children: ReactNode;
   label: string;
-  controls?: "top" | "bottom";
+  /** "sides": arrows float on the left/right edges of the cards, so they're always on screen together */
+  controls?: "top" | "bottom" | "sides";
   className?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -83,8 +84,15 @@ export function Slider({
     t.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
+  const sides = controls === "sides";
   const buttons = (
-    <div className={`flex gap-2 px-4 md:px-6 ${controls === "top" ? "justify-end" : "justify-center"}`}>
+    <div
+      className={
+        sides
+          ? "pointer-events-none absolute inset-x-2 top-1/2 z-10 flex -translate-y-1/2 justify-between md:inset-x-5"
+          : `flex gap-2 px-4 md:px-6 ${controls === "top" ? "justify-end" : "justify-center"}`
+      }
+    >
       {([-1, 1] as const).map((d) => {
         const disabled = d === -1 ? edge.start : edge.end;
         return (
@@ -94,7 +102,9 @@ export function Slider({
             onClick={() => go(d)}
             disabled={disabled}
             aria-label={`${d === -1 ? "Previous" : "Next"} — ${label}`}
-            className="grid size-12 cursor-pointer place-items-center rounded-full bg-ink text-xl text-paper transition-[transform,background-color] hover:scale-105 disabled:cursor-default disabled:bg-ink/20 disabled:hover:scale-100"
+            className={`grid size-12 cursor-pointer place-items-center rounded-full bg-ink text-xl text-paper transition-[transform,background-color,opacity] hover:scale-105 disabled:cursor-default disabled:hover:scale-100 ${
+              sides ? "pointer-events-auto border-[3px] border-paper disabled:opacity-0 md:size-14" : "disabled:bg-ink/20"
+            }`}
           >
             {d === -1 ? "←" : "→"}
           </button>
@@ -104,8 +114,8 @@ export function Slider({
   );
 
   return (
-    <div className={className}>
-      {controls === "top" && buttons}
+    <div className={`${sides ? "relative" : ""} ${className}`}>
+      {(controls === "top" || sides) && buttons}
       <div
         ref={track}
         role="region"
