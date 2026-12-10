@@ -7,7 +7,7 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { FestKit } from "@/components/home/FestKit";
 import { WordListFallback, WordListLive } from "@/components/home/WordListLive";
 import { FallingPills } from "@/components/home/FallingPills";
-import { Squad } from "@/components/home/Squad";
+import { Arcade } from "@/components/home/Squad";
 import { Ribbons } from "@/components/home/Ribbons";
 import { CrowdFavourites, CrowdFavouritesFallback } from "@/components/home/CrowdFavourites";
 import { ArchiveSpotlight, ArchiveSpotlightFallback } from "@/components/home/ArchiveSpotlight";
@@ -33,7 +33,7 @@ export default function Home() {
         </Suspense>
         <FallingPills />
         <Faq />
-        <Squad />
+        <Arcade />
         <Ribbons />
         <Suspense fallback={<CrowdFavouritesFallback />}>
           <CrowdFavourites />

@@ -779,3 +779,13 @@ html.has-cursor .site-cursor {
   .word-card { translate: 0 0; scale: 1; transition: opacity 150ms linear; }
   .word-item .word-default, .word-item .word-hand { transition: opacity 150ms linear; scale: 1; }
 }
+
+/* ── Bug Squash (arcade cabinet game, D-026) ─────────────────────────── */
+.bug-squash .bug-pop { opacity: 0; scale: 0.3; transition: scale 160ms var(--ease-bounce), opacity 90ms linear; }
+.bug-squash .bug-pop.is-up { opacity: 1; scale: 1; }
+.bug-squash .blink { animation: bug-blink 1.1s steps(2, jump-none) infinite; }
+@keyframes bug-blink { 50% { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) {
+  .bug-squash .bug-pop { transition: none; scale: 1; }
+  .bug-squash .blink { animation: none; }
+}

@@ -202,6 +202,16 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 **Update (same day):** Memories now shows objects instead of faces (polaroid, film camera, string lights, confetti). Cards are styled as Fest Pop stickers (coloured mat, 3 px ink outline, mono label strip with the word and 01–04). They're pinned to the screen corners and sized from the screen height, so all four stay fully visible from 320×568 up to 1920×1080.
 **Judge answer:** "These are placeholder topic photos under the Unsplash License; once the fest runs, the cards fill with the Archive's own photos of each event."
 
+### D-026 · "Press start" arcade cabinet with Bug Squash replaces the squad pass
+**Date:** 10 Dec 2026
+**Decision:** The homepage "gift" slot (curved headline + 3D object) now sells **games** instead of teams, because the brief asks for games and the homepage had nothing playable.
+- The headline "Bring your whole squad ✦" became **"Press start ✦ Play the fest ✦"** (same scrolling curve).
+- The 3D "Squad pass" became a **CSS-3D arcade cabinet** in Fest Pop colours: sun marquee, grape bezel, lilac control panel, pink body with a ₹10 coin door, ink outlines. It tilts with scroll.
+- The cabinet screen runs **Bug Squash** (`components/home/BugSquash.tsx`): a 3×3 whack-a-bug, 15 seconds, with bugs getting faster as the round goes on. Tap or click to play, or press Enter and keys 1–9 in numpad layout. The best score is kept in this browser's localStorage only. A screen-reader announcement reads out the result.
+- The CTA is "See the arenas" → /events.
+
+**Why:** It's a live "games and interactive activities" moment on the front page that a judge can play in 15 seconds. It needs no database and stores no personal data.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
