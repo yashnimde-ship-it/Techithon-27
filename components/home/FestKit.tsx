@@ -188,7 +188,7 @@ export function FestKit() {
       // closed, edge-on (a thin sliver), like the reference's first frame
       gsap.set(box, { rotateX: -16, rotateY: 86 });
       gsap.set(lid, { rotateX: 0 });
-      gsap.set(items, { y: 0 });
+      gsap.set(items, { y: 0, rotateX: 90 });
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -205,10 +205,23 @@ export function FestKit() {
       gsap.set("[data-zoom]", { transformOrigin: lidOrigin() });
       tl.to(box, { rotateY: -24, rotateX: -26, duration: 0.24, ease: "power2.out" }, 0) // spin into 3/4 view
         .to(lid, { rotateX: 112, duration: 0.22, ease: "power1.inOut" }, 0.22) // lid swings open
-        .to(items, { y: -16, duration: 0.12, stagger: 0.03, ease: "back.out(2)" }, 0.36) // kit lifts in the tray
+        // kit pops up out of the box and stands facing you
+        .to(
+          items,
+          {
+            rotateX: 0,
+            y: (_i: number, t: Element) => -(H + Number((t as HTMLElement).dataset.h) / 2 + 6),
+            duration: 0.16,
+            stagger: 0.035,
+            ease: "back.out(1.6)",
+          },
+          0.34,
+        )
+        // kit settles back into the tray so the lid is clear for the push-in
+        .to(items, { rotateX: 90, y: 0, duration: 0.08, stagger: 0.015, ease: "power2.in" }, 0.5)
         // square up: lid upright, box facing the camera, like the reference's last frames
         .to(box, { rotateY: 0, rotateX: -6, duration: 0.18, ease: "power1.inOut" }, 0.5)
-        .to(lid, { rotateX: 90, duration: 0.18, ease: "power1.inOut" }, 0.5)
+        .to(lid, { rotateX: 96, duration: 0.18, ease: "power1.inOut" }, 0.5)
         .to("[data-zoom]", { y: () => -(50 - H / 2 - D / 2) * boxScale() * 0.45, duration: 0.12, ease: "power1.inOut" }, 0.5)
         // push in on the centre of the lid until it fills the screen
         .to(
@@ -225,13 +238,19 @@ export function FestKit() {
           },
           0.62,
         )
-        .fromTo("[data-reveal]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.8) // lid inside fills the screen
+        // the lid's inside opens into the headline page with the circle wipe from before
+        .fromTo(
+          "[data-reveal]",
+          { autoAlpha: 1, clipPath: "circle(0% at 50% 50%)" },
+          { autoAlpha: 1, clipPath: "circle(75% at 50% 50%)", duration: 0.16, ease: "power2.out" },
+          0.76,
+        )
         .from("[data-reveal-text]", { y: 40, opacity: 0, duration: 0.12 }, 0.86);
     });
     mm.add("(prefers-reduced-motion: reduce)", () => {
       gsap.set(box, { rotateX: -26, rotateY: -24 });
       gsap.set(lid, { rotateX: 112 });
-      gsap.set("[data-reveal]", { autoAlpha: 1 }); // no scroll animation: show the headline directly
+      gsap.set("[data-reveal]", { autoAlpha: 1, clipPath: "none" }); // no scroll animation: show the headline directly
     });
     return () => mm.revert();
   }, []);
@@ -276,10 +295,10 @@ export function FestKit() {
                 <Face w={D - 8} h={H} t={`rotateY(90deg) translateZ(-${W / 2 - 2}px)`} className="bg-paper" shade={0.1} />
                 <Face w={D - 8} h={H} t={`rotateY(-90deg) translateZ(-${W / 2 - 2}px)`} className="bg-paper" shade={0.08} />
 
-                {/* the kit, lying in the tray */}
+                {/* the kit: lies flat in the tray, then pops up out of the box facing you */}
                 {KIT.map((k) => (
                   <div key={k.key} className="p3d absolute" style={{ transform: `translate3d(${k.x}px, ${H / 2 - 8}px, ${k.z}px)` }}>
-                    <div data-item className="p3d">
+                    <div data-item data-h={k.h} className="p3d" style={{ transform: "rotateX(90deg)" }}>
                       <div
                         className="face"
                         style={{
@@ -287,7 +306,7 @@ export function FestKit() {
                           height: k.h,
                           left: -k.w / 2,
                           top: -k.h / 2,
-                          transform: `rotateX(90deg) rotateZ(${k.rot}deg)`,
+                          transform: `rotateZ(${k.rot}deg)`,
                           backfaceVisibility: "visible",
                         }}
                       >
@@ -298,7 +317,9 @@ export function FestKit() {
                 ))}
 
                 {/* lid: hinged on the back-top edge, with a rounded tuck flap at the front */}
-                <div data-lid className="p3d absolute" style={{ transform: `translate3d(0, -${H / 2}px, -${D / 2}px)` }}>
+                {/* hinge sits 6px behind the back wall: when the lid stands at 90° it would otherwise be in
+                    exactly the same plane as the back wall, and Chrome drops a strip of it */}
+                <div data-lid className="p3d absolute" style={{ transform: `translate3d(0, -${H / 2}px, -${D / 2 + 6}px)` }}>
                   <Face w={W} h={D} t={`translateZ(${D / 2}px) rotateX(90deg)`}>
                     <Print x={300} y={60} w={W} h={D} />
                     <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-paper px-5 py-2 font-display text-3xl whitespace-nowrap text-ink">
