@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FAQ, FEST } from "@/lib/home/content";
 import { Blob } from "./Blob";
-import { Badge } from "./Badge";
-import { Cuboid, PassArt } from "./Pass3D";
+import { EVENTS, CATEGORIES } from "@/lib/events/catalog";
+import { FestBoard } from "./FestBoard";
 import { HandNote } from "./HandNote";
 import { SplitLink } from "@/components/ui/Split";
 
@@ -14,10 +14,20 @@ export function Atharva() {
       <div className="relative grid gap-10 lg:grid-cols-2 lg:items-end">
         <div>
           <p className="mb-4 w-max rounded-full bg-sun px-3 py-1 font-bold text-ink">Hosted by</p>
-          <h2 className="font-display text-[length:var(--text-h1)]">
-            {FEST.host},<br />
-            {FEST.city}
+          <h2 className="sr-only">
+            {FEST.host}, {FEST.city}
           </h2>
+          {/* Official logo on a paper card: its maroon lettering disappears on the ink background */}
+          <div className="w-full max-w-[34rem] rounded-[var(--radius-card)] bg-paper p-[5%]">
+            { }
+            <img
+              src="/atharva/atharva-university-logo.png"
+              alt="Atharva University, Mumbai, Sunil Rane, Founder & Chancellor"
+              width={1024}
+              height={369}
+              className="block w-full"
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-5">
           <p className="max-w-lg text-lg leading-snug">
@@ -95,45 +105,52 @@ export function Faq() {
 export function Footer() {
   return (
     <footer className="relative mt-2 overflow-hidden rounded-t-[2.5rem] bg-grape text-paper md:mt-4 md:rounded-t-[5rem]">
-      <div className="mx-auto grid max-w-7xl gap-12 px-6 pt-16 pb-12 md:grid-cols-3 md:px-10 md:pt-24">
-        <div className="flex flex-col gap-6">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 pt-16 pb-12 md:px-10 md:pt-24 lg:grid-cols-[1fr_1.5fr] lg:gap-14">
+        <div className="flex flex-col items-start gap-6">
           <p className="font-display text-5xl">
             Techithon<span className="text-pink">&apos;</span>27
           </p>
+          {/* Fest at a glance: counted from the events list, nothing invented (dates/prizes until official) */}
+          <dl className="grid w-full max-w-md grid-cols-3 gap-2">
+            {[
+              [String(EVENTS.length), "events"],
+              [String(new Set(EVENTS.map((e) => e.day)).size), "days"],
+              [String(CATEGORIES.length), "arenas"],
+            ].map(([n, label]) => (
+              <div key={label} className="rounded-[1.1rem] border-[3px] border-ink bg-sun px-3 py-2 text-ink">
+                <dt className="sr-only">{label}</dt>
+                <dd className="font-display text-4xl leading-none">{n}</dd>
+                <dd className="font-mono text-[0.7rem] font-bold uppercase">{label}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="flex flex-col gap-1 font-mono text-sm uppercase">
+            <li>
+              <span className="text-sun">Where</span> · {FEST.host} campus, {FEST.city}
+            </li>
+            <li>
+              <span className="text-sun">When</span> · {FEST.dates}
+            </li>
+            <li>
+              <span className="text-sun">Entry</span> · QR pass on your phone
+            </li>
+          </ul>
+          <div className="flex flex-wrap items-center gap-3">
+            <SplitLink href="/events">Build your pass</SplitLink>
+          </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-2">
             <Link href="/events" className="pill pill--paper">Events</Link>
             <Link href="/archive" className="pill pill--paper">Archive</Link>
             <Link href="/jukebox" className="pill pill--paper">Jukebox</Link>
+            <Link href="/wrapped" className="pill pill--paper">Wrapped</Link>
           </nav>
         </div>
-        <div className="scene hidden justify-center md:flex" aria-hidden="true">
-          <div className="p3d" style={{ transform: "rotateX(20deg) rotateY(-30deg) rotateZ(14deg)" }}>
-            <Cuboid
-              w={240}
-              h={330}
-              d={46}
-              frontClass="bg-pink"
-              sideClass="bg-ink"
-              edgeClass="bg-paper-dark"
-              front={
-                <div className="text-[12px]">
-                  <PassArt title={"See you\nthere"} sub="TECHITHON'27" accent="bg-sun" />
-                </div>
-              }
-            />
-          </div>
-        </div>
-        <div className="flex flex-col items-start gap-5 md:items-end md:text-right">
-          <Badge tone="paper" className="size-16" />
-          <p className="font-display text-4xl">Your pass is waiting</p>
-          <p className="max-w-xs text-base opacity-90">Every event in one place. Pick yours and pay once.</p>
-          <SplitLink href="/events">See all events</SplitLink>
-        </div>
+        <FestBoard />
       </div>
       <div className="bg-ink px-6 py-4 md:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 text-sm md:flex-row md:justify-between">
           <span>© 2026 {FEST.name} · {FEST.host}, {FEST.city}</span>
-          <span className="opacity-70">Built by students · Fonts: Archivo, JetBrains Mono, Caveat (OFL) · Topic photos: <a href="https://unsplash.com/license" className="underline" target="_blank" rel="noopener noreferrer">Unsplash</a></span>
+          <span className="opacity-70">Made in Atharva University · Topic photos: <a href="https://unsplash.com/license" className="underline" target="_blank" rel="noopener noreferrer">Unsplash</a></span>
         </div>
       </div>
     </footer>

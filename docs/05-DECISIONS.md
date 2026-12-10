@@ -212,6 +212,19 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 
 **Why:** It's a live "games and interactive activities" moment on the front page that a judge can play in 15 seconds. It needs no database and stores no personal data.
 
+### D-027 · University logo in "Hosted by"; footer becomes a live "Now boarding" event board
+**Date:** 10 Dec 2026
+**Decision:**
+- **"Hosted by" block:** the official Atharva University logo, on a paper card, replaces the big "Atharva University, Mumbai" text. The logo's maroon lettering disappears on the ink background. The text stays as a screen-reader-only heading.
+- **Footer:** the 3D "See you there" book and "Your pass is waiting" are replaced with event information:
+  - tiles for events, days and arenas, counted from `lib/events/catalog.ts`
+  - Where / When / Entry lines (When shows `FEST.dates`, "Dates TBA" until official)
+  - a "Build your pass" CTA and an added Wrapped link
+  - an airport-style **"Now boarding" board** (`components/home/FestBoard.tsx`) listing every event's day and time, name, arena and **live seats left** (`useSeats`, refreshed every 30 s), with rows flipping in like split-flap letters. It's labelled "sample schedule" while `SAMPLE_DATA` is on.
+- **Credit line:** "Made in Atharva University · Topic photos: Unsplash".
+
+**Why:** The end of the page now answers "what, when, where, how many seats", and shows nothing we can't stand behind.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

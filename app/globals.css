@@ -789,3 +789,12 @@ html.has-cursor .site-cursor {
   .bug-squash .bug-pop { transition: none; scale: 1; }
   .bug-squash .blink { animation: none; }
 }
+
+/* ── Footer "Now boarding" board: rows flip in like split-flap letters ─────────── */
+.fest-board .board-row { transform-origin: 50% 0; }
+.fest-board[data-on="false"] .board-row { opacity: 0; transform: rotateX(-90deg); }
+.fest-board[data-on="true"] .board-row { animation: board-flip 520ms var(--ease-bounce) var(--d) both; }
+@keyframes board-flip { from { opacity: 0; transform: rotateX(-90deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fest-board .board-row, .fest-board[data-on="false"] .board-row { animation: none; opacity: 1; transform: none; }
+}
