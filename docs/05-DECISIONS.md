@@ -184,6 +184,17 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 **Limits:** clearing the browser, incognito or a new phone starts over; a friend using your phone counts as you. A later "Save my Wrapped" email link fixes the first.
 **Service role:** `lib/wrapped/device.ts` reads rows for one device hash only, the same pattern as `lib/pass/load.ts` (CLAUDE.md updated).
 
+### D-024 · "Choose from" words pop event photos (reference genre list)
+**Date:** 10 Dec 2026
+**Decision:** Studied the reference homepage's genre list (aardvarkbookclub.com). There, the active word swaps to a handwritten face and four tilted covers spring into fixed screen corners with an overshoot. Our version works the same way with our own content:
+- The active word switches to Caveat.
+- Four tilted cards spring into the corners (`--ease-bounce`), each showing photos of that event from the Archive: live approved photos first, then our seed posters. "Music" shows Jukebox discs and "Memories" shows the newest Archive photos.
+- On laptops the active word follows hover; on phones (no hover) it's the word crossing the middle of the screen as you scroll.
+- The card layer is sticky inside the section and clipped to it.
+- Reduced motion fades the cards instead of springing them.
+
+**Why:** It turns a static word list into a preview of real fest moments, and it uses only our own photos (D-013).
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

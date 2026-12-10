@@ -5,7 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import { Lineup } from "@/components/home/Lineup";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { FestKit } from "@/components/home/FestKit";
-import { WordList } from "@/components/home/WordList";
+import { WordListFallback, WordListLive } from "@/components/home/WordListLive";
 import { FallingPills } from "@/components/home/FallingPills";
 import { Squad } from "@/components/home/Squad";
 import { Ribbons } from "@/components/home/Ribbons";
@@ -28,7 +28,9 @@ export default function Home() {
         <HowItWorks />
         <div className="h-2 md:h-4" />
         <FestKit />
-        <WordList />
+        <Suspense fallback={<WordListFallback />}>
+          <WordListLive />
+        </Suspense>
         <FallingPills />
         <Faq />
         <Squad />

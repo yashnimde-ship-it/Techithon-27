@@ -757,3 +757,23 @@ html.has-cursor .site-cursor {
   .stamp-poster { break-after: page; break-inside: avoid; min-height: 26cm; justify-content: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media (prefers-reduced-motion: reduce) { .stamp-hit { animation: none; } }
+
+/* ── "Choose from" word list: active word turns handwritten, event cards spring in ── */
+.word-item .word-default,
+.word-item .word-hand { transition: opacity 150ms var(--ease-out), scale 300ms var(--ease-bounce); }
+.word-item .word-hand { opacity: 0; scale: 0.85; font-size: 1.3em; }
+.word-item[data-on="true"] .word-default { opacity: 0; scale: 0.9; }
+.word-item[data-on="true"] .word-hand { opacity: 1; scale: 1; }
+.word-card {
+  opacity: 0;
+  translate: var(--from-x) var(--from-y);
+  scale: 0.55;
+  rotate: var(--rm);
+  transition: translate 850ms var(--ease-bounce), scale 650ms var(--ease-bounce), opacity 160ms var(--ease-out);
+}
+@media (min-width: 48rem) { .word-card { rotate: var(--rd); } }
+.word-card[data-on="true"] { opacity: 1; translate: 0 0; scale: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .word-card { translate: 0 0; scale: 1; transition: opacity 150ms linear; }
+  .word-item .word-default, .word-item .word-hand { transition: opacity 150ms linear; scale: 1; }
+}
