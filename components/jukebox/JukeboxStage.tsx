@@ -453,7 +453,7 @@ export function JukeboxStage({ initialSongs, demo: initialDemo }: { initialSongs
           >
             {hasVoted ? "♥" : "♡"} {activeSong.votes}
           </button>
-          <span className="mono-sm uppercase text-muted">{hasVoted ? "You voted" : "Vote for DJ night"}</span>
+          <span className="mono-sm uppercase text-muted">{hasVoted ? "You voted" : "Vote to get it on the home page"}</span>
         </div>
         <div className="flex flex-col items-center gap-1 text-center">
           <button
