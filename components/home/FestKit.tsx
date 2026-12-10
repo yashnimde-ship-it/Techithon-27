@@ -1,115 +1,172 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Blob, blobPath } from "./Blob";
 import { HandNote } from "./HandNote";
 import { SplitLink } from "@/components/ui/Split";
 
-// Box size (px, scaled down on phones by a wrapper)
-const W = 440;
-const H = 150;
-const D = 320;
+/*
+ * Pinned "fest kit" unboxing, rebuilt after a frame-by-frame look at the reference's box sequence
+ * (D-029). A shallow mailer box arrives edge-on, spins to a 3/4 view, the lid (hinged at the back,
+ * with a front tuck flap) swings open over a white, halftone-printed inside, the kit lifts in the
+ * tray, then the camera pushes into the lid where the headline is printed. All CSS-3D, our own
+ * print (flowing Fest Pop bands with ink outlines) and our own kit, no images or libraries.
+ */
 
+// Box size in px (wrapper scales it on small screens)
+const W = 520; // width (x)
+const D = 340; // depth (z)
+const H = 112; // height (y)
+const FLAP = 38; // lid's front tuck flap
+
+/* ── Print: one big artwork; each face shows its own window of it, so the bands wrap the box ── */
+const BANDS = [
+  { d: "M-120 140 C 160 20, 360 260, 640 120 S 1100 40, 1720 200", c: "var(--pink)", w: 120 },
+  { d: "M-120 300 C 200 200, 420 420, 760 300 S 1200 180, 1720 360", c: "var(--sky)", w: 90 },
+  { d: "M-120 440 C 260 380, 520 560, 860 450 S 1300 330, 1720 520", c: "var(--grape)", w: 110 },
+  { d: "M-120 600 C 220 520, 500 700, 820 600 S 1260 500, 1720 680", c: "var(--sun)", w: 95 },
+  { d: "M-120 760 C 240 700, 560 860, 900 760 S 1320 660, 1720 840", c: "var(--mint)", w: 100 },
+  { d: "M300 -60 C 380 180, 180 420, 420 640 S 520 900, 380 1000", c: "var(--tangerine)", w: 70 },
+  { d: "M1180 -60 C 1080 200, 1320 380, 1160 620 S 1240 880, 1320 1000", c: "var(--lilac)", w: 80 },
+];
+
+function Print({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <svg viewBox={`${x} ${y} ${w} ${h}`} className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="-200" y="-200" width="2200" height="1400" fill="var(--paper)" />
+      {BANDS.map((b, i) => (
+        <g key={i} fill="none" strokeLinecap="round">
+          <path d={b.d} stroke="var(--ink)" strokeWidth={b.w + 8} />
+          <path d={b.d} stroke={b.c} strokeWidth={b.w} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Inside print: white board with halftone (dotted) wavy bands, like a printed mailer */
+function DotBands({ id, className = "" }: { id: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" className={`absolute inset-0 size-full ${className}`} aria-hidden="true">
+      <defs>
+        <pattern id={id} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+          <circle cx="4.5" cy="4.5" r="2.3" fill="var(--ink)" />
+        </pattern>
+      </defs>
+      <g fill="none" stroke={`url(#${id})`} strokeLinecap="round">
+        <path d="M-80 120 C 160 -20, 300 260, 520 120 S 900 0, 1100 140" strokeWidth="90" />
+        <path d="M-60 520 C 200 420, 360 660, 640 520 S 980 420, 1100 560" strokeWidth="80" />
+        <path d="M760 -40 C 700 160, 900 300, 820 460" strokeWidth="60" />
+      </g>
+    </svg>
+  );
+}
+
+/** One flat face of the 3D box. `shade` darkens it with a flat ink layer (no gradients). */
 function Face({
   w,
   h,
   t,
+  shade = 0,
   className = "",
+  style,
   children,
 }: {
   w: number;
   h: number;
   t: string;
+  shade?: number;
   className?: string;
+  style?: CSSProperties;
   children?: ReactNode;
 }) {
   return (
     <div
-      className={`face overflow-hidden ${className}`}
-      style={{ width: w, height: h, left: -w / 2, top: -h / 2, transform: t }}
+      className={`face overflow-hidden border-2 border-ink ${className}`}
+      style={{ width: w, height: h, left: -w / 2, top: -h / 2, transform: t, ...style }}
     >
       {children}
+      {shade > 0 && <div className="absolute inset-0 bg-ink" style={{ opacity: shade }} />}
     </div>
   );
 }
 
-/** Flat wavy art for the outside of the box. */
-function WavyArt({
-  seed,
-  bg,
-  a,
-  b,
-}: {
-  seed: number;
-  bg: string;
-  a: string;
-  b: string;
-}) {
+/* ── The kit in the tray: flat cards lying in the box ── */
+function MiniQr() {
   return (
-    <div className={`relative size-full ${bg}`}>
-      <Blob
-        seed={seed}
-        points={7}
-        wobble={0.6}
-        className={`absolute -top-1/3 -left-1/4 h-[140%] w-[80%] ${a}`}
-      />
-      <Blob
-        seed={seed + 9}
-        points={6}
-        wobble={0.6}
-        className={`absolute -right-1/4 -bottom-1/2 h-[140%] w-[70%] ${b}`}
-      />
-    </div>
+    <span className="grid aspect-square w-[58%] grid-cols-5 gap-[3px] rounded-md border-2 border-ink bg-white p-1.5">
+      {Array.from({ length: 25 }, (_, i) => (
+        <span key={i} className={`rounded-[1px] ${[0, 1, 2, 5, 7, 10, 11, 12, 4, 9, 14, 20, 21, 22, 15, 17, 24, 13, 18, 6].includes(i) ? "bg-ink" : ""}`} />
+      ))}
+    </span>
   );
 }
 
-/** Halftone (dotted) waves for the inside of the lid. */
-function DotWaves({ id }: { id: string }) {
-  return (
-    <svg
-      viewBox="0 0 400 300"
-      preserveAspectRatio="none"
-      className="absolute inset-0 size-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <pattern id={id} width="7" height="7" patternUnits="userSpaceOnUse">
-          <circle cx="3.5" cy="3.5" r="1.9" fill="var(--ink)" />
-        </pattern>
-      </defs>
-      <path
-        d={blobPath(61, 8, 0.6)}
-        transform="translate(-70 -90) scale(1.6 1.1)"
-        fill={`url(#${id})`}
-      />
-      <path
-        d={blobPath(73, 7, 0.6)}
-        transform="translate(200 120) scale(1.3 1.2)"
-        fill={`url(#${id})`}
-      />
-    </svg>
-  );
-}
-
-const ITEMS = [
+const KIT = [
   {
-    x: -120,
-    z: -40,
-    w: 120,
-    h: 170,
-    cls: "bg-grape text-paper",
-    label: "Pass",
+    key: "pass",
+    x: -148,
+    z: 6,
+    w: 136,
+    h: 196,
+    rot: -7,
+    node: (
+      <div className="flex size-full flex-col items-center justify-between rounded-[14px] border-[3px] border-ink bg-pink p-3 text-paper">
+        <span className="font-mono text-[10px] font-bold">TECHITHON&apos;27</span>
+        <MiniQr />
+        <span className="font-display text-xl leading-none">TEC-0001</span>
+      </div>
+    ),
   },
-  { x: 10, z: 10, w: 110, h: 150, cls: "bg-sun", label: "QR" },
-  { x: 125, z: -60, w: 100, h: 140, cls: "bg-mint", label: "Wrap" },
+  {
+    key: "passport",
+    x: 22,
+    z: -34,
+    w: 150,
+    h: 150,
+    rot: 5,
+    node: (
+      <div className="flex size-full flex-col gap-2 rounded-[14px] border-[3px] border-ink bg-sun p-3">
+        <span className="font-mono text-[10px] font-bold">STAMP PASSPORT</span>
+        <span className="grid flex-1 grid-cols-4 gap-1.5">
+          {["bg-pink", "bg-sky", "", "bg-mint", "bg-grape", "", "bg-tangerine", ""].map((c, i) => (
+            <span key={i} className={`rounded-full border-2 ${c ? `${c} border-ink` : "border-dashed border-ink/40"}`} />
+          ))}
+        </span>
+      </div>
+    ),
+  },
+  {
+    key: "disc",
+    x: 170,
+    z: -62,
+    w: 128,
+    h: 128,
+    rot: 0,
+    node: (
+      <div className="grid size-full place-items-center rounded-full border-[3px] border-ink bg-grape">
+        <span className="grid size-[62%] place-items-center rounded-full border-[3px] border-ink bg-sun font-display text-lg">T&apos;27</span>
+      </div>
+    ),
+  },
+  {
+    key: "stickers",
+    x: 150,
+    z: 96,
+    w: 150,
+    h: 104,
+    rot: -6,
+    node: (
+      <div className="grid size-full grid-cols-3 place-items-center gap-1 rounded-[14px] border-[3px] border-ink bg-mint p-2">
+        {["bg-pink", "bg-sun", "bg-paper", "bg-sky", "bg-tangerine", "bg-lilac"].map((c) => (
+          <span key={c} className={`size-8 rounded-full border-2 border-ink ${c}`} />
+        ))}
+      </div>
+    ),
+  },
 ];
 
-/**
- * Pinned sky section: a CSS-3D "fest kit" box opens as you scroll, things pop out,
- * then we dive into the lid where the headline lives (reference: box-opening image sequence).
- */
 export function FestKit() {
   const root = useRef<HTMLDivElement>(null);
 
@@ -120,58 +177,61 @@ export function FestKit() {
     const lid = el.querySelector("[data-lid]");
     const box = el.querySelector("[data-box]");
     const items = el.querySelectorAll("[data-item]");
-    gsap.set(lid, { y: -H / 2, z: -D / 2, rotateX: 0 });
-    gsap.set(box, { rotateX: -26, rotateY: -34 });
-    gsap.set(items, { y: H * 0.15 });
-
     const mm = gsap.matchMedia(el);
+    // the box wrapper is scaled down on small screens (Tailwind `scale-*`); zoom maths needs it
+    const inner = el.querySelector<HTMLElement>("[data-boxscale]");
+    const boxScale = () => parseFloat(inner ? getComputedStyle(inner).scale : "1") || 1;
+    // zoom around the centre of the open lid: box sits 50px low, lid centre is H/2 + D/2 above that
+    const lidOrigin = () => `50% ${(50 - H / 2 - D / 2) * boxScale()}px`;
+
     mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // closed, edge-on (a thin sliver), like the reference's first frame
+      gsap.set(box, { rotateX: -16, rotateY: 86 });
+      gsap.set(lid, { rotateX: 0 });
+      gsap.set(items, { y: 0 });
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: el,
           start: "top top",
-          end: "+=240%",
+          end: "+=260%",
           scrub: 0.7,
           pin: true,
           pinSpacing: true,
+          invalidateOnRefresh: true,
+          onRefresh: () => gsap.set("[data-zoom]", { transformOrigin: lidOrigin() }),
         },
       });
-      tl.to(lid, { rotateX: 118, duration: 0.4, ease: "power1.inOut" }, 0)
-        .to(box, { rotateY: -14, rotateX: -34, duration: 0.6 }, 0)
-        .to(
-          items,
-          {
-            y: -H * 1.15,
-            duration: 0.25,
-            stagger: 0.06,
-            ease: "back.out(1.4)",
-          },
-          0.28,
-        )
+      gsap.set("[data-zoom]", { transformOrigin: lidOrigin() });
+      tl.to(box, { rotateY: -24, rotateX: -26, duration: 0.24, ease: "power2.out" }, 0) // spin into 3/4 view
+        .to(lid, { rotateX: 112, duration: 0.22, ease: "power1.inOut" }, 0.22) // lid swings open
+        .to(items, { y: -16, duration: 0.12, stagger: 0.03, ease: "back.out(2)" }, 0.36) // kit lifts in the tray
+        // square up: lid upright, box facing the camera, like the reference's last frames
+        .to(box, { rotateY: 0, rotateX: -6, duration: 0.18, ease: "power1.inOut" }, 0.5)
+        .to(lid, { rotateX: 90, duration: 0.18, ease: "power1.inOut" }, 0.5)
+        .to("[data-zoom]", { y: () => -(50 - H / 2 - D / 2) * boxScale() * 0.45, duration: 0.12, ease: "power1.inOut" }, 0.5)
+        // push in on the centre of the lid until it fills the screen
         .to(
           "[data-zoom]",
-          { scale: 3.4, yPercent: 30, duration: 0.35, ease: "power2.in" },
+          {
+            scale: () => {
+              const k = boxScale();
+              return Math.max(window.innerWidth / (W * k), window.innerHeight / (D * k)) * 1.08;
+            },
+            // bring the lid's centre to the middle of the screen while zooming
+            y: () => -(50 - H / 2 - D / 2) * boxScale(),
+            duration: 0.24,
+            ease: "power2.in",
+          },
           0.62,
         )
-        .fromTo(
-          "[data-reveal]",
-          { clipPath: "circle(0% at 50% 50%)" },
-          {
-            clipPath: "circle(75% at 50% 50%)",
-            duration: 0.3,
-            ease: "power2.out",
-          },
-          0.7,
-        )
-        .from(
-          "[data-reveal-text]",
-          { y: 40, opacity: 0, duration: 0.15 },
-          0.85,
-        );
+        .fromTo("[data-reveal]", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.8) // lid inside fills the screen
+        .from("[data-reveal-text]", { y: 40, opacity: 0, duration: 0.12 }, 0.86);
     });
     mm.add("(prefers-reduced-motion: reduce)", () => {
-      gsap.set("[data-reveal]", { clipPath: "none" });
+      gsap.set(box, { rotateX: -26, rotateY: -24 });
+      gsap.set(lid, { rotateX: 112 });
+      gsap.set("[data-reveal]", { autoAlpha: 1 }); // no scroll animation: show the headline directly
     });
     return () => mm.revert();
   }, []);
@@ -180,162 +240,103 @@ export function FestKit() {
     <div ref={root} className="px-2 md:px-4">
       <section className="relative h-svh overflow-hidden rounded-[var(--radius-card)] bg-sky">
         <HandNote
-          text="every pass gets you|QR entry, your photos,|your songs & a Wrapped"
-          className="absolute top-[14%] right-4 z-10 rotate-[5deg] text-right text-2xl md:top-[38%] md:right-[9%] md:text-3xl"
+          text="every pass comes with|QR entry, a stamp passport,|your photos, songs & a Wrapped"
+          className="absolute top-[12%] right-4 z-10 rotate-[5deg] text-right text-xl md:top-[30%] md:right-[7%] md:text-3xl"
         />
 
-        <div
-          className="scene absolute inset-0 grid place-items-center"
-          style={{ perspective: 1600 }}
-        >
+        <div className="scene absolute inset-0 grid place-items-center" style={{ perspective: 1700 }}>
           <div data-zoom className="p3d">
-            <div className="p3d scale-[0.5] sm:scale-90 lg:scale-110">
-              <div
-                data-box
-                className="p3d relative"
-                style={{ width: 0, height: 0, top: 40 }}
-              >
-                {/* Outside */}
+            <div data-boxscale className="p3d scale-[0.5] sm:scale-[0.8] lg:scale-110">
+              <div data-box className="p3d relative" style={{ width: 0, height: 0, top: 50 }}>
+                {/* outside: each face a window onto the same flowing print, darker on the sides */}
                 <Face w={W} h={H} t={`translateZ(${D / 2}px)`}>
-                  <WavyArt seed={3} bg="bg-pink" a="text-sun" b="text-grape" />
+                  <Print x={0} y={560} w={W} h={H} />
                 </Face>
-                <Face w={W} h={H} t={`rotateY(180deg) translateZ(${D / 2}px)`}>
-                  <WavyArt seed={8} bg="bg-pink" a="text-lilac" b="text-sun" />
+                <Face w={W} h={H} t={`rotateY(180deg) translateZ(${D / 2}px)`} shade={0.28}>
+                  <Print x={860} y={520} w={W} h={H} />
                 </Face>
-                <Face w={D} h={H} t={`rotateY(-90deg) translateZ(${W / 2}px)`}>
-                  <WavyArt seed={12} bg="bg-grape" a="text-pink" b="text-sky" />
+                <Face w={D} h={H} t={`rotateY(90deg) translateZ(${W / 2}px)`} shade={0.18}>
+                  <Print x={W} y={560} w={D} h={H} />
                 </Face>
-                <Face w={D} h={H} t={`rotateY(90deg) translateZ(${W / 2}px)`}>
-                  <WavyArt seed={16} bg="bg-grape" a="text-sun" b="text-pink" />
+                <Face w={D} h={H} t={`rotateY(-90deg) translateZ(${W / 2}px)`} shade={0.12}>
+                  <Print x={1240} y={560} w={D} h={H} />
                 </Face>
-                <Face
-                  w={W}
-                  h={D}
-                  t={`rotateX(-90deg) translateZ(${H / 2}px)`}
-                  className="bg-grape"
-                />
-                {/* Inside */}
-                <Face
-                  w={W}
-                  h={D}
-                  t={`rotateX(90deg) translateZ(-${H / 2 - 1}px)`}
-                  className="bg-paper-dark"
-                />
-                <Face
-                  w={W}
-                  h={H}
-                  t={`translateZ(-${D / 2 - 1}px)`}
-                  className="bg-paper"
-                />
-                <Face
-                  w={W}
-                  h={H}
-                  t={`rotateY(180deg) translateZ(-${D / 2 - 1}px)`}
-                  className="bg-paper"
-                />
-                <Face
-                  w={D}
-                  h={H}
-                  t={`rotateY(90deg) translateZ(-${W / 2 - 1}px)`}
-                  className="bg-paper-dark"
-                />
-                <Face
-                  w={D}
-                  h={H}
-                  t={`rotateY(-90deg) translateZ(-${W / 2 - 1}px)`}
-                  className="bg-paper-dark"
-                />
+                <Face w={W} h={D} t={`rotateX(-90deg) translateZ(${H / 2}px)`} shade={0.35}>
+                  <Print x={300} y={100} w={W} h={D} />
+                </Face>
 
-                {/* Things inside */}
-                {ITEMS.map((it) => (
-                  <div
-                    key={it.label}
-                    className="p3d absolute"
-                    style={{
-                      transform: `translate3d(${it.x}px, 0, ${it.z}px)`,
-                    }}
-                  >
-                    <div
-                      data-item
-                      className={`face grid place-items-center rounded-2xl ${it.cls}`}
-                      style={{
-                        width: it.w,
-                        height: it.h,
-                        left: -it.w / 2,
-                        top: -it.h / 2,
-                        backfaceVisibility: "visible",
-                      }}
-                    >
-                      <span className="font-display text-3xl">{it.label}</span>
+                {/* inside: white board, the walls slightly darker than the floor */}
+                <Face w={W} h={D} t={`rotateX(90deg) translateZ(-${H / 2 - 2}px)`} className="bg-paper">
+                  <DotBands id="kit-floor" className="opacity-50" />
+                </Face>
+                <Face w={W} h={H} t={`translateZ(-${D / 2 - 2}px)`} className="bg-paper" shade={0.06} />
+                <Face w={W} h={H} t={`rotateY(180deg) translateZ(-${D / 2 - 2}px)`} className="bg-paper" shade={0.12} />
+                {/* side walls stop 4px short of the back: if their edge sits on the lid's hinge line,
+                    Chrome's 3D sorting drops the bottom strip of the open lid */}
+                <Face w={D - 8} h={H} t={`rotateY(90deg) translateZ(-${W / 2 - 2}px)`} className="bg-paper" shade={0.1} />
+                <Face w={D - 8} h={H} t={`rotateY(-90deg) translateZ(-${W / 2 - 2}px)`} className="bg-paper" shade={0.08} />
+
+                {/* the kit, lying in the tray */}
+                {KIT.map((k) => (
+                  <div key={k.key} className="p3d absolute" style={{ transform: `translate3d(${k.x}px, ${H / 2 - 8}px, ${k.z}px)` }}>
+                    <div data-item className="p3d">
+                      <div
+                        className="face"
+                        style={{
+                          width: k.w,
+                          height: k.h,
+                          left: -k.w / 2,
+                          top: -k.h / 2,
+                          transform: `rotateX(90deg) rotateZ(${k.rot}deg)`,
+                          backfaceVisibility: "visible",
+                        }}
+                      >
+                        {k.node}
+                      </div>
                     </div>
                   </div>
                 ))}
 
-                {/* Lid, hinged on the back-top edge */}
-                <div
-                  data-lid
-                  className="p3d absolute"
-                  style={{
-                    transform: `translate3d(0, -${H / 2}px, -${D / 2}px)`,
-                  }}
-                >
+                {/* lid: hinged on the back-top edge, with a rounded tuck flap at the front */}
+                <div data-lid className="p3d absolute" style={{ transform: `translate3d(0, -${H / 2}px, -${D / 2}px)` }}>
                   <Face w={W} h={D} t={`translateZ(${D / 2}px) rotateX(90deg)`}>
-                    <div className="relative size-full">
-                      <WavyArt
-                        seed={21}
-                        bg="bg-pink"
-                        a="text-sun"
-                        b="text-grape"
-                      />
-                      <span className="font-display absolute inset-0 grid place-items-center text-5xl text-paper">
-                        T&apos;27 kit
-                      </span>
-                    </div>
+                    <Print x={300} y={60} w={W} h={D} />
+                    <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-paper px-5 py-2 font-display text-3xl whitespace-nowrap text-ink">
+                      T&apos;27 · fest kit
+                    </span>
                   </Face>
-                  <Face
-                    w={W}
-                    h={D}
-                    t={`translate3d(0, 1px, ${D / 2}px) rotateX(-90deg)`}
-                    className="bg-paper"
-                  >
-                    <DotWaves id="lid-dots" />
+                  <Face w={W} h={D} t={`translate3d(0, 1px, ${D / 2}px) rotateX(-90deg)`} className="bg-paper" shade={0.05}>
+                    <DotBands id="kit-lid" />
                   </Face>
+                  {/* tuck flap hangs over the front when closed */}
+                  <Face w={W} h={FLAP} t={`translate3d(0, ${FLAP / 2}px, ${D + 2}px)`} className="rounded-b-[18px]">
+                    <Print x={0} y={520} w={W} h={FLAP} />
+                  </Face>
+                  <Face w={W} h={FLAP} t={`translate3d(0, ${FLAP / 2}px, ${D + 1}px) rotateY(180deg)`} className="rounded-b-[18px] bg-paper" shade={0.1} />
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Inside the lid: the headline */}
-        <div
-          data-reveal
-          className="absolute inset-0 z-20 grid place-items-center bg-paper"
-          style={{ clipPath: "circle(0% at 50% 50%)" }}
-        >
-          <DotWaves id="reveal-dots" />
-          <div
-            data-reveal-text
-            className="relative flex flex-col items-center gap-8 px-4 text-center"
-          >
+        {/* the inside of the lid, filling the screen: the headline is printed here */}
+        <div data-reveal className="absolute inset-0 z-20 grid place-items-center bg-paper" style={{ opacity: 0, visibility: "hidden" }}>
+          <DotBands id="reveal-dots" />
+          <div data-reveal-text className="relative flex flex-col items-center gap-8 px-4 text-center">
             <h2 className="font-display text-[length:var(--text-h1)] leading-[0.95]">
               Your whole fest,
               <br />
-              <span className="inline-block bg-ink px-3 text-paper">
-                in one pass.
-              </span>
+              <span className="inline-block bg-ink px-3 text-paper">in one pass.</span>
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
-              <SplitLink href="#register" size="lg">
-                Register
+              <SplitLink href="/events" size="lg">
+                Build your pass
               </SplitLink>
               <SplitLink href="/jukebox/add" tone="ink" size="lg">
                 Add a song first
               </SplitLink>
             </div>
-            <HandNote
-              text="made by students,|for students"
-              className="rotate-[-4deg] text-2xl md:text-3xl"
-            />
+            <HandNote text="made in Atharva University,|for every builder" className="rotate-[-4deg] text-2xl md:text-3xl" />
           </div>
         </div>
       </section>

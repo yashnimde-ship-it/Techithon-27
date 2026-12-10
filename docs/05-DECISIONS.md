@@ -233,6 +233,21 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 - The ← → arrows float on the cards' left and right edges (`Slider controls="sides"`), so they're on screen with the cards. Before, they sat above the row and scrolled away.
 - A 7th **"Explore all 9 events"** card links to /events.
 
+### D-029 · Fest kit box rebuilt to match the reference's unboxing sequence
+**Date:** 10 Dec 2026
+**Decision:** After a frame-by-frame study of the reference box sequence (a canvas image sequence), the CSS-3D box was rebuilt. It's still no images and no libraries, with our own art.
+- **Geometry:** a shallow mailer box (520 × 340 × 112) whose lid is hinged at the back and has a rounded front **tuck flap**.
+- **Print:** one continuous flowing-band artwork in Fest Pop colours with ink outlines. Each face shows its own window of it, so the bands wrap around the box. Faces get flat ink shading (sides and back darker, no gradients).
+- **Inside:** white with halftone dotted bands, like a printed mailer. The kit lies in the tray: QR pass (TEC-0001), stamp passport, event disc, sticker sheet.
+- **Scroll story:**
+  1. Arrives edge-on and spins to a ¾ view.
+  2. The lid opens to 112°.
+  3. The kit lifts.
+  4. The box squares up with the lid upright.
+  5. It pushes in on the lid's centre (scale worked out from the viewport so the lid fills any screen).
+  6. The headline page fades in, looking like the inside of the lid.
+- **Fixes:** the inner side walls stop 4 px short of the back; with their edge on the hinge line, Chrome's 3D sorting dropped the bottom strip of the open lid. The headline overlay uses `autoAlpha`, so its invisible buttons no longer sit on top of the box.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.
