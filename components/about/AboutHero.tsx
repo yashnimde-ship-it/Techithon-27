@@ -218,25 +218,20 @@ export function AboutHero() {
             borderBottomRightRadius: "50% 30%",
           }}
         />
-        <p
-          className="font-condensed absolute flex items-stretch gap-2 text-grape"
-          style={{
-            left: v(9),
-            top: v(12),
-            fontSize: t(19, 11),
-            lineHeight: 0.9,
-          }}
+        {/* Host logo (same official file as the homepage) on a paper card so the gold wreath reads on yellow */}
+        <div
+          className="absolute z-10 rounded-[0.9rem] bg-paper"
+          style={{ left: v(9), top: v(12), width: `max(78px, ${v(230)})`, padding: `max(4px, ${v(9)})` }}
         >
-          <span
-            aria-hidden="true"
-            className="border-l-2 border-dotted border-grape"
+          { }
+          <img
+            src="/atharva/atharva-university-logo.png"
+            alt="Atharva University, Mumbai, Sunil Rane, Founder & Chancellor"
+            width={1024}
+            height={369}
+            className="block w-full"
           />
-          <span>
-            Built by students
-            <br />
-            at Atharva University
-          </span>
-        </p>
+        </div>
         <div className="relative flex flex-col items-center text-grape">
           <p
             className="font-condensed flex items-center justify-between"
@@ -248,7 +243,7 @@ export function AboutHero() {
             }}
           >
             <span>We&apos;re</span>
-            <Badge className="size-[5.4vw] -rotate-6" />
+            <Badge className="size-[5.4vw] -translate-y-[0.4vw] -rotate-6 self-end" />
             <span>Here to</span>
           </p>
           <h1
