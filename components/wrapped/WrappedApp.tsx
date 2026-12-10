@@ -41,16 +41,17 @@ const tidy = (raw: string) => {
 };
 
 export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autoplay: boolean; mode: "mine" | "sample" | "empty" }) {
-  const askName = mode === "mine" && data.source === "device";
+  // everyone except the pure demo links is asked (empty phones get the sample, personalised)
+  const askName = (mode === "mine" && data.source === "device") || mode === "empty";
   const saved = useSyncExternalStore(subscribeName, readName, () => null);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(data.firstName === "Friend" ? "" : data.firstName); // "Friend" = nothing typed on this phone
+  const [draft, setDraft] = useState(mode === "empty" || data.firstName === "Friend" ? "" : data.firstName); // "Friend" = nothing typed on this phone
   const [memo, setMemo] = useState<string | null>(null); // fallback if storage is blocked
   const chosen = saved ?? memo;
   const needName = askName && (!chosen || editing);
   const shown = useMemo(() => (askName && chosen ? { ...data, firstName: chosen } : data), [askName, chosen, data]);
 
-  const [open, setOpen] = useState(autoplay && !(mode === "mine" && data.source === "device"));
+  const [open, setOpen] = useState(autoplay && !askName);
   const [run, setRun] = useState(0); // bump to replay from the start
   const replay = useCallback(() => setRun((r) => r + 1), []);
   const slides = useMemo(() => buildSlides(shown, replay), [shown, replay]);
@@ -98,7 +99,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
               className="w-full rounded-full border-2 border-paper bg-paper px-5 py-3 text-center text-lg font-bold text-ink outline-none focus-visible:ring-4 focus-visible:ring-sun"
             />
             <button type="submit" disabled={!tidy(draft)} className="split split--lg disabled:opacity-50">
-              <span>Play my Wrapped</span>
+              <span>{mode === "empty" ? "Play a sample Wrapped" : "Play my Wrapped"}</span>
               <span aria-hidden="true">▶</span>
             </button>
             <p className="text-sm opacity-80">Shown only on your story and share card. Saved on this phone only.</p>
