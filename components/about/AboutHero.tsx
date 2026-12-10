@@ -113,11 +113,11 @@ function ChancellorPolaroid({ photo }: { photo: string | null }) {
   return (
     <figure
       className="absolute z-30 -rotate-[5deg] bg-paper"
-      style={{ left: v(70), top: v(1330), width: v(390), padding: `${v(22)} ${v(22)} ${v(18)}`, border: `${v(3)} solid var(--ink)` }}
+      style={{ left: v(60), top: v(1300), width: v(440), padding: `${v(22)} ${v(22)} ${v(18)}`, border: `${v(3)} solid var(--ink)` }}
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-grape">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-grape">
         {photo ? (
-          <img src={photo} alt="Shri Sunil Rane, Founder & Chancellor, Atharva University, Mumbai" className="size-full object-cover" />
+          <img src={photo} alt="Shri Sunil Rane, Founder & Chancellor, Atharva University, Mumbai" className="size-full object-cover object-top" />
         ) : (
           <span aria-hidden="true" className="font-condensed absolute inset-0 grid place-items-center text-sun" style={{ fontSize: v(150) }}>
             SR
@@ -452,7 +452,7 @@ export function AboutHero({ chancellorPhoto = null }: { chancellorPhoto?: string
 
       <div
         className="absolute"
-        style={{ left: v(70), top: v(1850), width: v(246), height: v(169) }}
+        style={{ left: v(70), top: v(2010), width: v(246), height: v(169) }}
       >
         <svg
           viewBox="0 0 246 169"
