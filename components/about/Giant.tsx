@@ -27,7 +27,7 @@ const ROWS: Row[] = [
   {
     word: "Build",
     width: 2274,
-    slot: { x: 554, y: -11, d: 327, src: pic("1563461660947-507ef49e9c47"), alt: "Hackathon teams at laptops under balloons" },
+    slot: { x: 554, y: -11, d: 327, src: pic("1563461660947-507ef49e9c47"), alt: "Teams working at laptops late into the night" },
     props: [
       { kind: "shot", x: 2256, y: -77, w: 232, h: 237, src: pic("1555664424-778a1e5e1b48"), alt: "Arduino board and electronics parts laid out", tape: [2323, -136, 69, 150] },
       { kind: "tag", x: 1495, y: -136, d: 376, disc: { name: "Hack 24", tag: "Hackathon", ring: "var(--sun)", face: "var(--butter)" } },
@@ -39,7 +39,7 @@ const ROWS: Row[] = [
   {
     word: "Break",
     width: 1480,
-    slot: { x: 604, y: -153, d: 358, src: pic("1558137623-ce933996c730"), alt: "Robot on a competition mat" },
+    slot: { x: 604, y: -153, d: 358, src: pic("1558137623-ce933996c730"), alt: "Robot with an ultrasonic sensor" },
     props: [
       { kind: "shot", x: 496, y: 82, w: 312, h: 319, src: pic("1581090465980-58ea88b43443"), alt: "Soldering iron at work on a board", tape: [593, -7, 92, 209] },
       { kind: "tag", x: -139, y: 191, d: 331, disc: { name: "Robo Race", tag: "Robotics", ring: "var(--lilac)", face: "var(--paper)" } },
