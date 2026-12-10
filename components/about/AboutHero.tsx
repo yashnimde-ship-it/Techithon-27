@@ -344,11 +344,11 @@ export function AboutHero() {
           start="top 85%"
           end="top 35%"
           style={{
-            left: v(148),
-            top: v(104),
-            width: v(477),
-            fontSize: v(83),
-            lineHeight: 0.79,
+            left: v(200),
+            top: v(110),
+            width: v(460),
+            fontSize: v(62),
+            lineHeight: 0.84,
           }}
         />
       </div>
