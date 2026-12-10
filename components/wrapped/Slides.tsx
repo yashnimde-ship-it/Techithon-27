@@ -346,28 +346,36 @@ function Status({ d }: { d: WrappedData }) {
 }
 
 function Photos({ d }: { d: WrappedData }) {
-  const [hero, ...rest] = d.photos;
+  const shown = d.photos.slice(0, 6);
+  const n = shown.length;
+  // every photo the same size: 1–3 in one row, 4 as 2×2, 5–6 as 3 columns
+  const cols = n === 4 ? 2 : Math.min(n, 3);
   return (
-    <div className="relative flex flex-1 flex-col">
-      <img src={hero.src} alt="" className="kenburns absolute inset-0 size-full object-cover" />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, #1e1e20 18%, rgb(30 30 32 / 0.6) 55%, transparent 75%, rgb(30 30 32 / 0.85))" }} />
-      <div className="relative z-10 mt-auto px-7 pb-24 text-center">
-        <Rise d={300}>
-          <p className="mono-sm text-sun">#{String(hero.number).padStart(3, "0")} · THE ARCHIVE</p>
-          <h2 className="mt-1 text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.05] font-extrabold" style={WIDE}>
-            You were there. It&apos;s on record.
-          </h2>
-        </Rise>
-        <Rise d={700}>
-          <div className="mt-4 flex justify-center gap-2">
-            {rest.map((p) => (
-              <img key={p.number} src={p.src} alt="" className="size-14 rounded-[0.6rem] object-cover ring-2 ring-paper/60" />
-            ))}
-          </div>
-          <p className="mt-3 text-sm text-paper/70">{d.photos.length} of your photos made the fest&apos;s Archive.</p>
-        </Rise>
+    <Center>
+      <Rise>
+        <p className="mono-sm text-sun">THE ARCHIVE</p>
+        <h2 className="mt-1 text-[clamp(1.7rem,8vw,2.4rem)] leading-[1.05] font-extrabold" style={WIDE}>
+          You were there. It&apos;s on record.
+        </h2>
+      </Rise>
+      <div className="mx-auto mt-6 grid w-full max-w-[22rem] gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {shown.map((p, k) => (
+          <Rise key={p.number} d={350 + k * 160}>
+            <figure className="overflow-hidden rounded-[0.9rem] bg-paper/10 ring-2 ring-paper/70">
+              <img src={p.src} alt={p.caption} className="aspect-[4/5] w-full object-cover" />
+              <figcaption className="mono-sm truncate bg-[#1e1e20]/85 px-2 py-1 text-left text-[0.62rem] text-paper/85">
+                #{String(p.number).padStart(3, "0")}
+              </figcaption>
+            </figure>
+          </Rise>
+        ))}
       </div>
-    </div>
+      <Rise d={400 + n * 160}>
+        <p className="mt-4 text-sm text-paper/70">
+          {d.photos.length} of your photos made the fest&apos;s Archive.
+        </p>
+      </Rise>
+    </Center>
   );
 }
 
@@ -524,7 +532,7 @@ export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
     ev && { key: "pack", label: "Your event card pack", aura: AURAS.lilac, auraFocus: "haze", wait: true, node: <Pack d={d} /> },
     { key: "t-status", label: "Teaser", aura: AURAS.candy, seconds: 4, node: <StatusTeaser /> },
     { key: "status", label: "Your fest status", aura: AURAS.candy, share: true, node: <Status d={d} /> },
-    d.photos.length > 0 && { key: "photos", label: "Your photos", share: true, node: <Photos d={d} /> },
+    d.photos.length > 0 && { key: "photos", label: "Your photos", aura: AURAS.sunset, share: true, node: <Photos d={d} /> },
     !!d.song && { key: "disc", label: "Your disc", aura: AURAS.candy, share: true, node: <Disc d={d} /> },
     !!d.twin && { key: "t-twin", label: "Teaser", aura: AURAS.ocean, seconds: 3.5, node: <Teaser title="Don't panic, but you have a twin" sub="Fest-ically speaking." colour="text-sky" /> },
     !!d.twin && { key: "twin", label: "Your fest twin", aura: AURAS.ocean, share: true, node: <Twin d={d} /> },

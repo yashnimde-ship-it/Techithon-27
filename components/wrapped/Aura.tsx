@@ -78,8 +78,13 @@ type GLState = {
   u: Record<string, WebGLUniformLocation | null>;
 };
 
+// One GL setup per canvas: React's dev double-mount must reuse it, not build a second one
+const cache = new WeakMap<HTMLCanvasElement, GLState>();
+
 function setup(canvas: HTMLCanvasElement): GLState | null {
-  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const hit = cache.get(canvas);
+  if (hit && !hit.gl.isContextLost()) return hit;
+  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
   if (!gl) return null;
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;
@@ -102,7 +107,9 @@ function setup(canvas: HTMLCanvasElement): GLState | null {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(["uRes", "uTime", "uRamp", "uMode", "uFade", "uEnergy"].map((n) => [n, gl.getUniformLocation(prog, n)]));
-  return { gl, u };
+  const state = { gl, u };
+  cache.set(canvas, state);
+  return state;
 }
 
 function draw(s: GLState, w: number, h: number, o: { time: number; ramp: string[]; mode: number; fade: number; energy: number }) {
@@ -125,7 +132,12 @@ export function paintAura(w: number, h: number, ramp: string[], focus: AuraFocus
   const s = setup(c);
   if (!s) return null;
   draw(s, w, h, { time, ramp, mode: MODES[focus], fade: 1, energy: 0.35 });
-  return c;
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  out.getContext("2d")!.drawImage(c, 0, 0);
+  s.gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return out;
 }
 
 /** CSS fallback when WebGL is unavailable */
@@ -191,7 +203,7 @@ export function Aura({ palette, focus = "edges", hidden = false, className = "ab
       cancelAnimationFrame(raf);
       ro.disconnect();
       host.removeEventListener("pointermove", onMove);
-      s.gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // no loseContext(): the browser frees it with the canvas, and a dev re-mount reuses it
     };
   }, []);
 

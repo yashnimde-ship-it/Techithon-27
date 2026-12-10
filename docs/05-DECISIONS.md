@@ -166,6 +166,8 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 - With reduced motion it draws a single still frame; without WebGL it falls back to a CSS gradient.
 - The share poster's art block uses the same shader.
 
+**Dev-mode fix:** the GL context is cached per canvas and never force-lost on unmount. React's dev double-mount used to kill it, which dropped `npm run dev` to the CSS fallback blobs.
+**Photos slide:** an equal-size grid of every Archive photo (1–3 in a row, 2×2 for 4, 3 columns for 5–6) on the gradient, replacing the full-bleed single photo.
 **Why:** The flat blurred rings read as a "random dull gradient". The gradient-map technique is the standard way heatmap-style backgrounds are built, and it's cheap: 60 fps even with software rendering.
 
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
