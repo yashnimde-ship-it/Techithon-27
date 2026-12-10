@@ -34,9 +34,9 @@ const saveName = (n: string) => {
   }
   nameListeners.forEach((f) => f());
 };
-/** First word, letters/digits only, max 16 chars ("rahul sharma" → "Rahul"). */
+/** One name part: first word, letters/digits only, max 20 chars, capitalised ("sharma" → "Sharma"). */
 const tidy = (raw: string) => {
-  const w = raw.trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{N}'-]/gu, "").slice(0, 16) ?? "";
+  const w = raw.trim().split(/\s+/)[0]?.replace(/[^\p{L}\p{N}'-]/gu, "").slice(0, 20) ?? "";
   return w ? w[0].toUpperCase() + w.slice(1) : "";
 };
 
@@ -45,11 +45,14 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
   const askName = (mode === "mine" && data.source === "device") || mode === "empty";
   const saved = useSyncExternalStore(subscribeName, readName, () => null);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(mode === "empty" || data.firstName === "Friend" ? "" : data.firstName); // "Friend" = nothing typed on this phone
+  // "Friend" = nothing typed on this phone
+  const [draft, setDraft] = useState(mode === "empty" || data.firstName === "Friend" ? "" : data.firstName);
+  const [surname, setSurname] = useState("");
   const [memo, setMemo] = useState<string | null>(null); // fallback if storage is blocked
   const chosen = saved ?? memo;
   const needName = askName && (!chosen || editing);
-  const shown = useMemo(() => (askName && chosen ? { ...data, firstName: chosen } : data), [askName, chosen, data]);
+  // stored as "First Surname"; the story greets by first name
+  const shown = useMemo(() => (askName && chosen ? { ...data, firstName: chosen.split(" ")[0] } : data), [askName, chosen, data]);
 
   const [open, setOpen] = useState(autoplay && !askName);
   const [run, setRun] = useState(0); // bump to replay from the start
@@ -58,8 +61,10 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
 
   const confirm = (e: React.FormEvent) => {
     e.preventDefault();
-    const n = tidy(draft);
-    if (!n) return;
+    const first = tidy(draft);
+    const last = tidy(surname);
+    if (!first || !last) return;
+    const n = `${first} ${last}`;
     saveName(n);
     setMemo(n);
     setEditing(false);
@@ -85,8 +90,9 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
         </p>
         {needName ? (
           <form onSubmit={confirm} className="mx-auto mt-8 flex max-w-sm flex-col items-center gap-3">
-            <label htmlFor="wrapped-name" className="mono-label uppercase">
-              What should we call you?
+            <p className="mono-label uppercase">Add your first name and surname</p>
+            <label htmlFor="wrapped-name" className="sr-only">
+              First name
             </label>
             <input
               id="wrapped-name"
@@ -95,10 +101,24 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
               maxLength={30}
               autoComplete="given-name"
               autoFocus
-              placeholder="Your first name"
+              required
+              placeholder="First name"
               className="w-full rounded-full border-2 border-paper bg-paper px-5 py-3 text-center text-lg font-bold text-ink outline-none focus-visible:ring-4 focus-visible:ring-sun"
             />
-            <button type="submit" disabled={!tidy(draft)} className="split split--lg disabled:opacity-50">
+            <label htmlFor="wrapped-surname" className="sr-only">
+              Surname
+            </label>
+            <input
+              id="wrapped-surname"
+              value={surname}
+              onChange={(e) => setSurname(e.target.value)}
+              maxLength={30}
+              autoComplete="family-name"
+              required
+              placeholder="Surname"
+              className="w-full rounded-full border-2 border-paper bg-paper px-5 py-3 text-center text-lg font-bold text-ink outline-none focus-visible:ring-4 focus-visible:ring-sun"
+            />
+            <button type="submit" disabled={!tidy(draft) || !tidy(surname)} className="split split--lg disabled:opacity-50">
               <span>{mode === "empty" ? "Play a sample Wrapped" : "Play my Wrapped"}</span>
               <span aria-hidden="true">▶</span>
             </button>
@@ -118,6 +138,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
               type="button"
               onClick={() => {
                 setDraft(shown.firstName === "Friend" ? "" : shown.firstName);
+                setSurname(chosen?.split(" ")[1] ?? "");
                 setEditing(true);
               }}
               className="pill border-2 border-paper bg-transparent text-paper"
