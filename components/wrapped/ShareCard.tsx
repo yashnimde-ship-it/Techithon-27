@@ -7,12 +7,10 @@ const W = 1080;
 const H = 1920;
 const tok = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Left/right poster lists: top events + (Spotify) top artists, or top events + fest bits */
+/** Left/right poster lists: top events + fest highlights */
 function lists(d: WrappedData) {
   const events = [...d.events].sort((a, b) => b.minutes - a.minutes).map((e) => e.name).slice(0, 5);
-  const right = d.soundtrack
-    ? { title: "Top artists", items: d.soundtrack.artists.map((a) => a.name).slice(0, 5) }
-    : { title: "Highlights", items: [d.song ? `Disc: ${d.song.title}` : "", d.twin ? `Twin: ${d.twin.firstName}` : "", `${d.photos.length} photos`].filter(Boolean) };
+  const right = { title: "Highlights", items: [d.song ? `Disc: ${d.song.title}` : "", d.twin ? `Twin: ${d.twin.firstName}` : "", `${d.photos.length} photos`].filter(Boolean) };
   return { left: { title: "Top events", items: events }, right };
 }
 

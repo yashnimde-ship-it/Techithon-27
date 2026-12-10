@@ -12,8 +12,6 @@ export type WrappedEvent = {
 
 export type FestStatus = { key: string; title: string; line: string; charm: string };
 
-import type { Soundtrack } from "./soundtrack";
-
 export type WrappedData = {
   demo: boolean;
   firstName: string;
@@ -25,7 +23,6 @@ export type WrappedData = {
   song: { title: string; artist: string; cover: string; votes: number; rank: number } | null;
   votesCast: number;
   twin: { firstName: string; song: string; more: number } | null;
-  soundtrack: Soundtrack | null;
   fest: { photos: number; songs: number; topSong: string | null; busiestEvent: string | null; passes: number; live: boolean };
 };
 

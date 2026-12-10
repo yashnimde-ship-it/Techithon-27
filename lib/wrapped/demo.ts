@@ -1,7 +1,6 @@
 import { bySlug } from "@/lib/events/catalog";
 import seed from "@/lib/archive/seed-manifest.json";
 import { pickStatus } from "./status";
-import { DEMO_SOUNDTRACK } from "./soundtrack";
 import type { WrappedData, WrappedEvent } from "./types";
 
 const ev = (slug: string, minutes: number, checkedInAt: string): WrappedEvent => {
@@ -24,7 +23,6 @@ export function demoWrapped(fest: WrappedData["fest"]): WrappedData {
     song: { title: "Kesariya", artist: "Arijit Singh", cover: seed[4]?.file ?? seed[0].file, votes: 7, rank: 3 },
     votesCast: 12,
     twin: { firstName: "Isha", song: "Kesariya", more: 2 },
-    soundtrack: DEMO_SOUNDTRACK,
     fest,
   };
 }

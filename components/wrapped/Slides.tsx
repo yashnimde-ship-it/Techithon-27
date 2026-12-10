@@ -371,50 +371,6 @@ function Photos({ d }: { d: WrappedData }) {
   );
 }
 
-function TopArtist({ d }: { d: WrappedData }) {
-  const st = d.soundtrack!;
-  return (
-    <Center>
-      <Rise>
-        <p className="text-sm text-paper/70">Your top artist on Spotify</p>
-      </Rise>
-      <Rise d={250}>
-        <p className="glow-num mt-1 text-[clamp(3.6rem,18vw,5.6rem)] leading-[0.9] font-black text-mint" style={WIDE}>
-          {st.artists[0].name}
-        </p>
-      </Rise>
-      <Rise d={800}>
-        <div className="mt-6 flex flex-wrap justify-center gap-1.5">
-          {st.artists.slice(1).map((a, k) => (
-            <span key={a.name} className="rounded-full bg-paper/12 px-3 py-1 text-sm">
-              {k + 2}. {a.name}
-            </span>
-          ))}
-        </div>
-      </Rise>
-      <Rise d={1100}>
-        <p className="mt-4 text-xs text-paper/55">{st.source}</p>
-      </Rise>
-    </Center>
-  );
-}
-
-function TopSongs({ d }: { d: WrappedData }) {
-  const st = d.soundtrack!;
-  return (
-    <div className="relative flex flex-1 flex-col">
-      <BigList title="Your top songs" colour="var(--mint)" rows={st.tracks.map((t) => ({ main: t.name, sub: t.by }))} />
-      <div className="absolute inset-x-6 bottom-[4.6rem] z-20 flex justify-center gap-1.5" data-interactive>
-        {st.tracks.map((t, k) => (
-          <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${t.name} on Spotify`} className="grid h-8 min-w-8 place-items-center rounded-full bg-paper/15 px-2 text-xs">
-            {k + 1} ↗
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Disc({ d }: { d: WrappedData }) {
   const s = d.song!;
   return (
@@ -471,7 +427,6 @@ function Receipt({ d }: { d: WrappedData }) {
     ...d.events.map((e) => [e.name, fmtDuration(e.minutes)] as [string, string]),
     ["Photos in the Archive", String(d.photos.length)],
     ...(d.song ? ([["Your disc", `${d.song.votes} votes`]] as [string, string][]) : []),
-    ...(d.soundtrack ? ([["Top artist", d.soundtrack.artists[0].name]] as [string, string][]) : []),
   ];
   return (
     <Center className="justify-start pt-20">
@@ -570,9 +525,6 @@ export function buildSlides(d: WrappedData, onReplay: () => void): Slide[] {
     { key: "t-status", label: "Teaser", aura: AURAS.candy, seconds: 4, node: <StatusTeaser /> },
     { key: "status", label: "Your fest status", aura: AURAS.candy, share: true, node: <Status d={d} /> },
     d.photos.length > 0 && { key: "photos", label: "Your photos", share: true, node: <Photos d={d} /> },
-    !!d.soundtrack && { key: "t-sound", label: "Teaser", aura: AURAS.ocean, auraFocus: "bottom", seconds: 3.5, node: <Teaser title="Your phone had a soundtrack too" sub="Straight from your Spotify." colour="text-mint" /> },
-    !!d.soundtrack && { key: "artist", label: "Your top artist", aura: AURAS.ocean, share: true, node: <TopArtist d={d} /> },
-    !!d.soundtrack && { key: "songs", label: "Your top songs", aura: AURAS.ocean, auraFocus: "top", share: true, seconds: 7, node: <TopSongs d={d} /> },
     !!d.song && { key: "disc", label: "Your disc", aura: AURAS.candy, share: true, node: <Disc d={d} /> },
     !!d.twin && { key: "t-twin", label: "Teaser", aura: AURAS.ocean, seconds: 3.5, node: <Teaser title="Don't panic, but you have a twin" sub="Fest-ically speaking." colour="text-sky" /> },
     !!d.twin && { key: "twin", label: "Your fest twin", aura: AURAS.ocean, share: true, node: <Twin d={d} /> },
