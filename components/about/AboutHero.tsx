@@ -112,8 +112,8 @@ function Clip({ style }: { style: CSSProperties }) {
 function ChancellorPolaroid({ photo }: { photo: string | null }) {
   return (
     <figure
-      className="absolute z-20 -rotate-[5deg] bg-paper"
-      style={{ left: v(70), top: v(1330), width: v(390), padding: `${v(22)} ${v(22)} ${v(18)}` }}
+      className="absolute z-30 -rotate-[5deg] bg-paper"
+      style={{ left: v(70), top: v(1330), width: v(390), padding: `${v(22)} ${v(22)} ${v(18)}`, border: `${v(3)} solid var(--ink)` }}
     >
       <div className="relative aspect-square w-full overflow-hidden bg-grape">
         {photo ? (
@@ -451,7 +451,7 @@ export function AboutHero({ chancellorPhoto = null }: { chancellorPhoto?: string
 
       <div
         className="absolute"
-        style={{ left: v(20), top: v(1407), width: v(246), height: v(169) }}
+        style={{ left: v(70), top: v(1850), width: v(246), height: v(169) }}
       >
         <svg
           viewBox="0 0 246 169"
