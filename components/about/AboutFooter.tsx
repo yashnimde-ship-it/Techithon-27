@@ -200,7 +200,7 @@ function SocialDisc({ social }: { social: Social }) {
       </defs>
       <circle cx="100" cy="100" r="98" fill={social.ring} />
       <circle cx="100" cy="100" r="70" fill="var(--paper)" />
-      <path d="M86 40 Q100 26 114 40 Q100 34 86 40Z" fill={social.ring} />
+      <path d="M86 50 Q100 36 114 50 Q100 44 86 50Z" fill={social.ring} />
       <text style={{ font: "800 11px var(--font-archivo), sans-serif", letterSpacing: "1.5px" }} fill="var(--ink)">
         <textPath href={`#ring-${id}`} startOffset="1%" textLength="476" lengthAdjust="spacing">
           {ring}
