@@ -3,8 +3,8 @@ import { getAdminEmail } from "@/lib/supabase/server";
 import { BUCKET_PENDING, BUCKET_PUBLIC, isSupabaseConfigured } from "@/lib/supabase/env";
 import type { PhotoRow } from "@/lib/archive/types";
 
-type Action = "approve" | "reject" | "remove";
-const ACTIONS = new Set<Action>(["approve", "reject", "remove"]);
+type Action = "approve" | "reject" | "remove" | "delete";
+const ACTIONS = new Set<Action>(["approve", "reject", "remove", "delete"]);
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -45,6 +45,15 @@ export async function POST(request: Request) {
     if (row.status !== "pending") return fail(409, "Already moderated.");
     await supabase.from("photos").update({ status: "rejected" }).eq("id", row.id);
     await supabase.storage.from(BUCKET_PENDING).remove(paths);
+    return Response.json({ ok: true });
+  }
+
+  if (body.action === "delete") {
+    // permanent: both copies of the files (whichever bucket they are in) and the row itself
+    await supabase.storage.from(BUCKET_PENDING).remove(paths);
+    await supabase.storage.from(BUCKET_PUBLIC).remove(paths);
+    const { error: delErr } = await supabase.from("photos").delete().eq("id", row.id);
+    if (delErr) return fail(500, "Could not delete.");
     return Response.json({ ok: true });
   }
 

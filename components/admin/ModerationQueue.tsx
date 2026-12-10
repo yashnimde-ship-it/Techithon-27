@@ -36,9 +36,14 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
   const [error, setError] = useState<string | null>(null);
 
   const act = useCallback(
-    async (item: QueueItem, action: "approve" | "reject" | "remove") => {
+    async (item: QueueItem, action: "approve" | "reject" | "remove" | "delete") => {
       if (busy) return;
-      if (action === "remove" && !window.confirm(`Take #${padNumber(item.number ?? 0)} down from ${noun}?`)) return;
+      if (action === "remove" && !window.confirm(`Hide #${padNumber(item.number ?? 0)} from ${noun}? (it can't be put back from here)`)) return;
+      if (
+        action === "delete" &&
+        !window.confirm(`Delete ${item.number ? `#${padNumber(item.number)}` : "this item"} by ${item.name} permanently? This can't be undone.`)
+      )
+        return;
       setBusy(item.id);
       setError(null);
       const res = await fetch(endpoint, {
@@ -59,12 +64,17 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
       } else if (action === "reject") {
         setPending((l) => l.filter((x) => x.id !== item.id));
         setCounts((c) => ({ ...c, pending: c.pending - 1, rejected: c.rejected + 1 }));
+      } else if (action === "delete") {
+        const wasPending = pending.some((x) => x.id === item.id);
+        setPending((l) => l.filter((x) => x.id !== item.id));
+        setApproved((l) => l.filter((x) => x.id !== item.id));
+        setCounts((c) => (wasPending ? { ...c, pending: c.pending - 1 } : { ...c, approved: c.approved - 1 }));
       } else {
         setApproved((l) => l.filter((x) => x.id !== item.id));
         setCounts((c) => ({ ...c, approved: c.approved - 1, rejected: c.rejected + 1 }));
       }
     },
-    [busy, endpoint, noun],
+    [busy, endpoint, noun, pending],
   );
 
   const items = tab === "pending" ? pending : approved;
@@ -162,11 +172,20 @@ export function ModerationQueue({ pending: p0, approved: a0, counts: c0, email, 
                     type="button"
                     disabled={busy === item.id}
                     onClick={() => act(item, "remove")}
-                    className="pill pill--paper cursor-pointer border border-line disabled:opacity-50"
+                    className="pill pill--paper flex-1 cursor-pointer border border-line disabled:opacity-50"
                   >
-                    Remove
+                    Hide
                   </button>
                 )}
+                <button
+                  type="button"
+                  disabled={busy === item.id}
+                  onClick={() => act(item, "delete")}
+                  aria-label={`Delete ${item.name}'s ${noun === "the jukebox" ? "song" : "photo"} permanently`}
+                  className="pill cursor-pointer bg-signal text-paper disabled:opacity-50"
+                >
+                  Delete
+                </button>
               </div>
             </li>
           ))}

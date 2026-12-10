@@ -2,8 +2,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getAdminEmail } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-type Action = "approve" | "reject" | "remove";
-const ACTIONS = new Set<Action>(["approve", "reject", "remove"]);
+type Action = "approve" | "reject" | "remove" | "delete";
+const ACTIONS = new Set<Action>(["approve", "reject", "remove", "delete"]);
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
@@ -22,6 +22,12 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.rpc("approve_song", { p_id: row.id });
     if (error) return fail(500, "Could not approve.");
     return Response.json({ ok: true, photo: data });
+  }
+  if (body.action === "delete") {
+    // permanent: the song and its votes (song_votes cascades)
+    const { error } = await supabase.from("songs").delete().eq("id", row.id);
+    if (error) return fail(500, "Could not delete.");
+    return Response.json({ ok: true });
   }
   if (body.action === "reject" && row.status !== "pending") return fail(409, "Already moderated.");
   await supabase.from("songs").update({ status: "rejected" }).eq("id", row.id);
