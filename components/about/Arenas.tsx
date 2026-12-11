@@ -270,22 +270,11 @@ export function Arenas() {
           ⋮ Meet the arenas
         </span>
 
-        <h2
-          aria-label={`The ${a.crew}`}
-          className="absolute inset-x-0 text-center"
-          style={{ top: v(150) }}
-        >
-          <span
-            aria-hidden="true"
-            className="font-condensed block"
-            style={{ fontSize: v(262), lineHeight: 0.8, color: a.title }}
-          >
-            The
-          </span>
+        {/* "THE BUILDERS" as one arched line in the clear space under the cards and the big disc,
+            so nothing covers it (it used to sit behind them) */}
+        <h2 aria-label={`The ${a.crew}`} className="absolute inset-x-0" style={{ top: v(612) }}>
+          <SmileWord word={`The ${a.crew}`} color={a.title} />
         </h2>
-        <div className="absolute inset-x-0" style={{ top: v(464) }}>
-          <SmileWord word={a.crew} color={a.title} />
-        </div>
 
         {/* Showcase cards with tape */}
         <div
@@ -409,17 +398,21 @@ export function Arenas() {
         </div>
 
         {/* Right: wheel of discs — chosen one rotates to the front (left of the wheel) */}
-        <span
-          className="font-condensed absolute -rotate-12"
+        <button
+          type="button"
+          onClick={() => choose((i + 1) % N)}
+          className="font-condensed absolute -rotate-6 cursor-pointer rounded-full transition-transform hover:scale-105"
           style={{
-            left: v(1207),
-            top: v(359),
-            fontSize: t(15, 10),
-            color: a.tagBg,
+            left: v(1128),
+            top: v(622),
+            fontSize: t(22, 12),
+            padding: `${v(10)} ${v(18)}`,
+            background: a.tagBg,
+            color: a.tagFg,
           }}
         >
-          Roll it!
-        </span>
+          Tap here to roll it ↑
+        </button>
         <div className="absolute" style={{ left: v(1363), top: v(443) }}>
           {ARENAS.map((x, j) => {
             const ang = Math.PI + ((j - i) * 2 * Math.PI) / N;
