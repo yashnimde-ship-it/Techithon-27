@@ -277,6 +277,16 @@ scanned. Revoke works instantly (status checked on every scan).
 already rate-limited and verified by Supabase. Service role: `lib/scan/auth.ts` reads one volunteer
 row by the session's own email (added to CLAUDE.md).
 
+### D-032 · Scanner sign-in checks name + email on the server
+**Date:** 11 Dec 2026
+**Decision:** `/scan` no longer sends sign-in links from the browser. The form posts name + email to
+`/api/scan/login`, which sends the Supabase email link only if the email is an organiser's or the
+name AND email match an `approved` volunteer (name compared case/space-insensitively). Every other
+case returns the same "waiting for approval" answer; an unknown email is added to the approval
+queue (existing rows are never changed from there). Rate-limited per IP and per email.
+**Why:** Yash asked that a wrong name or email must never get a scanner link. Access is still
+re-checked on every scan (D-031), so a revoked volunteer stops working instantly.
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

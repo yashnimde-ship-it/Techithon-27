@@ -136,8 +136,8 @@ export function Scanner({ email, role, events }: { email: string; role: "admin" 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="mono-sm text-muted">
-          {role === "admin" ? "Organiser" : "Volunteer"} · {email}
+        <p className={`mono-sm rounded-full px-3 py-1 ${role === "admin" ? "bg-sun" : "bg-mint"}`}>
+          Signed in as {role === "admin" ? "organiser" : "volunteer"}: <b>{email}</b>
         </p>
         <button type="button" onClick={signOut} className="mono-label cursor-pointer underline underline-offset-4">
           Sign out

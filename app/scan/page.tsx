@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AdminLogin } from "@/components/admin/AdminLogin";
+import { ScanLogin } from "@/components/scan/ScanLogin";
 import { Scanner } from "@/components/scan/Scanner";
 import { EVENTS } from "@/lib/events/catalog";
 import { getScanner, signedInEmail } from "@/lib/scan/auth";
@@ -22,20 +21,10 @@ async function Gate({ searchParams }: { searchParams: Promise<{ error?: string }
   const email = await signedInEmail();
   return (
     <div className="flex flex-col gap-6">
-      <p className="leading-relaxed">Sign in with the Gmail an organiser approved. We&apos;ll email you a sign-in link.</p>
-      <AdminLogin
-        error={error}
-        signedInAs={email}
-        next="/scan"
-        label="Volunteer email"
-        notAllowed="isn't an approved volunteer yet. Ask an organiser, or sign out and use the right email."
-      />
-      <p className="text-sm text-muted">
-        Not a volunteer yet?{" "}
-        <Link href="/volunteer" className="underline underline-offset-4 hover:text-signal">
-          Ask to volunteer
-        </Link>
+      <p className="leading-relaxed">
+        Enter your name and email exactly as approved. We check both before sending a sign-in link to that email.
       </p>
+      <ScanLogin error={error} signedInAs={email} />
     </div>
   );
 }
