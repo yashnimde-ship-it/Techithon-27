@@ -399,14 +399,11 @@ export function FestKit() {
             <h2 className="font-display text-[length:var(--text-h1)] leading-[0.95]">
               Your whole fest,
               <br />
-              <span className="inline-block bg-ink px-3 text-paper">in one pass.</span>
+              <span className="inline-block bg-ink px-3 text-paper">in a pass.</span>
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
               <SplitLink href="/events" size="lg">
                 Build your pass
-              </SplitLink>
-              <SplitLink href="/jukebox/add" tone="ink" size="lg">
-                Add a song first
               </SplitLink>
             </div>
             <HandNote text="made in Atharva University,|for every builder" className="rotate-[-4deg] text-2xl md:text-3xl" />

@@ -12,7 +12,7 @@ import { Arcade } from "@/components/home/Squad";
 import { Ribbons } from "@/components/home/Ribbons";
 import { CrowdFavourites, CrowdFavouritesFallback } from "@/components/home/CrowdFavourites";
 import { ArchiveSpotlight, ArchiveSpotlightFallback } from "@/components/home/ArchiveSpotlight";
-import { Atharva, Faq, Footer, RegisterCta } from "@/components/home/Closing";
+import { Atharva, Faq, RegisterCta } from "@/components/home/Closing";
 
 /**
  * Homepage (D-012 "Fest Pop"). Section order and interaction patterns follow the reference site
@@ -50,7 +50,6 @@ export default async function Home() {
         <div className="h-2 md:h-4" />
         <RegisterCta />
       </main>
-      <Footer />
       <StickyBadge />
     </>
   );

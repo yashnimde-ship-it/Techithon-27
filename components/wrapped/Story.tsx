@@ -150,7 +150,10 @@ export function Story({ slides, onClose }: { slides: Slide[]; onClose: () => voi
           ))}
         </div>
         <div className="absolute inset-x-3 top-6 z-20 flex items-center justify-between">
-          <span className="mono-sm uppercase opacity-70">Techithon&apos;27 · Wrapped</span>
+          {/* university logo on a paper chip so the maroon wordmark reads on the dark stage */}
+          <span className="inline-flex h-10 items-center rounded-full bg-paper px-3">
+            <img src="/atharva/atharva-university-logo.png" alt="Atharva University" className="h-8 w-auto" />
+          </span>
           <div className="flex items-center gap-1" data-interactive>
             <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play" : "Pause"} className="grid size-9 place-items-center rounded-full bg-paper/10 text-sm">
               {paused ? "▶" : "❚❚"}

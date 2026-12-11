@@ -64,7 +64,22 @@ async function renderCard(d: WrappedData): Promise<Blob> {
   // name on the art block
   text(d.firstName.toUpperCase(), W / 2, ay + ah / 2 + 40, 150, { weight: 900, align: "center" });
   text(d.status.title.toUpperCase(), W / 2, ay + ah / 2 + 120, 54, { weight: 800, align: "center", colour: sun });
-  text("TECHITHON'27 · WRAPPED", ax + 40, ay + 70, 32, { font: mono, weight: 700 });
+  // university logo, top-left of the art block, on a paper chip
+  const logo = await new Promise<HTMLImageElement | null>((res) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = "/atharva/atharva-university-logo.png";
+  });
+  if (logo) {
+    const lh = 64;
+    const lw = (logo.naturalWidth / logo.naturalHeight) * lh;
+    g.fillStyle = paper;
+    g.beginPath();
+    g.roundRect(ax + 32, ay + 32, lw + 40, lh + 24, (lh + 24) / 2);
+    g.fill();
+    g.drawImage(logo, ax + 52, ay + 44, lw, lh);
+  } else text("ATHARVA UNIVERSITY", ax + 40, ay + 70, 32, { font: mono, weight: 700 });
 
   // two lists
   const { left, right, stat } = lists(d);
@@ -114,7 +129,9 @@ export function ShareCard({ d, onReplay }: { d: WrappedData; onReplay: () => voi
       <div className="relative aspect-[9/16] overflow-hidden rounded-[1rem] bg-[#1e1e20] p-[6%] text-left ring-1 ring-paper/15">
         <div className="relative aspect-[1/1] overflow-hidden rounded-[0.7rem] bg-grape">
           <Aura palette={AURAS.grape} focus="full" />
-          <p className="mono-sm relative p-2 text-[0.5rem] text-paper">TECHITHON&apos;27 · WRAPPED</p>
+          <span className="relative m-2 inline-flex h-5 items-center rounded-full bg-paper px-1.5">
+            <img src="/atharva/atharva-university-logo.png" alt="Atharva University" className="h-3.5 w-auto" />
+          </span>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <p className="font-display text-3xl text-paper">{d.firstName}</p>
             <p className="text-[0.6rem] font-black uppercase text-sun">{d.status.title}</p>
