@@ -38,7 +38,10 @@ export async function POST(request: Request) {
   const supabase = createAdminClient();
   const { data: v } = await supabase.from("volunteers").select("name,status").eq("email", email).maybeSingle<{ name: string; status: string }>();
 
-  const allowed = admins().includes(email) || (v?.status === "approved" && norm(v.name) === norm(name));
+  const nameOk = !!v && norm(v.name) === norm(name);
+  // organisers too must match their volunteer name when they have one; with no volunteer row,
+  // an organiser's email alone is enough (their inbox is still the gate)
+  const allowed = (v?.status === "approved" && nameOk) || (admins().includes(email) && (!v || nameOk));
   if (!allowed) {
     // unknown email → goes into the approval queue; existing rows are never changed from here
     if (!v) await supabase.from("volunteers").insert({ name, email });
