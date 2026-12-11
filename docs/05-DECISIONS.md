@@ -262,6 +262,21 @@ We get that with a gradient map: a wobbly distance field from an off-screen anch
 - /about is already the fest story in the Sweet Tape About layout (D-014), so the university page needs its own structure.
 - The founder's own website gives both 1998 and 1999, which these founding years settle.
 
+### D-031 · Volunteers + door scanner (no separate codes)
+**Date:** 11 Dec 2026
+**Decision:** Volunteers ask at `/volunteer` (name, Gmail, optional mobile) → organiser approves in
+`/admin/volunteers` → we email them the `/scan` link → they sign in with the normal Supabase email
+link (same as admin). `/scan` opens only for ADMIN_EMAILS or a `volunteers` row with status
+`approved` (`lib/scan/auth.ts`). Scans post to `/api/scan`, which validates the pass on the server
+(exists, paid, includes the chosen event) and inserts into `check_ins`; `unique(registration_id,
+event_slug)` makes double check-ins impossible and the reply says when and by whom it was first
+scanned. Revoke works instantly (status checked on every scan).
+**Library:** `jsqr` (Apache-2.0, ~280 KB unpacked, loaded only on /scan when the browser lacks
+`BarcodeDetector`, i.e. iPhone Safari). Needed because Safari has no built-in QR detector.
+**Why no emailed code:** one less secret to store, expire and leak; can't be forwarded; sign-in is
+already rate-limited and verified by Supabase. Service role: `lib/scan/auth.ts` reads one volunteer
+row by the session's own email (added to CLAUDE.md).
+
 ### D-005 · Plain `<img>` instead of `next/image` for archive photos
 **Date:** 4 Dec 2026
 **Decision:** Archive photos use `<img loading="lazy">`; the `@next/next/no-img-element` lint rule is off.

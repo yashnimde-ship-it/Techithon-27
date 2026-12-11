@@ -3,7 +3,20 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function AdminLogin({ error, signedInAs }: { error?: string; signedInAs?: string | null }) {
+export function AdminLogin({
+  error,
+  signedInAs,
+  next = "/admin/archive",
+  label = "Organiser email",
+  notAllowed = "is not on the organiser list.",
+}: {
+  error?: string;
+  signedInAs?: string | null;
+  /** where the email link lands after sign-in */
+  next?: string;
+  label?: string;
+  notAllowed?: string;
+}) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -14,7 +27,7 @@ export function AdminLogin({ error, signedInAs }: { error?: string; signedInAs?:
     const { error: err } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/admin/archive`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         shouldCreateUser: true,
       },
     });
@@ -30,7 +43,7 @@ export function AdminLogin({ error, signedInAs }: { error?: string; signedInAs?:
     <div className="flex max-w-md flex-col gap-6">
       {signedInAs && (
         <p className="mono-label rounded-2xl bg-blush px-4 py-3">
-          {signedInAs} is not on the organiser list.{" "}
+          {signedInAs} {notAllowed}{" "}
           <button type="button" onClick={signOut} className="cursor-pointer underline underline-offset-4">
             Sign out
           </button>
@@ -42,7 +55,7 @@ export function AdminLogin({ error, signedInAs }: { error?: string; signedInAs?:
       ) : (
         <form onSubmit={send} className="flex flex-col gap-4">
           <label className="flex flex-col gap-2">
-            <span className="mono-label">Organiser email</span>
+            <span className="mono-label">{label}</span>
             <input
               type="email"
               required

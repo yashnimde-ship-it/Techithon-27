@@ -143,6 +143,7 @@ export function Footer() {
             <Link href="/archive" className="pill pill--paper">Archive</Link>
             <Link href="/jukebox" className="pill pill--paper">Jukebox</Link>
             <Link href="/wrapped" className="pill pill--paper">Wrapped</Link>
+            <Link href="/volunteer" className="pill pill--paper">Volunteer</Link>
           </nav>
         </div>
         <FestBoard />
