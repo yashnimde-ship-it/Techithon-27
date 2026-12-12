@@ -24,7 +24,13 @@ export async function POST(request: Request) {
 
   if (body.action === "delete") {
     const { error } = await supabase.from("volunteers").delete().eq("id", row.id);
-    return error ? fail(500, "Could not delete.") : Response.json({ ok: true });
+    if (error) return fail(500, "Could not delete.");
+    await supabase.from("audit_log").insert({
+      actor: admin,
+      action: "volunteer.delete",
+      detail: { volunteer_id: row.id, name: row.name, email: row.email },
+    });
+    return Response.json({ ok: true });
   }
 
   const next = { approve: "approved", reject: "rejected", revoke: "revoked" }[body.action];

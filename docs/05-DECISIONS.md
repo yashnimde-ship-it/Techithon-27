@@ -338,3 +338,16 @@ user-HTML sink); `img-src https:` (cover art from several Apple/Spotify CDNs; im
 'none'` backs up the `X-Frame-Options: DENY` from D-033.
 **Why:** D-033 deliberately left CSP out because a wrong policy silently breaks the live site and
 couldn't be tested from the build box. The Report-Only flag + browser testing closes that gap safely.
+
+### D-036 · Low-severity hardening from the security review
+**Date:** 12 Dec 2026
+**Decision:** Three low-severity items from the review:
+- **Upload MIME sniffing** — `app/api/archive/upload` no longer trusts the browser-declared
+  Content-Type; it reads the file's leading magic bytes and requires them to be a real JPEG/PNG/WebP
+  that matches the declared type, else 415.
+- **Audit-logged deletes** — the permanent `delete` actions in `archive/moderate`, `jukebox/moderate`
+  and `admin/volunteers` now write an `audit_log` row (actor, action, detail) so removals are traceable.
+- **Stamp secret** — verified against production that `STAMP_SECRET`/`VOTE_SALT` is set (the live site
+  rejects a code computed from the public default), so stamp codes are not forgeable. No code change.
+**Why:** Defense-in-depth items flagged in the pre-judging review; the key rotation (#8) is handled
+manually by the owner.

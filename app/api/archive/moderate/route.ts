@@ -54,6 +54,11 @@ export async function POST(request: Request) {
     await supabase.storage.from(BUCKET_PUBLIC).remove(paths);
     const { error: delErr } = await supabase.from("photos").delete().eq("id", row.id);
     if (delErr) return fail(500, "Could not delete.");
+    await supabase.from("audit_log").insert({
+      actor: admin,
+      action: "photo.delete",
+      detail: { photo_id: row.id, uploader_name: row.uploader_name, event_slug: row.event_slug },
+    });
     return Response.json({ ok: true });
   }
 

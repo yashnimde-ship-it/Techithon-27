@@ -14,7 +14,11 @@ export async function POST(request: Request) {
   if (!body?.id || !body.action || !ACTIONS.has(body.action)) return fail(400, "Bad request.");
 
   const supabase = createAdminClient();
-  const { data: row } = await supabase.from("songs").select("id, status").eq("id", body.id).maybeSingle();
+  const { data: row } = await supabase
+    .from("songs")
+    .select("id, status, title, artist")
+    .eq("id", body.id)
+    .maybeSingle<{ id: string; status: string; title: string; artist: string }>();
   if (!row) return fail(404, "Song not found.");
 
   if (body.action === "approve") {
@@ -27,6 +31,11 @@ export async function POST(request: Request) {
     // permanent: the song and its votes (song_votes cascades)
     const { error } = await supabase.from("songs").delete().eq("id", row.id);
     if (error) return fail(500, "Could not delete.");
+    await supabase.from("audit_log").insert({
+      actor: (await getAdminEmail()) ?? "system",
+      action: "song.delete",
+      detail: { song_id: row.id, title: row.title, artist: row.artist },
+    });
     return Response.json({ ok: true });
   }
   if (body.action === "reject" && row.status !== "pending") return fail(409, "Already moderated.");
