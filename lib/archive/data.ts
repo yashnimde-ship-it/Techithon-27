@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { rowToPhoto } from "./map";
 import seed from "./seed-manifest.json";
-import type { Photo, PhotoRow } from "./types";
+import { PHOTO_PUBLIC_COLUMNS, type Photo, type PhotoRow } from "./types";
 
 const SEED_NAMES = [
   "Aarav Shah", "Isha Patil", "Kabir Mehta", "Ananya Iyer", "Rohan Desai", "Meera Nair",
@@ -37,7 +37,7 @@ export async function getArchive(): Promise<ArchiveData> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("photos")
-    .select("*")
+    .select(PHOTO_PUBLIC_COLUMNS)
     .eq("status", "approved")
     .order("number", { ascending: false })
     .limit(500);

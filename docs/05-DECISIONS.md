@@ -351,3 +351,18 @@ couldn't be tested from the build box. The Report-Only flag + browser testing cl
   rejects a code computed from the public default), so stamp codes are not forgeable. No code change.
 **Why:** Defense-in-depth items flagged in the pre-judging review; the key rotation (#8) is handled
 manually by the owner.
+
+### D-037 · Hide submitter_hash from the public; origin never from headers in production
+**Date:** 12 Dec 2026
+**Decision:**
+- **submitter_hash** — the public pages read `photos`/`songs` with explicit column lists
+  (`PHOTO_PUBLIC_COLUMNS`, `SONG_PUBLIC_COLUMNS`) instead of `*`, and migration
+  `20261212000000_hide_submitter_hash.sql` replaces the table-level `SELECT` for anon/authenticated
+  with column-level grants that leave the hash out. Server code (service role) still uses it for caps
+  and Wrapped. Realtime only sends columns the subscribing role can select.
+- **siteOrigin()** — uses `NEXT_PUBLIC_SITE_URL`, then Vercel's `VERCEL_PROJECT_PRODUCTION_URL`;
+  only local dev falls back to the request's Host header. Production with neither set fails loudly
+  instead of building email/magic-link URLs from spoofable headers.
+**Why:** Findings #11 and #13 of the security review. The publishable key is in the browser bundle by
+design, so anything the anon role can select is public: the per-device hash let anyone link one
+person's anonymous submissions. #12 (seat oversell race) is deferred until the payment gateway is live.

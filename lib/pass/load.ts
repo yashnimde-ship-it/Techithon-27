@@ -6,9 +6,17 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { demoPass } from "./demo";
 import type { PassData, PassStatus } from "./types";
 
-/** Site origin for links/QRs: NEXT_PUBLIC_SITE_URL in production, else the request's own host. */
+/**
+ * Site origin for links/QRs (D-037). Production never trusts request headers for this: emails and
+ * magic-link redirects built from a spoofable Host/X-Forwarded-Host could point at another site.
+ * Order: NEXT_PUBLIC_SITE_URL → Vercel's own production domain → (dev only) the request's host.
+ */
 export async function siteOrigin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Set NEXT_PUBLIC_SITE_URL: links and emails can't be built from request headers in production.");
+  }
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");

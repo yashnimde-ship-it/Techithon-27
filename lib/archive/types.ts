@@ -29,3 +29,7 @@ export type PhotoRow = {
 };
 
 export const padNumber = (n: number) => String(n).padStart(3, "0");
+
+/** Columns the public (anon) role may read (D-037). Never `*`: submitter_hash stays server-only. */
+export const PHOTO_PUBLIC_COLUMNS =
+  "id, number, uploader_name, caption, event_slug, width, height, path_full, path_thumb, status, consent, created_at, approved_at";

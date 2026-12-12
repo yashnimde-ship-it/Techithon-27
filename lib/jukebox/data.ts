@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import seed from "@/lib/archive/seed-manifest.json";
-import { rowToSong, type Song, type SongRow } from "./types";
+import { SONG_PUBLIC_COLUMNS, rowToSong, type Song, type SongRow } from "./types";
 
 /** Demo discs (labels = generated TECHITHON posters). No audio. */
 export const demoSongs: Song[] = seed.slice(0, 10).map((s, i) => ({
@@ -31,7 +31,7 @@ export async function getJukebox(): Promise<JukeboxData> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("songs")
-    .select("*")
+    .select(SONG_PUBLIC_COLUMNS)
     .eq("status", "approved")
     .order("number", { ascending: false })
     .limit(300);

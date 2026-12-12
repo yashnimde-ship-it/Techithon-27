@@ -61,3 +61,7 @@ export const rowToSong = (r: SongRow): Song => ({
   votes: r.votes,
   createdAt: r.approved_at ?? r.created_at,
 });
+
+/** Columns the public (anon) role may read (D-037). Never `*`: submitter_hash stays server-only. */
+export const SONG_PUBLIC_COLUMNS =
+  "id, number, source, external_id, title, artist, cover_url, preview_url, external_url, added_by, dedication, votes, status, created_at, approved_at";
