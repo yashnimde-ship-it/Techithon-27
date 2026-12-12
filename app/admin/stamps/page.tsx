@@ -25,7 +25,7 @@ async function Posters({ searchParams }: { searchParams: Promise<{ error?: strin
   const origin = await siteOrigin();
   const local = /localhost|127\.0\.0\.1/.test(origin);
   const posters = await Promise.all(
-    SPOTS.map(async (s) => ({ ...s, url: `${origin}/stamp/${s.slug}?k=${stampCode(s.slug)}`, svg: await qrSvg(`${origin}/stamp/${s.slug}?k=${stampCode(s.slug)}`) })),
+    SPOTS.map(async (s) => ({ ...s, url: `${origin}/stamp/${s.slug}?k=${stampCode(s.slug)}`, svg: await qrSvg(`${origin}/stamp/${s.slug}?k=${stampCode(s.slug)}`, { crest: false }) })),
   );
   return (
     <>

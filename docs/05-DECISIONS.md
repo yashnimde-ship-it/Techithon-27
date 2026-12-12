@@ -455,3 +455,18 @@ added, optimise the pass around dates and timings:**
 - Optional: an "Add to calendar" (.ics) link on the pass, and a reminder email the morning of each day.
 Decide the exact window and whether outside-window scans are a warning or a rejection when the
 schedule is final.
+
+### D-044 · Atharva University crest in the centre of pass QRs
+**Date:** 12 Dec 2026
+**Decision:** Pass QRs (pass page, emailed pass, home-page demo) show the university crest (shield,
+laurels and red ribbon; the founder's name below is cropped off) on a white tile in the middle,
+darkened so the gold laurels don't fade ("option B"). The tile is 26% of the QR width, and these QRs use
+error-correction level **H** (rebuilds ~30% of the code) instead of M. Stamps QRs stay plain at level M.
+Assets come from `scripts/make-qr-crest.mjs`: `public/atharva/qr-crest.png` for the SVG and a 105 px copy
+embedded in `lib/pass/qr-crest.ts` for the email PNG (files in `public/` aren't bundled with server
+functions). The email PNG is composited with **pngjs** (pure JS, already installed via `qrcode`, now a
+direct dependency) rather than sharp, so no native image library runs at request time.
+**Tested:** jsQR (the scanner's own decoder) reads real pass URLs from both the PNG and the SVG at 480,
+220, 160 and 130 px with blur; with the crest at 34% it still read. **Still to do:** scan one live pass
+with a phone camera, Google Lens and `/scan` on a real phone.
+**Why:** A branded pass looks official, and level H keeps a wide safety margin for cracked screens and glare.
