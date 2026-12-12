@@ -164,18 +164,20 @@ Only discs within ±3 of the active one are mounted.
 
 | # | Check | How | ✅ |
 |---|---|---|---|
-| 1 | Search returns Indian-store results (e.g. "Arijit") in < 1 s (cached < 100 ms) | Network tab | ✅ "Kesariya" → 5 India-store results with covers + previews (4 Dec, localhost) |
-| 2 | Spotify link + `spotify.link` short link both resolve | Paste both | ◐ open.spotify.com link ✅ (title, cover, artist backfilled); short link untested |
-| 3 | Spotify cover missing → iTunes fallback cover shows | Force-fail oEmbed thumbnail | ☐ |
-| 4 | Duplicate song → becomes a vote, no second disc | Add same song twice | ☐ |
-| 5 | Pending songs not visible publicly | Anon query | ✅ RLS verified on local Postgres (anon can't read votes or pending) |
+| 1 | Search returns Indian-store results (e.g. "Arijit") in < 1 s (cached < 100 ms) | Network tab | ✅ 12 Dec, live: "kesariya" → 5 India-store results, first (uncached) call 0.86 s; repeat calls 0.36 s median measured from outside India (network round trip, not server time) |
+| 2 | Spotify link + `spotify.link` short link both resolve | Paste both | ◐ unit-tested 12 Dec (mocked network): open.spotify.com, intl-en and both kinds of spotify.link short link (redirect and HTML page) resolve; non-Spotify links refused. A real short link pasted on the live site is still untested |
+| 3 | Spotify cover missing → iTunes fallback cover shows | Force-fail oEmbed thumbnail | ✅ unit-tested 12 Dec: oEmbed without a thumbnail → iTunes 600 px cover used and artist backfilled; Spotify cover kept when present |
+| 4 | Duplicate song → becomes a vote, no second disc | Add same song twice | ◐ code: an approved duplicate becomes a vote (`duplicate: true`, same disc number); a pending duplicate gets "already waiting for approval". Live check (adds a real song) pending |
+| 5 | Pending songs not visible publicly | Anon query | ✅ RLS verified on local Postgres and on the live project (12 Dec): anon can't read votes or pending songs; `submitter_hash` hidden |
 | 6 | Approve → disc appears live | Two tabs | ◐ Approve → disc #001 on the wall ✅; live two-tab check pending |
 | 7 | Vote count updates live in another tab | Two tabs | ◐ Vote toggles + persists (♥ 1) ✅; two-tab live check pending |
-| 8 | iTunes disc plays 30 s preview on the disc; Apple badge visible | Desktop + phone | ◐ Plays + disc spins + countdown ✅ (desktop); official badge TODO |
+| 8 | iTunes disc plays 30 s preview on the disc; Apple badge visible | Desktop + phone | ◐ Plays + disc spins + countdown ✅ (desktop); "Preview via Apple Music ↗" text link shown, official Apple badge still TODO |
 | 9 | Spotify disc opens Spotify embed (works logged-out) | Incognito | ☐ |
 | 10 | 60 fps drag on a mid-range Android; no audio autoplay before a tap | Real phone | ☐ |
 | 11 | 360 px layout | DevTools | ✅ (Playwright, demo mode) |
-| 12 | Search rate limit + cache protect the ~20/min Apple limit | 30 rapid searches | ☐ |
+| 12 | Search rate limit + cache protect the ~20/min Apple limit | 30 rapid searches | ◐ 12 Dec, live: 30 rapid searches all 200 (15-min cache). Gap: the per-IP limit is 120/min, so many *different* queries could still exceed Apple's ~20/min; searches then fail politely (502 "unavailable right now") |
+
+**Still to test by hand (12 Dec):** 2 with a real spotify.link, 4/6/7 with two browsers on the live site, 9 in an incognito window, 10 on a mid-range Android.
 
 ---
 

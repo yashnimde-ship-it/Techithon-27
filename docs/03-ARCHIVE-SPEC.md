@@ -93,12 +93,14 @@ After submit: `"#PENDING — your photo is in the queue. It'll appear in the Arc
 |---|---|---|---|
 | 1 | Upload works from an Android phone on mobile data | Real device, not DevTools | ☐ |
 | 2 | Upload works from an iPhone (HEIC photo) | Real device | ☐ |
-| 3 | Pending photo NOT visible publicly | Query `photos` with anon key; try the pending storage URL | ◐ RLS verified locally (anon sees only approved, can't insert, can't call `approve_photo`); recheck on live project |
+| 3 | Pending photo NOT visible publicly | Query `photos` with anon key; try the pending storage URL | ✅ live project, 12 Dec: anon key from the site bundle can't read pending rows, can't insert, can't call `approve_photo`; `submitter_hash` hidden (column grants) |
 | 4 | Approve → appears live on an open `/archive` tab within 3 s | Two browsers side by side | ☐ |
 | 5 | Grid drag smooth (no jank) with 100 tiles | DevTools Performance, 4× CPU throttle | ☐ |
-| 6 | List hover preview follows cursor; tap works on mobile | Desktop + phone | ☐ |
+| 6 | List hover preview follows cursor; tap works on mobile | Desktop + phone | ✅ 12 Dec, live, Playwright: desktop preview follows the cursor (x 527→827 px) and hides off the list; at 360 px the list shows inline thumbnails and a tap opens `/archive/6` |
 | 7 | Gallery scroll smooth; wipes fire once | Desktop + phone | ☐ |
-| 8 | `prefers-reduced-motion` respected | Emulate in DevTools | ☐ |
+| 8 | `prefers-reduced-motion` respected | Emulate in DevTools | ◐ code: smooth scroll (Lenis) off, Grid/List/Gallery each read the preference, 5 reduced-motion CSS blocks. Browser check pending (only 3 live photos, too few to scroll) |
 | 9 | Works at 360 px width | DevTools device mode | ✅ (Playwright, demo mode) |
-| 10 | Uploads > size cap / wrong type rejected server-side | curl the route directly | ◐ Validation in code; curl test once Supabase is live |
+| 10 | Uploads > size cap / wrong type rejected server-side | curl the route directly | ✅ 12 Dec, live, curl: text bytes labelled JPEG → 415, 1.6 MB → 413, GIF → 415; all refused before anything is stored |
 | 11 | Lighthouse mobile performance ≥ 85 on `/archive` | Lighthouse | ☐ |
+
+**Still to test by hand (12 Dec):** 1 and 2 on real phones, 4 with two browsers (approve a real upload), 5 and 7 once there are ~100 photos, 11 with PageSpeed Insights (pagespeed.web.dev) on the live `/archive`.

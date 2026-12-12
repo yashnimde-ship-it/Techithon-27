@@ -114,14 +114,16 @@ Also store `primaryGenreName` when adding iTunes songs (small change in `lib/juk
 |---|---|---|---|
 | 1 | Story taps forward/back, hold pauses, auto-advance works | Phone | ✅ demo (10 Dec) |
 | 2 | Slides with no data are skipped | Fresh registration | ✅ visitor story drops event slides (10 Dec) |
-| 3 | Hours = scheduled durations of checked-in events; overlap capped | 2 overlapping events | ☐ |
-| 4 | Twin only picks opted-in people; shows first name + shared song | Two test users | ☐ |
-| 5 | Photos/songs from all linked devices appear | Register on 2 phones | ☐ |
-| 6 | Share card downloads as 1080 × 1920 PNG | Phone | ✅ canvas PNG, 1080×1920 |
+| 3 | Hours = scheduled durations of checked-in events; overlap capped | 2 overlapping events | N/A for real stories since D-023 (Wrapped is built from the phone; passes aren't linked, so minutes are 0 and event slides are skipped). Shown only in the sample |
+| 4 | Twin only picks opted-in people; shows first name + shared song | Two test users | N/A since D-023: twins need a pass opt-in, which phone-built stories don't have (`twin: null`). Sample only |
+| 5 | Photos/songs from all linked devices appear | Register on 2 phones | N/A since D-023: each phone builds its own story; nothing is linked across devices by design (privacy) |
+| 6 | Share card downloads as 1080 × 1920 PNG | Phone | ✅ last-slide summary poster: canvas PNG, 1080×1920. Per-slide sharing: see 11–12 |
 | 7 | `/wrapped` shows only this phone's own data (D-023); nothing on the phone → sample + how-to | Incognito | ✅ empty landing; loader unit-tested (other phones never leak) |
 | 8 | 360 px + reduced motion | DevTools | ✅ 360 px, no overflow; animations off with reduced motion |
 | 9 | Stamp spot: valid code stamps once, bad code refused, passport shows count | Scan poster | ✅ demo mode; migration tested on Postgres |
 | 10 | Visitor story (stamps, status, receipt GUEST, poster 6/8) | `/wrapped?demo=visitor` | ✅ 12 slides, 360 + desktop |
+| 11 | "Share this story" shares the slide on screen, not the summary (D-047) | Tap it on several slides | ✅ 12 Dec, local build, Playwright 390 px: first stamp, stamps, status, photos, disc and receipt each gave their own file, no console errors |
+| 12 | Shared slide is a video with the aura moving (D-048) | ffprobe + frames | ✅ 12 Dec: H.264 High MP4, 1080×1920, 30 fps, 6.0 s, 180 frames, ~4.5 MB; frames at 0.2/2.5/5 s show the aura moving. Posting to a real Instagram/WhatsApp story is still to test on a phone |
 
 ---
 
