@@ -325,3 +325,16 @@ dev / demo), so nothing breaks without the env vars.
 serverless/edge (no raw TCP socket).
 **Why:** The in-memory limiter reset per serverless instance and per cold start, so the email-send
 and sign-in limits didn't hold under a real burst. Flagged in the pre-judging security review.
+
+### D-035 · Content-Security-Policy
+**Date:** 12 Dec 2026
+**Decision:** `next.config.ts` adds a CSP via the `CSP_REPORT_ONLY` flag. Shipped first as
+`Content-Security-Policy-Report-Only` (logs violations, blocks nothing) and verified against
+production in the browser — every page checked for console violations — before flipping the flag to
+enforce. Relaxations: `script-src`/`style-src 'unsafe-inline'` (Next inlines its hydration script and
+GSAP writes inline styles; a nonce would force dynamic rendering and break PPR, and there is no
+user-HTML sink); `img-src https:` (cover art from several Apple/Spotify CDNs; images can't execute);
+`connect-src` + `wss` to `*.supabase.co`; `media-src https:` (iTunes previews). `frame-ancestors
+'none'` backs up the `X-Frame-Options: DENY` from D-033.
+**Why:** D-033 deliberately left CSP out because a wrong policy silently breaks the live site and
+couldn't be tested from the build box. The Report-Only flag + browser testing closes that gap safely.
