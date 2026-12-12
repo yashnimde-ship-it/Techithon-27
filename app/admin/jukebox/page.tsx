@@ -20,7 +20,7 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
   const email = await getAdminEmail();
   if (!email) {
     const { data } = await (await createClient()).auth.getUser();
-    return <AdminLogin error={error} signedInAs={data.user?.email ?? null} />;
+    return <AdminLogin error={error} signedInAs={data.user?.email ?? null} next="/admin/jukebox" />;
   }
 
   const supabase = createAdminClient();

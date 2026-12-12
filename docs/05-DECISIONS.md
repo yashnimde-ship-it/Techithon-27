@@ -403,3 +403,15 @@ leak either. Limits: 10 / 10 min per IP, 1 / 5 min and 5 / day per email. Each s
 "Lost this email?" line now links to `/register#resend`.
 **Why no OTP:** a code would go to the same inbox the pass goes to, so it adds a step without adding
 proof. An OTP only matters if the pass were shown on screen, which this deliberately doesn't do.
+
+### D-041 · Sign-in links only for allowed people; public sign-ups off
+**Date:** 12 Dec 2026
+**Decision:** The organiser login no longer calls Supabase from the browser. It posts to
+`/api/admin/login`, which sends a magic link only to emails on `ADMIN_EMAILS`, replies identically to
+everyone, and is rate-limited (6 / 10 min per IP, 3 / 10 min per email). Public sign-ups are switched
+off in Supabase (Authentication → "Allow new users to sign up"), so calling Supabase directly with the
+public key can no longer create accounts or send links to strangers. Accounts are created server-side
+by `lib/auth/ensure-user.ts` (service role) only for organisers and approved volunteers; both login
+routes use `shouldCreateUser: false`. Jukebox and Stamps admin sign-ins now land on their own page.
+**Why:** Security finding #14. Anyone could trigger login emails to any address from the fest's
+sender (spam, and a drain on the Gmail daily quota that pass emails also need) and create junk accounts.

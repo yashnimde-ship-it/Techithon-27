@@ -20,7 +20,7 @@ async function Posters({ searchParams }: { searchParams: Promise<{ error?: strin
   const email = await getAdminEmail();
   if (!email) {
     const { data } = await (await createClient()).auth.getUser();
-    return <AdminLogin error={error} signedInAs={data.user?.email ?? null} />;
+    return <AdminLogin error={error} signedInAs={data.user?.email ?? null} next="/admin/stamps" />;
   }
   const origin = await siteOrigin();
   const local = /localhost|127\.0\.0\.1/.test(origin);

@@ -1,3 +1,4 @@
+import { ensureAuthUser } from "@/lib/auth/ensure-user";
 import { clientIp } from "@/lib/device";
 import { siteOrigin } from "@/lib/pass/load";
 import { rateLimit } from "@/lib/rate-limit";
@@ -49,9 +50,11 @@ export async function POST(request: Request) {
   }
 
   const origin = (await siteOrigin()).replace(/\/$/, "");
+  // D-041: public sign-ups are off, so create the account here, only for allowed people
+  if (!(await ensureAuthUser(email))) return fail(502, "Couldn't send the sign-in email. Try again in a minute.");
   const { error } = await (await createClient()).auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/scan`, shouldCreateUser: true },
+    options: { emailRedirectTo: `${origin}/auth/callback?next=/scan`, shouldCreateUser: false },
   });
   if (error) return fail(502, "Couldn't send the sign-in email. Try again in a minute.");
   return Response.json({ status: "sent" });

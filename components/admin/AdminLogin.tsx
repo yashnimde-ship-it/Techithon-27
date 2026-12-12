@@ -19,19 +19,21 @@ export function AdminLogin({
 }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [problem, setProblem] = useState("Could not send the link. Try again.");
 
+  // D-041: the server decides who gets a link (only ADMIN_EMAILS) and replies the same to everyone
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setState("sending");
-    const supabase = createClient();
-    const { error: err } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-        shouldCreateUser: true,
-      },
-    });
-    setState(err ? "error" : "sent");
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), next }),
+    }).catch(() => null);
+    if (res?.ok) return setState("sent");
+    const j = ((await res?.json().catch(() => null)) ?? {}) as { error?: string };
+    setProblem(j.error ?? "Could not send the link. Try again.");
+    setState("error");
   };
 
   const signOut = async () => {
@@ -51,7 +53,9 @@ export function AdminLogin({
       )}
       {error && <p className="mono-label rounded-2xl bg-blush px-4 py-3">That sign-in link expired or was already used.</p>}
       {state === "sent" ? (
-        <p className="leading-relaxed">Check your inbox for the sign-in link. You can close this tab.</p>
+        <p className="leading-relaxed">
+          If that email is on the organiser list, a sign-in link is on its way. Check your inbox and spam. You can close this tab.
+        </p>
       ) : (
         <form onSubmit={send} className="flex flex-col gap-4">
           <label className="flex flex-col gap-2">
@@ -72,7 +76,7 @@ export function AdminLogin({
           >
             {state === "sending" ? "Sending…" : "Email me a sign-in link"}
           </button>
-          {state === "error" && <p className="mono-label rounded-2xl bg-blush px-4 py-3">Could not send the link. Try again.</p>}
+          {state === "error" && <p className="mono-label rounded-2xl bg-blush px-4 py-3">{problem}</p>}
         </form>
       )}
     </div>
