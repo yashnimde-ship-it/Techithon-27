@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { Badge } from "@/components/home/Badge";
-import { CharReveal } from "./CharReveal";
 import { t, v } from "./u";
 
 /** Official Atharva University profiles (Instagram confirmed by the team; LinkedIn, YouTube and X from the atharvauniversity.org footer, 7 Dec 2026). */
@@ -126,22 +124,8 @@ export function AboutFooter() {
     };
   }, []);
 
-  const links = [
-    { href: "/events", t: "Events" },
-    { href: "/archive", t: "Archive" },
-    { href: "/jukebox", t: "Jukebox" },
-    { href: "/register", t: "Register" },
-  ];
-
   return (
-    <footer className="paper-tex relative -mt-[9vw] bg-grape text-sun" style={{ paddingTop: v(141 + 122) }}>
-      <nav aria-label="Footer" className="relative flex items-start justify-between" style={{ paddingInline: v(14) }}>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className="transition-opacity hover:opacity-70">
-            <CharReveal text={l.t} as="span" scrub={false} start="top 98%" className="font-condensed" style={{ fontSize: t(38, 18), lineHeight: 1 }} />
-          </Link>
-        ))}
-      </nav>
+    <footer className="paper-tex relative -mt-[9vw] bg-grape text-sun" style={{ paddingTop: v(141) }}>
       <div ref={area} className="relative touch-pan-y overflow-hidden select-none" style={{ height: v(744) }}>
         {/* badge sits fully inside the area (not clipped) with clear space above the headline */}
         <div className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: v(16), width: v(181) }}>
