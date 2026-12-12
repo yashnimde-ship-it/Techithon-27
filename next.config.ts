@@ -26,7 +26,7 @@ import type { NextConfig } from "next";
  *  - connect/supabase + wss: Supabase REST and realtime.
  *  - media https:: iTunes 30-second audio previews.
  */
-const CSP_REPORT_ONLY = true;
+const CSP_REPORT_ONLY = false;
 
 const csp = [
   "default-src 'self'",
