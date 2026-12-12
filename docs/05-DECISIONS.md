@@ -467,6 +467,6 @@ embedded in `lib/pass/qr-crest.ts` for the email PNG (files in `public/` aren't 
 functions). The email PNG is composited with **pngjs** (pure JS, already installed via `qrcode`, now a
 direct dependency) rather than sharp, so no native image library runs at request time.
 **Tested:** jsQR (the scanner's own decoder) reads real pass URLs from both the PNG and the SVG at 480,
-220, 160 and 130 px with blur; with the crest at 34% it still read. **Still to do:** scan one live pass
-with a phone camera, Google Lens and `/scan` on a real phone.
+220, 160 and 130 px with blur; with the crest at 34% it still read. **Phone check (12 Dec):** Yash scanned the
+live demo pass with a phone; it opened the pass page.
 **Why:** A branded pass looks official, and level H keeps a wide safety margin for cracked screens and glare.
