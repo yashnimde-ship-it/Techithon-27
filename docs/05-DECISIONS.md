@@ -470,3 +470,11 @@ direct dependency) rather than sharp, so no native image library runs at request
 220, 160 and 130 px with blur; with the crest at 34% it still read. **Phone check (12 Dec):** Yash scanned the
 live demo pass with a phone; it opened the pass page.
 **Why:** A branded pass looks official, and level H keeps a wide safety margin for cracked screens and glare.
+
+### D-045 · University crest as the browser tab icon
+**Date:** 12 Dec 2026
+**Decision:** The tab icon (favicon) is the Atharva University crest instead of the default Next.js "N":
+`app/favicon.ico` (16/32/48 px), `app/icon.png` (256 px) and `app/apple-icon.png` (180 px, on the paper
+colour because iOS fills transparent areas with black). All come from the same darkened crest as the
+QR (D-044) via `scripts/make-qr-crest.mjs`; Next.js picks the files up by name, no layout code needed.
+**Why:** The default framework icon looked unfinished in every tab and bookmark.
