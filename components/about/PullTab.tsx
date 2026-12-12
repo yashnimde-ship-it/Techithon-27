@@ -9,12 +9,12 @@ const ITEMS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/events", label: "Events" },
+  { href: "/register", label: "Register" },
+  { href: "/archive/upload", label: "Upload" },
   { href: "/archive", label: "Archive" },
   { href: "/jukebox", label: "Jukebox" },
-  { href: "/archive/upload", label: "Upload" },
-  { href: "/wrapped", label: "Wrapped" },
   { href: "/volunteer", label: "Volunteer" },
-  { href: "/register", label: "Register" },
+  { href: "/wrapped", label: "Wrapped" },
 ];
 
 // Reference px (1354-wide grid) → px at the current width
