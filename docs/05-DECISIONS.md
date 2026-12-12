@@ -301,3 +301,27 @@ re-checked on every scan (D-031), so a revoked volunteer stops working instantly
 **Date:** 4 Dec 2026
 **Decision:** Without Supabase env vars (or with zero approved photos) the Archive shows 16 generated typographic posters (`scripts/make-seed-posters.mjs` → `public/seed/`). Uploads and moderation show a "demo mode" notice.
 **Why:** The site always looks complete, the wall is never empty on day one, and anyone can clone and run it with no setup.
+
+### D-033 · Security headers in `next.config.ts`
+**Date:** 12 Dec 2026
+**Decision:** Every route gets HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` that keeps
+`camera=(self)` (so the `/scan` QR scanner still works) and denies mic/geolocation/topics.
+**No CSP yet:** a wrong Content-Security-Policy silently breaks the live site, and it can't be
+tested against production from the build box, so CSP is a separate follow-up to be tested on a
+Vercel preview deploy first.
+**Why:** The site shipped with no security headers — clickjacking on `/admin`, `/scan`, `/pass`
+and missing transport/sniffing protections. Flagged in the pre-judging security review.
+
+### D-034 · Durable rate limiting via Upstash Redis
+**Date:** 12 Dec 2026
+**Decision:** `lib/rate-limit.ts` now backs its counters with Upstash Redis (`@upstash/redis`,
+fixed-window `INCR` + `EXPIRE`, Mumbai `ap-south-1`, free tier) instead of a per-process `Map`.
+Counters are shared across all Vercel instances. `rateLimit()` is now `async` (all call sites
+`await` it). It **fails open** if Redis is unreachable (availability wins for a live fest) and
+**falls back to the old in-memory Map** when `UPSTASH_REDIS_REST_URL`/`_TOKEN` are unset (local
+dev / demo), so nothing breaks without the env vars.
+**Library:** `@upstash/redis` (MIT) — HTTP-based client, the one Redis style that works on Vercel
+serverless/edge (no raw TCP socket).
+**Why:** The in-memory limiter reset per serverless instance and per cold start, so the email-send
+and sign-in limits didn't hold under a real burst. Flagged in the pre-judging security review.

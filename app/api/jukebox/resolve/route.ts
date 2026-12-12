@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rate-limit";
 /** Spotify link → title + cover (oEmbed is called server-side because it has no CORS). */
 export async function GET(request: Request) {
   const url = new URL(request.url).searchParams.get("url")?.trim() ?? "";
-  const limit = rateLimit(`resolve:${clientIp(request)}`, 120, 60_000);
+  const limit = await rateLimit(`resolve:${clientIp(request)}`, 120, 60_000);
   if (!limit.ok) return Response.json({ error: "Too many links — wait a few seconds." }, { status: 429 });
   try {
     const id = await spotifyTrackId(url);

@@ -12,7 +12,7 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
  * Only to addresses in ADMIN_EMAILS, so it can't be used to spam anyone.
  */
 export async function POST(request: Request) {
-  if (!rateLimit(`test-email:${clientIp(request)}`, 5, 10 * 60_000).ok) return fail(429, "Too many test emails. Wait 10 minutes.");
+  if (!(await rateLimit(`test-email:${clientIp(request)}`, 5, 10 * 60_000)).ok) return fail(429, "Too many test emails. Wait 10 minutes.");
   const body = (await request.json().catch(() => null)) as { to?: string } | null;
   const to = String(body?.to ?? "").trim().toLowerCase();
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);

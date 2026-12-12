@@ -20,8 +20,8 @@ export async function POST(request: Request) {
     return fail(503, "The jukebox is in demo mode (Supabase not connected).");
   }
   const device = await deviceHash();
-  const limit = rateLimit(`song:${device}`, 5, 10 * 60_000);
-  const campus = rateLimit(`song-ip:${clientIp(request)}`, 200, 10 * 60_000);
+  const limit = await rateLimit(`song:${device}`, 5, 10 * 60_000);
+  const campus = await rateLimit(`song-ip:${clientIp(request)}`, 200, 10 * 60_000);
   if (!limit.ok || !campus.ok) return fail(429, "Slow down — try again in a few minutes.");
 
   const body = (await request.json().catch(() => null)) as Body | null;

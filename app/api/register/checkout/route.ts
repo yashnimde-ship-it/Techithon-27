@@ -19,7 +19,7 @@ const fail = (status: number, error: string, extra: object = {}) => Response.jso
  * return the order id for checkout.
  */
 export async function POST(request: Request) {
-  if (!rateLimit(`checkout:${clientIp(request)}`, 20, 10 * 60_000).ok) return fail(429, "Too many tries. Wait a few minutes.");
+  if (!(await rateLimit(`checkout:${clientIp(request)}`, 20, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { lines?: CartLine[]; draft?: Partial<Draft>; test?: boolean } | null;
   if (!body) return fail(400, "Bad request.");

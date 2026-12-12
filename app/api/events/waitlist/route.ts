@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return fail(503, "The waitlist isn't connected yet. Try again later.");
   }
-  if (!rateLimit(`waitlist:${clientIp(request)}`, 10, 10 * 60_000).ok) return fail(429, "Slow down. Try again in a few minutes.");
+  if (!(await rateLimit(`waitlist:${clientIp(request)}`, 10, 10 * 60_000)).ok) return fail(429, "Slow down. Try again in a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { slug?: string; name?: string; email?: string } | null;
   const name = String(body?.name ?? "").trim();

@@ -19,8 +19,8 @@ export async function POST(request: Request) {
   if (!checkStampCode(spot, k)) return fail(403, "This stamp code isn't valid. Scan the poster on campus.");
 
   const hash = await deviceHash(); // sets the device cookie on a first visit
-  const limit = rateLimit(`stamp:${hash}`, 20, 60_000);
-  const campus = rateLimit(`stamp-ip:${clientIp(request)}`, 600, 60_000);
+  const limit = await rateLimit(`stamp:${hash}`, 20, 60_000);
+  const campus = await rateLimit(`stamp-ip:${clientIp(request)}`, 600, 60_000);
   if (!limit.ok || !campus.ok) return fail(429, "Slow down, try again in a minute.");
 
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {

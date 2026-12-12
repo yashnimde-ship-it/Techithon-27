@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Scanning works once the site is live.");
   const scanner = await getScanner();
   if (!scanner) return fail(401, "Your scanner access isn't active. Sign in again or ask an organiser.");
-  if (!rateLimit(`scan:${scanner.email}`, 90, 60_000).ok) return fail(429, "Too many scans in a minute. Slow down a little.");
+  if (!(await rateLimit(`scan:${scanner.email}`, 90, 60_000)).ok) return fail(429, "Too many scans in a minute. Slow down a little.");
 
   const body = (await request.json().catch(() => null)) as { value?: string; event?: string } | null;
   const event = body?.event ?? "gate";

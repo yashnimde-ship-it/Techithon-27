@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Demo mode." }, { status: 503 });
   }
   const hash = await deviceHash();
-  const limit = rateLimit(`vote:${hash}`, 40, 60_000);
+  const limit = await rateLimit(`vote:${hash}`, 40, 60_000);
   if (!limit.ok) return Response.json({ error: "Too many votes — slow down." }, { status: 429 });
 
   const body = (await request.json().catch(() => null)) as { songId?: string } | null;

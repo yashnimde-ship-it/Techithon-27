@@ -18,8 +18,8 @@ export async function POST(request: Request) {
   }
 
   const device = await deviceHash();
-  const limit = rateLimit(`upload:${device}`, 5, 10 * 60_000);
-  const campus = rateLimit(`upload-ip:${clientIp(request)}`, 200, 10 * 60_000); // campus Wi-Fi shares IPs
+  const limit = await rateLimit(`upload:${device}`, 5, 10 * 60_000);
+  const campus = await rateLimit(`upload-ip:${clientIp(request)}`, 200, 10 * 60_000); // campus Wi-Fi shares IPs
   if (!limit.ok || !campus.ok) return fail(429, "Slow down — try again in a few minutes.", { retryAfter: limit.retryAfter });
 
   let form: FormData;
