@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { PassReview, StepBar } from "./PassReview";
+import { ResendPass } from "./ResendPass";
 import { bySlug, clashes } from "@/lib/events/catalog";
 import { cart, cartTotal, lineTotal, rupees, useCart } from "@/lib/events/cart";
 import { clearDraft, setDraft, useDraft } from "@/lib/events/draft";
@@ -46,6 +47,7 @@ export function RegisterFlow() {
       {at === 1 && <Details draft={draft} onBack={() => go(0)} onNext={() => go(teams.length ? 2 : 3)} />}
       {at === 2 && <Teams draft={draft} onBack={() => go(1)} onNext={() => go(3)} />}
       {at === 3 && <Pay draft={draft} onBack={() => go(teams.length ? 2 : 1)} onEdit={go} />}
+      {at === 0 && <ResendPass />}
     </main>
   );
 }

@@ -74,7 +74,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     </td></tr>
     <tr><td align="center" style="padding:12px 28px 28px">
       <a href="${url}" style="display:inline-block;background:${C.ink};color:${C.paper};font:700 15px Arial,sans-serif;text-decoration:none;padding:14px 26px;border-radius:999px">Open my pass</a>
-      <div style="font:400 13px/1.5 Arial,sans-serif;color:${C.muted};margin-top:14px">Teammates get their own pass by email. Lost this email? Find your pass on the website with your email address.</div>
+      <div style="font:400 13px/1.5 Arial,sans-serif;color:${C.muted};margin-top:14px">Teammates get their own pass by email. Lost this email? <a href="${esc(origin.replace(/\/$/, ""))}/register#resend" style="color:${C.ink}">Resend my pass</a> with your email address.</div>
     </td></tr>
   </table>
   <div style="font:400 12px Arial,sans-serif;color:${C.muted};margin-top:14px">TECHITHON'27 · Atharva University, Mumbai</div>
@@ -90,6 +90,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     "",
     `Show your QR at the entry desk: ${url}`,
     pass.pin ? `Door PIN (only if the QR won't scan, keep it to yourself): ${pass.pin}` : "",
+    `Lost this email? Resend your pass: ${origin.replace(/\/$/, "")}/register#resend`,
   ].join("\n");
 
   return {

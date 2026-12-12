@@ -391,3 +391,15 @@ labelled "organiser"). Every rejection message ends with "Unauthorized pass." Ev
 `scan.<result>` with the scanner's email.
 **Why:** While `TEST_REGISTRATIONS` is on, anyone can mint a pass marked paid; the gate must not
 accept it. Logging rejections closes the gap where repeated scans left no trace.
+
+### D-040 · "Resend my pass" (email only, no OTP)
+**Date:** 12 Dec 2026
+**Decision:** `/register` (first step) has an "Already registered? Resend my pass" form posting to
+`/api/pass/resend`. It emails every valid pass (paid / partially refunded, never test-mode, at most 5)
+for that address **to that address only**; the page never shows a pass. The reply is identical
+whether or not the email is registered, and the lookup + send run in `after()` so timing doesn't
+leak either. Limits: 10 / 10 min per IP, 1 / 5 min and 5 / day per email. Each send is logged to
+`audit_log` (`pass.resend` / `pass.resend_failed`, actor `self-service`). The pass email's
+"Lost this email?" line now links to `/register#resend`.
+**Why no OTP:** a code would go to the same inbox the pass goes to, so it adds a step without adding
+proof. An OTP only matters if the pass were shown on screen, which this deliberately doesn't do.
