@@ -6,7 +6,9 @@ import type { CartLine } from "@/lib/events/cart";
 import { createRegistration, passFromDraft } from "@/lib/register/create";
 import { passEmail } from "@/lib/pass/email";
 import { sendMail } from "@/lib/pass/mailer";
-import { siteOrigin } from "@/lib/pass/load";
+import { loadPass, siteOrigin } from "@/lib/pass/load";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { after } from "next/server";
 
 /** TEST_REGISTRATIONS=on in .env lets organisers register without paying, to test DB → QR → email. */
 const testModeOn = () => process.env.TEST_REGISTRATIONS === "on";
@@ -44,14 +46,19 @@ export async function POST(request: Request) {
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Supabase isn't connected: add SUPABASE_SERVICE_ROLE_KEY to .env.");
     const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode", deviceHash: await deviceHash() });
     if (!saved.ok) return fail(500, saved.error);
-    const mail = await passEmail(passFromDraft(draft, priced.items, saved.reg, "TEST (no payment)"), await siteOrigin());
+    const origin = await siteOrigin();
+    const mail = await passEmail(passFromDraft(draft, priced.items, saved.reg, "TEST (no payment)"), origin);
     const sent = await sendMail(mail);
+    // D-042: every teammate gets their own pass, after the reply so the captain isn't kept waiting
+    const teammates = saved.reg.teammates ?? [];
+    if (teammates.length) after(() => emailTeammates(saved.reg.id, teammates, origin));
     return Response.json({
       ok: true,
       token: saved.reg.token,
       code: saved.reg.code,
       emailed: sent.ok,
       emailError: sent.ok ? undefined : sent.error,
+      teammatesEmailed: teammates.length,
     });
   }
 
@@ -61,4 +68,19 @@ export async function POST(request: Request) {
     });
   }
   return fail(503, `Everything checks out (total ₹${priced.total}). The Razorpay checkout is being connected.`);
+}
+
+/** Email each teammate their own pass (D-042). Each send is logged; a failure never blocks the captain. */
+async function emailTeammates(registrationId: string, teammates: { token: string; code: string }[], origin: string) {
+  const db = createAdminClient();
+  for (const t of teammates) {
+    const pass = await loadPass(t.token);
+    const sent = pass ? await sendMail(await passEmail(pass, origin)) : { ok: false as const, error: "pass not found" };
+    await db.from("audit_log").insert({
+      actor: "system",
+      action: sent.ok ? "teammate_pass.emailed" : "teammate_pass.email_failed",
+      registration_id: registrationId,
+      detail: sent.ok ? { code: t.code } : { code: t.code, error: sent.error },
+    });
+  }
 }

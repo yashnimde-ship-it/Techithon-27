@@ -5,7 +5,7 @@
 import { bySlug, clashes, optionOf, type FestEvent, type FeeOption } from "./catalog";
 import type { CartLine } from "./cart";
 
-export type Member = { name: string; email: string };
+export type Member = { name: string; email: string; phone?: string }; // phone: 10 digits, without +91 (D-042)
 export type Draft = {
   name: string;
   email: string;
@@ -46,23 +46,32 @@ export const teamLines = (lines: CartLine[]) =>
 export function checkTeams(d: Draft, lines: CartLine[]): Errors {
   const e: Errors = {};
   const captain = d.email.trim().toLowerCase();
+  // the same teammate on two of your teams must be the same person (one pass each, D-042)
+  const phoneByEmail = new Map<string, string>();
   for (const { event, option } of teamLines(lines)) {
     const t = d.teams[event.slug] ?? { team: "", members: [] };
     const key = event.slug;
     if (t.team.trim().length < 2) e[`${key}.team`] = "Give your team a name";
     else if (t.team.trim().length > 60) e[`${key}.team`] = "Keep the team name under 60 characters";
-    const filled = t.members.filter((m) => m.name.trim() || m.email.trim());
+    const filled = t.members.filter((m) => m.name.trim() || m.email.trim() || (m.phone ?? "").trim());
     const need = option.players.min - 1;
     if (filled.length < need) e[`${key}.members`] = `Add at least ${need} ${need === 1 ? "teammate" : "teammates"}`;
     if (filled.length > option.players.max - 1) e[`${key}.members`] = `Max ${option.players.max} players including you`;
     const seen = new Set([captain]);
     t.members.forEach((m, i) => {
-      if (!m.name.trim() && !m.email.trim()) return;
+      if (!m.name.trim() && !m.email.trim() && !(m.phone ?? "").trim()) return;
       if (m.name.trim().length < 2) e[`${key}.${i}.name`] = "Enter their name";
       const em = m.email.trim().toLowerCase();
       if (!EMAIL.test(em)) e[`${key}.${i}.email`] = "Enter their email";
       else if (seen.has(em)) e[`${key}.${i}.email`] = "Each player needs a different email";
       seen.add(em);
+      const ph = cleanPhone(m.phone ?? "");
+      if (!/^[6-9]\d{9}$/.test(ph)) e[`${key}.${i}.phone`] = "Enter their 10-digit mobile number";
+      else if (EMAIL.test(em)) {
+        const before = phoneByEmail.get(em);
+        if (before && before !== ph) e[`${key}.${i}.phone`] = "Same email as on another team, so use the same phone";
+        else phoneByEmail.set(em, ph);
+      }
     });
   }
   return e;

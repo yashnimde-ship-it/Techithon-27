@@ -139,12 +139,13 @@ function Teams({ draft, onBack, onNext }: { draft: Draft; onBack: () => void; on
       }}
     >
       <p className="max-w-xl text-muted">
-        You&apos;re the captain and pay once for the team. Teammates get their own QR pass by email after you pay.
+        You&apos;re the captain and pay once for the team. Add each teammate&apos;s name, email and mobile: they get their own QR
+        pass by email after you pay, valid at their team event.
       </p>
       {teamLines(lines).map(({ event, option }) => {
         const t = draft.teams[event.slug] ?? { team: "", members: [] };
         const slots = option.players.max - 1;
-        const rows: Member[] = Array.from({ length: Math.max(t.members.length, option.players.min - 1, 1) }, (_, i) => t.members[i] ?? { name: "", email: "" });
+        const rows: Member[] = Array.from({ length: Math.max(t.members.length, option.players.min - 1, 1) }, (_, i) => t.members[i] ?? { name: "", email: "", phone: "" });
         return (
           <fieldset key={event.slug} className="min-w-0 rounded-[2rem] border-2 border-ink p-5 sm:p-6">
             <legend className="px-2 font-condensed text-3xl">{event.name}</legend>
@@ -164,12 +165,15 @@ function Teams({ draft, onBack, onNext }: { draft: Draft; onBack: () => void; on
               {rows.map((m, i) => (
                 <div key={i} className="grid grid-cols-[2rem_1fr] items-start gap-3">
                   <span className="mt-1.5 grid size-8 place-items-center rounded-full bg-paper-dark text-sm font-bold">{i + 2}</span>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid gap-2 sm:grid-cols-[1fr_1fr_11rem]">
                     <Field id={`${event.slug}.${i}.name`} label={`Player ${i + 2} name`} srLabel error={errors[`${event.slug}.${i}.name`]}>
                       <input value={m.name} maxLength={80} placeholder={`Player ${i + 2} name${i + 1 < option.players.min ? "" : " (optional)"}`} className="field" onChange={(e) => update(event.slug, (x) => ({ ...x, members: setAt(rows, i, { ...m, name: e.target.value }) }))} />
                     </Field>
                     <Field id={`${event.slug}.${i}.email`} label={`Player ${i + 2} email`} srLabel error={errors[`${event.slug}.${i}.email`]}>
                       <input value={m.email} type="email" inputMode="email" maxLength={120} placeholder="Their email" className="field" onChange={(e) => update(event.slug, (x) => ({ ...x, members: setAt(rows, i, { ...m, email: e.target.value }) }))} />
+                    </Field>
+                    <Field id={`${event.slug}.${i}.phone`} label={`Player ${i + 2} mobile`} srLabel error={errors[`${event.slug}.${i}.phone`]}>
+                      <input value={m.phone ?? ""} type="tel" inputMode="numeric" autoComplete="off" maxLength={14} placeholder="Their mobile" className="field" onChange={(e) => update(event.slug, (x) => ({ ...x, members: setAt(rows, i, { ...m, phone: e.target.value }) }))} />
                     </Field>
                   </div>
                 </div>
@@ -177,7 +181,7 @@ function Teams({ draft, onBack, onNext }: { draft: Draft; onBack: () => void; on
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {rows.length < slots && (
-                <button type="button" onClick={() => update(event.slug, (x) => ({ ...x, members: [...rows, { name: "", email: "" }] }))} className="pill min-h-9 border-2 border-ink bg-paper px-3 text-sm">
+                <button type="button" onClick={() => update(event.slug, (x) => ({ ...x, members: [...rows, { name: "", email: "", phone: "" }] }))} className="pill min-h-9 border-2 border-ink bg-paper px-3 text-sm">
                   + Add player
                 </button>
               )}

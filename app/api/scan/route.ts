@@ -2,6 +2,7 @@ import { bySlug } from "@/lib/events/catalog";
 import { rateLimit } from "@/lib/rate-limit";
 import { getScanner } from "@/lib/scan/auth";
 import { decide, duplicateMessage } from "@/lib/scan/decide";
+import { parsePass as parse } from "@/lib/scan/parse";
 import { CODE_ATTEMPTS, LOCKED, MISMATCH, NEED_PIN, TYPED_LIMIT, cleanPin, isPin, pinMatches, scanMode } from "@/lib/scan/typed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,16 +22,62 @@ type Reg = {
   registration_items: { event_slug: string; status: string }[];
 };
 
-/** Pull the pass token out of whatever the camera read: a /pass/<token> link, a bare token, or a typed TEC-0001 code. */
-function parse(raw: string): { token?: string; code?: string } | null {
-  const s = raw.trim();
-  const fromUrl = s.match(/\/pass\/([a-f0-9]{32})(?:[/?#]|$)/i);
-  if (fromUrl) return { token: fromUrl[1].toLowerCase() };
-  if (/^[a-f0-9]{32}$/i.test(s)) return { token: s.toLowerCase() };
-  const code = s.toUpperCase().replace(/\s/g, "").match(/^TEC-?(\d{1,6})$/);
-  if (code) return { code: `TEC-${code[1].padStart(4, "0")}` };
-  return null;
+/** Whoever the scanned pass belongs to: the captain (the registration) or a teammate (D-042). */
+type Holder = Reg & { memberId: string | null; captain?: string; teammateEventNames?: string[] };
+
+type MemberRow = {
+  id: string;
+  code: string;
+  name: string;
+  phone: string | null;
+  pass_pin: string | null;
+  registrations: { id: string; name: string; status: string; method: string | null } | null;
+  team_members: { registration_items: { event_slug: string; status: string } | null }[];
+};
+
+const REG_SEL = "id,code,name,college,status,method,phone,pass_pin,registration_items(event_slug,status)";
+const MEMBER_SEL = "id,code,name,phone,pass_pin,registrations(id,name,status,method),team_members(registration_items(event_slug,status))";
+
+function teammate(m: MemberRow): Holder | null {
+  if (!m.registrations) return null;
+  const seen = new Set<string>();
+  const items = m.team_members
+    .map((t) => t.registration_items)
+    .filter((i): i is { event_slug: string; status: string } => !!i && !seen.has(i.event_slug) && !!seen.add(i.event_slug));
+  return {
+    id: m.registrations.id,
+    code: m.code,
+    name: m.name,
+    college: `Teammate of ${m.registrations.name}`,
+    status: m.registrations.status,
+    method: m.registrations.method,
+    phone: m.phone,
+    pass_pin: m.pass_pin,
+    registration_items: items,
+    memberId: m.id,
+    captain: m.registrations.name,
+    teammateEventNames: items.filter((i) => i.status === "active").map((i) => bySlug(i.event_slug)?.name ?? i.event_slug),
+  };
 }
+
+/** Find the pass by QR token (captain first, then teammate) or by typed code (TEC-0042 / TEC-0042-2). */
+async function findHolder(supabase: ReturnType<typeof createAdminClient>, q: { token?: string; code?: string }): Promise<Holder | null> {
+  const isTeammateCode = !!q.code && /-\d{1,2}$/.test(q.code);
+  if (q.token || !isTeammateCode) {
+    const { data } = await (q.token
+      ? supabase.from("registrations").select(REG_SEL).eq("pass_token", q.token)
+      : supabase.from("registrations").select(REG_SEL).eq("code", q.code!)
+    ).maybeSingle<Reg>();
+    if (data) return { ...data, memberId: null };
+    if (!q.token) return null;
+  }
+  const { data: m } = await (q.token
+    ? supabase.from("member_passes").select(MEMBER_SEL).eq("pass_token", q.token)
+    : supabase.from("member_passes").select(MEMBER_SEL).eq("code", q.code!)
+  ).maybeSingle<MemberRow>();
+  return m ? teammate(m) : null;
+}
+
 
 /**
  * Door check-in (D-031, D-038, D-039). Only signed-in organisers or approved volunteers. Every decision is
@@ -79,11 +126,7 @@ export async function POST(request: Request) {
       ...(registrationId ? { registration_id: registrationId } : {}),
       detail: { event, via, ...(q.code ? { code: q.code } : {}) },
     });
-  const sel = "id,code,name,college,status,method,phone,pass_pin,registration_items(event_slug,status)";
-  const { data: reg } = await (q.token
-    ? supabase.from("registrations").select(sel).eq("pass_token", q.token)
-    : supabase.from("registrations").select(sel).eq("code", q.code!)
-  ).maybeSingle<Reg>();
+  const reg = await findHolder(supabase, q);
 
   // Layer 2: "no such code" and "wrong PIN" look identical, and nothing is revealed before this check
   if (via === "code" && (!reg || !pinMatches(reg, pin))) {
@@ -106,14 +149,16 @@ export async function POST(request: Request) {
   }
 
   // Layer 4: record how the check-in was made
-  const { error } = await supabase.from("check_ins").insert({ registration_id: reg.id, event_slug: event, scanned_by: scanner.email, via });
+  // D-042: one check-in per PERSON per event (teammates carry their own member_pass_id)
+  const { error } = await supabase
+    .from("check_ins")
+    .insert({ registration_id: reg.id, member_pass_id: reg.memberId, event_slug: event, scanned_by: scanner.email, via });
   if (error?.code === "23505") {
-    const { data: prev } = await supabase
-      .from("check_ins")
-      .select("created_at,scanned_by")
-      .eq("registration_id", reg.id)
-      .eq("event_slug", event)
-      .maybeSingle<{ created_at: string; scanned_by: string }>();
+    const base = supabase.from("check_ins").select("created_at,scanned_by").eq("registration_id", reg.id).eq("event_slug", event);
+    const { data: prev } = await (reg.memberId ? base.eq("member_pass_id", reg.memberId) : base.is("member_pass_id", null)).maybeSingle<{
+      created_at: string;
+      scanned_by: string;
+    }>();
     // Name whoever checked this pass in first (volunteer name from the volunteers list)
     const firstBy = prev?.scanned_by ?? null;
     const { data: vol } = firstBy

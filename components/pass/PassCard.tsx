@@ -43,7 +43,11 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
             <span className="text-muted"> · only if the QR won&apos;t scan</span>
           </p>
         )}
-        <p className="mt-1 text-center text-sm text-muted">Show this at the entry desk. Screenshots work too. Keep your PIN to yourself.</p>
+        <p className="mt-1 text-center text-sm text-muted">
+          {pass.teammateOf
+            ? "Teammate pass: show it at your team event's venue. It works there once. Keep your PIN to yourself."
+            : "Show this at the entry desk. Screenshots work too. Keep your PIN to yourself."}
+        </p>
       </div>
 
       <dl className="mx-6 mt-6 grid grid-cols-2 gap-3 border-t-2 border-ink/10 pt-4">
@@ -52,8 +56,8 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
           <dd className="font-semibold">{pass.name}</dd>
         </div>
         <div className="text-right">
-          <dt className="mono-sm uppercase text-muted">College</dt>
-          <dd className="font-semibold">{pass.college}</dd>
+          <dt className="mono-sm uppercase text-muted">{pass.teammateOf ? "Captain" : "College"}</dt>
+          <dd className="font-semibold">{pass.teammateOf ?? pass.college}</dd>
         </div>
       </dl>
 
@@ -70,16 +74,23 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
                   {i.refunded ? " · refunded" : ""}
                 </span>
               </span>
-              <span className="font-bold tabular-nums">{inr(i.amount)}</span>
+              {!pass.teammateOf && <span className="font-bold tabular-nums">{inr(i.amount)}</span>}
             </li>
           ))}
         </ul>
-        <p className="flex justify-between border-t-2 border-dashed border-ink pt-3 text-lg font-black">
-          <span>
-            Paid{pass.paidVia && <span className="ml-1 text-sm font-normal text-muted">via {pass.paidVia}</span>}
-          </span>
-          <span className="tabular-nums">{inr(pass.total)}</span>
-        </p>
+        {pass.teammateOf ? (
+          <p className="border-t-2 border-dashed border-ink pt-3 text-lg font-black">
+            Paid by {pass.teammateOf}
+            {pass.paidVia && <span className="ml-1 text-sm font-normal text-muted">via {pass.paidVia}</span>}
+          </p>
+        ) : (
+          <p className="flex justify-between border-t-2 border-dashed border-ink pt-3 text-lg font-black">
+            <span>
+              Paid{pass.paidVia && <span className="ml-1 text-sm font-normal text-muted">via {pass.paidVia}</span>}
+            </span>
+            <span className="tabular-nums">{inr(pass.total)}</span>
+          </p>
+        )}
       </section>
     </article>
   );

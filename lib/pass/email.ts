@@ -27,7 +27,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
             ${esc(i.slot)} · ${i.mode === "Online" ? "Online" : esc(i.venue === "TBA" ? "Venue TBA" : i.venue)}${i.team ? ` · Team ${esc(i.team)} (${i.players})` : ""}
           </div>
         </td>
-        <td align="right" style="padding:12px 0;border-top:1px solid #17131c22;font:700 15px Arial,sans-serif;color:${C.ink};white-space:nowrap">${inr(i.amount)}</td>
+        <td align="right" style="padding:12px 0;border-top:1px solid #17131c22;font:700 15px Arial,sans-serif;color:${C.ink};white-space:nowrap">${pass.teammateOf ? "" : inr(i.amount)}</td>
       </tr>`,
     )
     .join("");
@@ -46,7 +46,11 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     </td></tr>
     <tr><td style="padding:28px 28px 8px">
       <div style="font:900 26px Arial,sans-serif;color:${C.ink}">You're in, ${esc(first)}!</div>
-      <div style="font:400 15px/1.5 Arial,sans-serif;color:${C.muted};margin-top:6px">Show this QR at the entry desk. One scan checks you in for all your events.</div>
+      <div style="font:400 15px/1.5 Arial,sans-serif;color:${C.muted};margin-top:6px">${
+        pass.teammateOf
+          ? `${esc(pass.teammateOf)} registered you as a teammate. Show this QR at your team event's venue: it works there once, and only for the events below.`
+          : "Show this QR at the entry desk. One scan checks you in for all your events."
+      }</div>
     </td></tr>
     <tr><td align="center" style="padding:16px 28px">
       <table role="presentation" cellpadding="0" cellspacing="0" style="background:#fff;border:2px solid ${C.ink};border-radius:24px">
@@ -61,15 +65,15 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     </td></tr>
     <tr><td style="padding:8px 28px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-        <tr><td style="font:700 12px Arial,sans-serif;letter-spacing:1px;color:${C.muted};padding-bottom:4px">NAME</td><td align="right" style="font:700 12px Arial,sans-serif;letter-spacing:1px;color:${C.muted};padding-bottom:4px">COLLEGE</td></tr>
-        <tr><td style="font:700 15px Arial,sans-serif;color:${C.ink}">${esc(pass.name)}</td><td align="right" style="font:700 15px Arial,sans-serif;color:${C.ink}">${esc(pass.college)}</td></tr>
+        <tr><td style="font:700 12px Arial,sans-serif;letter-spacing:1px;color:${C.muted};padding-bottom:4px">NAME</td><td align="right" style="font:700 12px Arial,sans-serif;letter-spacing:1px;color:${C.muted};padding-bottom:4px">${pass.teammateOf ? "CAPTAIN" : "COLLEGE"}</td></tr>
+        <tr><td style="font:700 15px Arial,sans-serif;color:${C.ink}">${esc(pass.name)}</td><td align="right" style="font:700 15px Arial,sans-serif;color:${C.ink}">${esc(pass.teammateOf ?? pass.college)}</td></tr>
       </table>
     </td></tr>
     <tr><td style="padding:16px 28px 0">
       <div style="font:700 12px Arial,sans-serif;letter-spacing:1px;color:${C.muted};padding-bottom:4px">YOUR EVENTS</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}
-        <tr><td style="padding:14px 0;border-top:2px dashed ${C.ink};font:900 18px Arial,sans-serif;color:${C.ink}">Paid${pass.paidVia ? ` <span style="font:400 13px Arial,sans-serif;color:${C.muted}">via ${esc(pass.paidVia)}</span>` : ""}</td>
-            <td align="right" style="padding:14px 0;border-top:2px dashed ${C.ink};font:900 18px Arial,sans-serif;color:${C.ink}">${inr(pass.total)}</td></tr>
+        <tr><td style="padding:14px 0;border-top:2px dashed ${C.ink};font:900 18px Arial,sans-serif;color:${C.ink}">${pass.teammateOf ? `Paid by ${esc(pass.teammateOf)}` : "Paid"}${pass.paidVia ? ` <span style="font:400 13px Arial,sans-serif;color:${C.muted}">via ${esc(pass.paidVia)}</span>` : ""}</td>
+            <td align="right" style="padding:14px 0;border-top:2px dashed ${C.ink};font:900 18px Arial,sans-serif;color:${C.ink}">${pass.teammateOf ? "" : inr(pass.total)}</td></tr>
       </table>
     </td></tr>
     <tr><td align="center" style="padding:12px 28px 28px">
@@ -85,8 +89,9 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     `You're in, ${first}! Your TECHITHON'27 pass: ${pass.code}`,
     pass.demo ? "(TEST EMAIL: sample pass, not a real registration)" : "",
     "",
-    ...pass.items.map((i) => `- ${i.name} · ${i.slot}${i.team ? ` · Team ${i.team}` : ""} · ${inr(i.amount)}`),
-    `Paid: ${inr(pass.total)}`,
+    pass.teammateOf ? `${pass.teammateOf} registered you as a teammate. This pass works once at your team event's venue.` : "",
+    ...pass.items.map((i) => `- ${i.name} · ${i.slot}${i.team ? ` · Team ${i.team}` : ""}${pass.teammateOf ? "" : ` · ${inr(i.amount)}`}`),
+    pass.teammateOf ? `Paid by ${pass.teammateOf}` : `Paid: ${inr(pass.total)}`,
     "",
     `Show your QR at the entry desk: ${url}`,
     pass.pin ? `Door PIN (only if the QR won't scan, keep it to yourself): ${pass.pin}` : "",

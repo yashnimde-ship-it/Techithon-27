@@ -16,7 +16,8 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
  * "Resend my pass" (D-040). The pass is never shown here: it is emailed again, only to the address
  * it was registered with, so knowing someone's email gets you nothing. The lookup and sending run
  * after the reply (after()), so response timing doesn't reveal whether the email exists either.
- * Only valid passes are resent (paid / partially refunded, never test-mode); every send is logged.
+ * Only valid passes are resent (paid / partially refunded, never test-mode), captain and teammate
+ * passes alike (D-042); every send is logged.
  */
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY || !isMailConfigured())
@@ -45,7 +46,17 @@ export async function POST(request: Request) {
       .or("method.is.null,method.neq.test")
       .order("created_at", { ascending: false })
       .limit(5);
-    for (const r of (data ?? []) as { id: string; pass_token: string }[]) {
+    // D-042: also teammate passes for this email (valid only when the captain's registration is)
+    const { data: mates } = await db
+      .from("member_passes")
+      .select("registration_id, pass_token, registrations(status, method)")
+      .eq("email", email)
+      .limit(5);
+    const teammatePasses = ((mates ?? []) as unknown as { registration_id: string; pass_token: string; registrations: { status: string; method: string | null } | null }[])
+      .filter((m) => m.registrations && ["paid", "partially_refunded"].includes(m.registrations.status) && m.registrations.method !== "test")
+      .map((m) => ({ id: m.registration_id, pass_token: m.pass_token }));
+    const all = [...((data ?? []) as { id: string; pass_token: string }[]), ...teammatePasses].slice(0, 5);
+    for (const r of all) {
       const pass = await loadPass(r.pass_token);
       if (!pass) continue;
       const sent = await sendMail(await passEmail(pass, origin));

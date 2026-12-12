@@ -3,8 +3,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { slotLabel } from "@/lib/events/catalog";
 import { cleanPhone, type Draft, type PricedLine } from "@/lib/events/validate";
 import type { PassData } from "@/lib/pass/types";
+import { collectTeammates, teammateCode } from "./teammates";
 
-export type Created = { id: string; code: string; token: string; pin?: string };
+export type Created = {
+  id: string;
+  code: string;
+  token: string;
+  pin?: string;
+  /** One pass per teammate (D-042): emailed to each of them after the captain's. */
+  teammates?: { email: string; code: string; token: string }[];
+};
 
 /** Postgres/PostgREST codes meaning "the registration tables don't exist yet". */
 const MISSING_TABLE = new Set(["42P01", "PGRST205", "PGRST202"]);
@@ -72,10 +80,33 @@ export async function createRegistration(
     return { ok: false, error: "Couldn't save your events. Try again." };
   }
 
+  // D-042: one pass per teammate (deduped by email across the captain's teams)
+  const people = collectTeammates(
+    draft,
+    rows.map((r) => r.event_slug),
+  );
+  const passByEmail = new Map<string, { id: string; code: string; token: string }>();
+  if (people.length) {
+    const { data: passes, error: passErr } = await db
+      .from("member_passes")
+      .insert(people.map((p, i) => ({ registration_id: reg.id, code: teammateCode(reg.code, i), name: p.name, email: p.email, phone: p.phone || null })))
+      .select("id, email, code, pass_token");
+    if (passErr || !passes) {
+      await rollback();
+      return { ok: false, error: "Couldn't create your teammates' passes. Try again." };
+    }
+    for (const p of passes as { id: string; email: string; code: string; pass_token: string }[])
+      passByEmail.set(p.email, { id: p.id, code: p.code, token: p.pass_token });
+  }
+
   const members = rows.flatMap((r) =>
     (draft.teams[r.event_slug]?.members ?? [])
       .filter((m) => m.name.trim() && m.email.trim())
-      .map((m) => ({ item_id: r.id, name: m.name.trim(), email: m.email.trim().toLowerCase() })),
+      .map((m) => {
+        const email = m.email.trim().toLowerCase();
+        const person = people.find((p) => p.email === email);
+        return { item_id: r.id, name: m.name.trim(), email, phone: person?.phone || null, member_pass_id: passByEmail.get(email)?.id ?? null };
+      }),
   );
   if (members.length) {
     const { error: memErr } = await db.from("team_members").insert(members);
@@ -92,7 +123,16 @@ export async function createRegistration(
     detail: { total, events: items.map((i) => i.event.slug) },
   });
 
-  return { ok: true, reg: { id: reg.id, code: reg.code, token: reg.pass_token, pin: reg.pass_pin } };
+  return {
+    ok: true,
+    reg: {
+      id: reg.id,
+      code: reg.code,
+      token: reg.pass_token,
+      pin: reg.pass_pin,
+      teammates: [...passByEmail.entries()].map(([email, p]) => ({ email, code: p.code, token: p.token })),
+    },
+  };
 }
 
 /** PassData straight from what we just saved (avoids a second DB read before emailing). */

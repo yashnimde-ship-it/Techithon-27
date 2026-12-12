@@ -41,7 +41,7 @@ export async function loadPass(token: string): Promise<PassData | null> {
     .select("code, pass_token, pass_pin, status, name, email, college, amount_paise, method, channel, paid_at, registration_items(event_slug, amount_paise, team_name, status, team_members(id))")
     .eq("pass_token", token)
     .maybeSingle<Row>();
-  if (!data) return null;
+  if (!data) return loadTeammatePass(token);
   return {
     code: data.code,
     token: data.pass_token,
@@ -66,5 +66,53 @@ export async function loadPass(token: string): Promise<PassData | null> {
         refunded: i.status !== "active",
       };
     }),
+  };
+}
+
+type TeammateRow = {
+  code: string; pass_token: string; pass_pin: string | null; name: string; email: string;
+  registrations: { status: PassStatus; name: string; method: string | null; channel: "online" | "desk"; paid_at: string | null } | null;
+  team_members: { registration_items: { event_slug: string; team_name: string | null; status: string; team_members: { id: string }[] } | null }[];
+};
+
+/** A teammate's own pass (D-042): only their team events, paid by the captain, no prices. */
+async function loadTeammatePass(token: string): Promise<PassData | null> {
+  const { data } = await createAdminClient()
+    .from("member_passes")
+    .select("code, pass_token, pass_pin, name, email, registrations(status, name, method, channel, paid_at), team_members(registration_items(event_slug, team_name, status, team_members(id)))")
+    .eq("pass_token", token)
+    .maybeSingle<TeammateRow>();
+  if (!data || !data.registrations) return null;
+  const reg = data.registrations;
+  const seen = new Set<string>();
+  const items = data.team_members
+    .map((t) => t.registration_items)
+    .filter((i): i is NonNullable<typeof i> => !!i && !seen.has(i.event_slug) && !!seen.add(i.event_slug))
+    .map((i) => {
+      const e = bySlug(i.event_slug);
+      return {
+        name: e?.name ?? i.event_slug,
+        slot: e ? slotLabel(e) : "",
+        mode: e?.mode ?? ("Offline" as const),
+        venue: e?.venue ?? "TBA",
+        team: i.team_name ?? undefined,
+        players: 1 + i.team_members.length,
+        amount: 0,
+        refunded: i.status !== "active",
+      };
+    });
+  return {
+    code: data.code,
+    token: data.pass_token,
+    pin: data.pass_pin ?? undefined,
+    status: reg.status,
+    name: data.name,
+    email: data.email,
+    college: "",
+    teammateOf: reg.name,
+    total: 0,
+    paidVia: reg.method === "test" ? "TEST (no payment)" : reg.channel === "desk" ? "Desk" : (reg.method ?? undefined)?.toUpperCase(),
+    paidAt: reg.paid_at ?? undefined,
+    items,
   };
 }

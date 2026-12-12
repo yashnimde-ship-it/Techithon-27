@@ -415,3 +415,21 @@ by `lib/auth/ensure-user.ts` (service role) only for organisers and approved vol
 routes use `shouldCreateUser: false`. Jukebox and Stamps admin sign-ins now land on their own page.
 **Why:** Security finding #14. Anyone could trigger login emails to any address from the fest's
 sender (spam, and a drain on the Gmail daily quota that pass emails also need) and create junk accounts.
+
+### D-042 · Teammate passes
+**Date:** 12 Dec 2026
+**Decision:** The captain registers and pays once, entering each teammate's name, email **and mobile**
+(validated; the same teammate on two teams must have the same phone). Every teammate gets **their own
+pass** (`member_passes`: own token, Door PIN and code `TEC-0042-2`), emailed after the captain's.
+One pass per person per registration: a teammate on two of the captain's teams gets one pass covering
+both events. A teammate pass is valid **only at that teammate's team event(s), once each** — it is
+rejected at the main gate. Payment status, test mode and refunds follow the captain's registration.
+The captain's pass is unchanged: gate + every event in their registration, once each. Someone who is
+also a captain elsewhere, or on another captain's team, simply holds several passes; "Resend my pass"
+sends all of them. Check-ins are now unique per person per event (`check_ins.member_pass_id`, partial
+unique indexes), replacing the old once-per-registration rule. Migration
+`20261212020000_teammate_passes.sql`.
+**Follow-up:** when Razorpay is wired, the webhook that marks a registration paid must also email the
+teammates (`emailTeammates` in the checkout route does this for test registrations).
+**Why:** The pass email promised teammates their own pass, but only the captain had one, so a team of
+three got one entry and two "Already checked in" at the gate.

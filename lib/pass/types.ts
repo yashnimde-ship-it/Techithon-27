@@ -25,6 +25,7 @@ export type PassData = {
   paidAt?: string; // ISO
   demo?: boolean;
   pin?: string; // 4-digit door PIN, only needed when the QR won't scan (D-038)
+  teammateOf?: string; // captain's name when this is a teammate pass: valid only at their team events (D-042)
 };
 
 export const isValidPass = (p: PassData) => p.status === "paid" || p.status === "partially_refunded";
