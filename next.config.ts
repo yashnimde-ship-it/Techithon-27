@@ -24,6 +24,8 @@ import type { NextConfig } from "next";
  *  - img-src https:: cover art comes from several Apple/Spotify CDNs; images
  *    can't execute, so a broad image source is low-risk and avoids breakage.
  *  - connect/supabase + wss: Supabase REST and realtime.
+ *  - connect to the Apple/Spotify cover CDNs: "Share this story" copies a slide's song cover into
+ *    the story image (D-047). Read-only image hosts; nothing is sent to them.
  *  - media https:: iTunes 30-second audio previews.
  */
 const CSP_REPORT_ONLY = false;
@@ -38,7 +40,7 @@ const csp = [
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.mzstatic.com https://i.scdn.co https://*.spotifycdn.com",
   "media-src 'self' https: blob:",
   "frame-src 'self' https://open.spotify.com",
   "worker-src 'self' blob:",

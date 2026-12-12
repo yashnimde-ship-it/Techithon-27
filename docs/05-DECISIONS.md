@@ -490,3 +490,19 @@ use. Flat, not 3D, because the design system has no gradients or shadows. The st
 picture by `status.key`, so Wrapped data saved earlier still shows the right picture.
 **Why:** Yash wanted recognisable pictures for each role; a free-licence set avoids copyright questions
 that images from a web search would raise.
+
+### D-047 · "Share this story" shares the slide you're on
+**Date:** 12 Dec 2026
+**Decision:** The white "Share this story" pill no longer jumps to the final summary poster. It turns
+the slide on screen into a 1080×1920 story image (that slide's own aura behind it, the slide trimmed
+of empty space and enlarged, the university chip on top, a "TECHITHON'27 Wrapped" footer) and opens a
+sheet with a preview, **Share to story** (the phone's share menu, so Instagram/WhatsApp stories) and
+**Download**. The story pauses while the sheet is open. Sharing is a second tap on purpose: phones,
+iOS above all, only open the share menu right after a tap, and building the image takes a moment.
+The summary poster on the last slide is unchanged. New dependency **modern-screenshot** (MIT, no
+dependencies of its own, maintained) snapshots the slide; `connect-src` now also allows the Apple and
+Spotify cover-art hosts so a song cover can be copied into the image (if a cover can't be fetched,
+the image is still made, without it).
+**Tested:** sample Wrapped at 390 px: first stamp, stamp spots, status, photos, disc and receipt
+slides each produced their own image with no console errors.
+**Why:** People want to post the slide they like (their status, their disc), not only the summary.

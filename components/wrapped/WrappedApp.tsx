@@ -156,7 +156,7 @@ export function WrappedApp({ data, autoplay, mode }: { data: WrappedData; autopl
               : "This is a sample story."}
         </p>
       </div>
-      {open && <Story key={run} slides={slides} onClose={() => setOpen(false)} />}
+      {open && <Story key={run} slides={slides} onClose={() => setOpen(false)} shareName={shown.firstName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "wrapped"} demo={shown.demo} />}
     </main>
   );
 }
