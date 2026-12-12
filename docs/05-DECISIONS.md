@@ -377,3 +377,16 @@ summarised per volunteer in `/admin/volunteers`, and organisers can override aft
 Migration `20261212010000_scanner_pin.sql`; logic in `lib/scan/typed.ts`.
 **Why:** Typed codes are sequential, so a rogue volunteer could look up and check in every attendee.
 Fuller reasoning and fest-day guidance are kept in the team's private notes (not in the repository).
+
+### D-039 · Scanner rejects test passes; clearer rejections; every rejected scan logged
+**Date:** 12 Dec 2026
+**Decision:** The door scanner decides through `lib/scan/decide.ts` before anything is written:
+unpaid/refunded/expired → rejected; **test-mode passes (`method = 'test'`) → rejected** ("Test pass,
+not valid for entry") unless `SCAN_ACCEPT_TEST_PASSES=on` for a rehearsal; not registered for the
+chosen event → rejected. A second scan of the same pass for the same event stays impossible
+(`unique(registration_id, event_slug)`) and now shows a red "Already checked in. You're scanning this
+pass again", with who scanned it first and when. Every scan that doesn't end in a check-in
+(invalid, unpaid, test pass, not registered, duplicate, wrong PIN) is written to `audit_log` as
+`scan.<result>` with the scanner's email.
+**Why:** While `TEST_REGISTRATIONS` is on, anyone can mint a pass marked paid; the gate must not
+accept it. Logging rejections closes the gap where repeated scans left no trace.

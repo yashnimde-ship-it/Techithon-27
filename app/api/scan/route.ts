@@ -1,6 +1,7 @@
 import { bySlug } from "@/lib/events/catalog";
 import { rateLimit } from "@/lib/rate-limit";
 import { getScanner } from "@/lib/scan/auth";
+import { DUPLICATE, decide } from "@/lib/scan/decide";
 import { CODE_ATTEMPTS, LOCKED, MISMATCH, NEED_PIN, TYPED_LIMIT, cleanPin, isPin, pinMatches, scanMode } from "@/lib/scan/typed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -13,6 +14,7 @@ type Reg = {
   name: string;
   college: string;
   status: string;
+  method: string | null;
   phone: string | null;
   pass_pin: string | null;
   registration_items: { event_slug: string; status: string }[];
@@ -30,7 +32,7 @@ function parse(raw: string): { token?: string; code?: string } | null {
 }
 
 /**
- * Door check-in (D-031, D-038). Only signed-in organisers or approved volunteers. Every decision is
+ * Door check-in (D-031, D-038, D-039). Only signed-in organisers or approved volunteers. Every decision is
  * made here on the server: the pass must exist and be paid, and for an event the pass must include
  * it. The database's unique(registration, event) makes double check-ins impossible.
  *
@@ -68,7 +70,15 @@ export async function POST(request: Request) {
   }
 
   const supabase = createAdminClient();
-  const sel = "id,code,name,college,status,phone,pass_pin,registration_items(event_slug,status)";
+  // D-039: every scan that doesn't end in a check-in is logged too (who, what, which pass)
+  const logReject = (result: string, registrationId?: string) =>
+    supabase.from("audit_log").insert({
+      actor: scanner.email,
+      action: `scan.${result}`,
+      ...(registrationId ? { registration_id: registrationId } : {}),
+      detail: { event, via, ...(q.code ? { code: q.code } : {}) },
+    });
+  const sel = "id,code,name,college,status,method,phone,pass_pin,registration_items(event_slug,status)";
   const { data: reg } = await (q.token
     ? supabase.from("registrations").select(sel).eq("pass_token", q.token)
     : supabase.from("registrations").select(sel).eq("code", q.code!)
@@ -79,16 +89,20 @@ export async function POST(request: Request) {
     await supabase.from("audit_log").insert({ actor: scanner.email, action: "scan.pin_mismatch", detail: { code: q.code, event } });
     return Response.json({ result: "invalid", message: MISMATCH });
   }
-  if (!reg) return Response.json({ result: "invalid", message: "No pass found for this code." });
+  if (!reg) {
+    await logReject("invalid");
+    return Response.json({ result: "invalid", message: "No pass found. Don't let them in." });
+  }
 
   const events = reg.registration_items.filter((i) => i.status === "active").map((i) => bySlug(i.event_slug)?.name ?? i.event_slug);
   const who = { name: reg.name, code: reg.code, college: reg.college, events };
 
-  if (!["paid", "partially_refunded"].includes(reg.status))
-    return Response.json({ result: "unpaid", message: reg.status === "pending" ? "Payment not completed." : `Pass is ${reg.status.replace("_", " ")}.`, ...who });
-
-  if (event !== "gate" && !reg.registration_items.some((i) => i.event_slug === event && i.status === "active"))
-    return Response.json({ result: "not_registered", message: `Not registered for ${bySlug(event)?.name}.`, ...who });
+  // Rejected straight away, before anything is written: unpaid, test-mode, or not registered here
+  const rejection = decide(reg, event, bySlug(event)?.name, process.env.SCAN_ACCEPT_TEST_PASSES === "on");
+  if (rejection) {
+    await logReject(rejection.result, reg.id);
+    return Response.json({ ...rejection, ...who });
+  }
 
   // Layer 4: record how the check-in was made
   const { error } = await supabase.from("check_ins").insert({ registration_id: reg.id, event_slug: event, scanned_by: scanner.email, via });
@@ -99,7 +113,8 @@ export async function POST(request: Request) {
       .eq("registration_id", reg.id)
       .eq("event_slug", event)
       .maybeSingle<{ created_at: string; scanned_by: string }>();
-    return Response.json({ result: "duplicate", message: "Already checked in.", at: prev?.created_at, by: prev?.scanned_by, ...who });
+    await logReject("duplicate", reg.id);
+    return Response.json({ result: "duplicate", message: DUPLICATE, at: prev?.created_at, by: prev?.scanned_by, ...who });
   }
   if (error) return fail(500, "Could not record the check-in. Try again.");
   // Layer 5: an organiser's typed check-in without a PIN is marked as an override

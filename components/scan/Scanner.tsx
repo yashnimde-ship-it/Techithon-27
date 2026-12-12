@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Result = {
-  result: "ok" | "duplicate" | "invalid" | "unpaid" | "not_registered" | "need_pin" | "error";
+  result: "ok" | "duplicate" | "invalid" | "unpaid" | "test_pass" | "not_registered" | "need_pin" | "error";
   message?: string;
   error?: string;
   name?: string;
@@ -18,18 +18,20 @@ type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string
 
 const TONE: Record<Result["result"], string> = {
   ok: "bg-mint",
-  duplicate: "bg-sun",
+  duplicate: "bg-blush",
   invalid: "bg-blush",
   unpaid: "bg-blush",
+  test_pass: "bg-blush",
   not_registered: "bg-blush",
   need_pin: "bg-sun",
   error: "bg-blush",
 };
 const TITLE: Record<Result["result"], string> = {
   ok: "✓ Checked in",
-  duplicate: "Already checked in",
+  duplicate: "✕ Already checked in",
   invalid: "✕ Invalid pass",
   unpaid: "✕ Not paid",
+  test_pass: "✕ Test pass",
   not_registered: "✕ Not registered here",
   need_pin: "Need their PIN",
   error: "Couldn't check",
@@ -206,7 +208,7 @@ export function Scanner({ email, role, events }: { email: string; role: "admin" 
             {result.college && <p className="text-sm">{result.college}</p>}
             <p className="mt-2">
               {result.result === "duplicate"
-                ? `First scanned at ${time(result.at)}${result.by ? ` by ${result.by}` : ""}.`
+                ? `You're scanning this pass again. First scanned at ${time(result.at)}${result.by ? ` by ${result.by}` : ""}. Don't let them in twice.`
                 : (result.error ?? result.message)}
             </p>
             {!!result.events?.length && <p className="mono-sm mt-2">Events: {result.events.join(" · ")}</p>}
