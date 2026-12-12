@@ -38,15 +38,15 @@ export type WrappedData = {
 
 /** Six fest personalities (our take on a "status" story). Picked from what the student did. */
 export const STATUSES: Record<string, FestStatus> = {
-  hopper: { key: "hopper", title: "Arena Hopper", line: "Three arenas, zero chill. You treated the fest like a speedrun.", charm: "hop" },
-  loyal: { key: "loyal", title: "Loyal Coder", line: "You found your arena and never left it. Respect.", charm: "heart" },
-  night: { key: "night", title: "Night Owl", line: "The overnight build was your natural habitat.", charm: "moon" },
-  crowd: { key: "crowd", title: "Crowd Favourite", line: "Your song got the votes. The fest literally ran on your playlist.", charm: "star" },
-  shutter: { key: "shutter", title: "Shutterbug", line: "If it happened, you have the photo. The Archive thanks you.", charm: "camera" },
-  explorer: { key: "explorer", title: "First-Timer", line: "One event, full send. Next year we'll see you in three.", charm: "spark" },
-  roamer: { key: "roamer", title: "Campus Roamer", line: "No single arena could hold you. You were all over campus.", charm: "hop" },
-  vibe: { key: "vibe", title: "Vibe Curator", line: "You didn't compete. You set the mood instead.", charm: "heart" },
-  spectator: { key: "spectator", title: "Front-Row Fan", line: "Every fest needs a crowd. You showed up and cheered.", charm: "star" },
+  hopper: { key: "hopper", title: "Arena Hopper", line: "Three arenas, zero chill. You treated the fest like a speedrun.", charm: "hopper" },
+  loyal: { key: "loyal", title: "Loyal Coder", line: "You found your arena and never left it. Respect.", charm: "loyal" },
+  night: { key: "night", title: "Night Owl", line: "The overnight build was your natural habitat.", charm: "night" },
+  crowd: { key: "crowd", title: "Crowd Favourite", line: "Your song got the votes. The fest literally ran on your playlist.", charm: "crowd" },
+  shutter: { key: "shutter", title: "Shutterbug", line: "If it happened, you have the photo. The Archive thanks you.", charm: "shutter" },
+  explorer: { key: "explorer", title: "First-Timer", line: "One event, full send. Next year we'll see you in three.", charm: "explorer" },
+  roamer: { key: "roamer", title: "Campus Roamer", line: "No single arena could hold you. You were all over campus.", charm: "roamer" },
+  vibe: { key: "vibe", title: "Vibe Curator", line: "You didn't compete. You set the mood instead.", charm: "vibe" },
+  spectator: { key: "spectator", title: "Front-Row Fan", line: "Every fest needs a crowd. You showed up and cheered.", charm: "spectator" },
 };
 
 export const fmtDuration = (m: number) => {

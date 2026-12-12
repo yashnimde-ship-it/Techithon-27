@@ -478,3 +478,15 @@ live demo pass with a phone; it opened the pass page.
 colour because iOS fills transparent areas with black). All come from the same darkened crest as the
 QR (D-044) via `scripts/make-qr-crest.mjs`; Next.js picks the files up by name, no layout code needed.
 **Why:** The default framework icon looked unfinished in every tab and bookmark.
+
+### D-046 · Real pictures for the Wrapped fest statuses
+**Date:** 12 Dec 2026
+**Decision:** Each of the nine fest statuses has its own picture inside the scalloped sticker badge
+(before, nine statuses shared six hand-drawn icons): Arena Hopper kangaroo, Loyal Coder laptop, Night
+Owl owl, Crowd Favourite microphone, Shutterbug camera with flash, First-Timer rocket, Campus Roamer
+compass, Vibe Curator headphones, Front-Row Fan megaphone. Pictures are **Microsoft Fluent Emoji, Flat
+style** (MIT licence, copy in `public/wrapped/status/LICENSE.txt`), checked for scripts and links before
+use. Flat, not 3D, because the design system has no gradients or shadows. The status slide picks the
+picture by `status.key`, so Wrapped data saved earlier still shows the right picture.
+**Why:** Yash wanted recognisable pictures for each role; a free-licence set avoids copyright questions
+that images from a web search would raise.

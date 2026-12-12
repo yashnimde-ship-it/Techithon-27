@@ -299,7 +299,8 @@ function Pack({ d }: { d: WrappedData }) {
   );
 }
 
-const CHARMS = ["hop", "heart", "moon", "star", "camera", "spark"];
+// Six of the nine statuses float on the teaser; each one has its own picture (D-046)
+const CHARMS = ["hopper", "vibe", "night", "crowd", "shutter", "explorer"];
 
 function StatusTeaser() {
   return (
@@ -337,7 +338,7 @@ function Status({ d }: { d: WrappedData }) {
         </h2>
       </Rise>
       <div className="charm-spin my-7 w-44">
-        <Charm kind={d.status.charm} />
+        <Charm kind={d.status.key} />
       </div>
       <Rise d={900}>
         <p className="mx-auto max-w-[18rem] text-sm text-paper/80">{d.status.line}</p>
