@@ -51,7 +51,12 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     <tr><td align="center" style="padding:16px 28px">
       <table role="presentation" cellpadding="0" cellspacing="0" style="background:#fff;border:2px solid ${C.ink};border-radius:24px">
         <tr><td style="padding:16px"><img src="cid:pass-qr" width="220" height="220" alt="QR code for pass ${esc(pass.code)}" style="display:block;width:220px;height:220px"></td></tr>
-        <tr><td align="center" style="padding:0 16px 14px;font:700 18px 'Courier New',monospace;letter-spacing:2px;color:${C.ink}">${esc(pass.code)}</td></tr>
+        <tr><td align="center" style="padding:0 16px 14px;font:700 18px 'Courier New',monospace;letter-spacing:2px;color:${C.ink}">${esc(pass.code)}</td></tr>${
+          pass.pin
+            ? `
+        <tr><td align="center" style="padding:0 16px 14px;font:400 13px Arial,sans-serif;color:${C.muted}">Door PIN <b style="font:700 15px 'Courier New',monospace;letter-spacing:2px;color:${C.ink}">${esc(pass.pin)}</b><br>Only needed if the QR won't scan. Keep it to yourself.</td></tr>`
+            : ""
+        }
       </table>
     </td></tr>
     <tr><td style="padding:8px 28px">
@@ -84,6 +89,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     `Paid: ${inr(pass.total)}`,
     "",
     `Show your QR at the entry desk: ${url}`,
+    pass.pin ? `Door PIN (only if the QR won't scan, keep it to yourself): ${pass.pin}` : "",
   ].join("\n");
 
   return {

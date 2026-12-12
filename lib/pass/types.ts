@@ -24,6 +24,7 @@ export type PassData = {
   paidVia?: string; // "UPI", "Card", "Desk (cash)"
   paidAt?: string; // ISO
   demo?: boolean;
+  pin?: string; // 4-digit door PIN, only needed when the QR won't scan (D-038)
 };
 
 export const isValidPass = (p: PassData) => p.status === "paid" || p.status === "partially_refunded";

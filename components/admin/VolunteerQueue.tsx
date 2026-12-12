@@ -13,6 +13,11 @@ export type VolunteerRow = {
   created_at: string;
 };
 type Action = "approve" | "reject" | "revoke" | "delete";
+/** Per-scanner check-ins by how they were made, plus failed typed-PIN attempts (D-038). */
+export type ScanActivity = { qr: number; typed: number; override: number; failed: number };
+
+/** Typed lookups should be rare; lots of them, or repeated wrong PINs, deserve a look. */
+const suspicious = (a: ScanActivity) => a.failed >= 3 || (a.typed >= 5 && a.typed > a.qr);
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -24,7 +29,15 @@ const TONE: Record<VolunteerRow["status"], string> = {
   revoked: "bg-blush",
 };
 
-export function VolunteerQueue({ rows: initial, stats }: { rows: VolunteerRow[]; stats: { gate: number; total: number } }) {
+export function VolunteerQueue({
+  rows: initial,
+  stats,
+  activity = {},
+}: {
+  rows: VolunteerRow[];
+  stats: { gate: number; total: number };
+  activity?: Record<string, ScanActivity>;
+}) {
   const [rows, setRows] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -67,6 +80,18 @@ export function VolunteerQueue({ rows: initial, stats }: { rows: VolunteerRow[];
           {v.phone ?? "no phone"} · asked {when(v.created_at)}
           {v.decided_by ? ` · by ${v.decided_by}` : ""}
         </p>
+        {(() => {
+          const a = activity[v.email.toLowerCase()];
+          if (!a) return null;
+          return (
+            <p className="mono-sm mt-1 flex flex-wrap items-center gap-2">
+              <span>
+                Scans: {a.qr} QR · {a.typed} typed · {a.failed} wrong PIN
+              </span>
+              {suspicious(a) && <span className="rounded-full bg-blush px-2 py-0.5 font-bold">Check typed lookups</span>}
+            </p>
+          );
+        })()}
       </div>
       <div className="flex flex-wrap gap-2">
         {v.status !== "approved" && (

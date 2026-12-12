@@ -20,5 +20,6 @@ export function demoPass(name = "Riya Patil", email = "riya@gmail.com"): PassDat
     paidVia: "UPI (test)",
     paidAt: new Date().toISOString(),
     demo: true,
+    pin: "4821",
   };
 }

@@ -49,3 +49,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 _to_delete/
+
+# Private team notes (scanner security reasoning etc.) — never committed
+docs/private/

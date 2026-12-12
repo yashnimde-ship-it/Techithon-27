@@ -24,7 +24,7 @@ export async function siteOrigin() {
 }
 
 type Row = {
-  code: string; pass_token: string; status: PassStatus; name: string; email: string; college: string;
+  code: string; pass_token: string; pass_pin: string | null; status: PassStatus; name: string; email: string; college: string;
   amount_paise: number; method: string | null; channel: "online" | "desk"; paid_at: string | null;
   registration_items: { event_slug: string; amount_paise: number; team_name: string | null; status: string; team_members: { id: string }[] }[];
 };
@@ -38,13 +38,14 @@ export async function loadPass(token: string): Promise<PassData | null> {
   if (!/^[a-f0-9]{32}$/.test(token) || !isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const { data } = await createAdminClient()
     .from("registrations")
-    .select("code, pass_token, status, name, email, college, amount_paise, method, channel, paid_at, registration_items(event_slug, amount_paise, team_name, status, team_members(id))")
+    .select("code, pass_token, pass_pin, status, name, email, college, amount_paise, method, channel, paid_at, registration_items(event_slug, amount_paise, team_name, status, team_members(id))")
     .eq("pass_token", token)
     .maybeSingle<Row>();
   if (!data) return null;
   return {
     code: data.code,
     token: data.pass_token,
+    pin: data.pass_pin ?? undefined,
     status: data.status,
     name: data.name,
     email: data.email,

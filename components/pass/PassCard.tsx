@@ -37,7 +37,13 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
           dangerouslySetInnerHTML={{ __html: qr }}
         />
         <p className="mt-3 font-mono text-xl font-bold tracking-[0.2em]">{pass.code}</p>
-        <p className="mt-1 text-center text-sm text-muted">Show this at the entry desk. Screenshots work too.</p>
+        {pass.pin && (
+          <p className="mt-2 rounded-full bg-paper-dark px-4 py-1 text-sm">
+            Door PIN <b className="font-mono tracking-[0.2em]">{pass.pin}</b>
+            <span className="text-muted"> · only if the QR won&apos;t scan</span>
+          </p>
+        )}
+        <p className="mt-1 text-center text-sm text-muted">Show this at the entry desk. Screenshots work too. Keep your PIN to yourself.</p>
       </div>
 
       <dl className="mx-6 mt-6 grid grid-cols-2 gap-3 border-t-2 border-ink/10 pt-4">

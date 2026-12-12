@@ -1,6 +1,7 @@
 import { bySlug } from "@/lib/events/catalog";
 import { rateLimit } from "@/lib/rate-limit";
 import { getScanner } from "@/lib/scan/auth";
+import { CODE_ATTEMPTS, LOCKED, MISMATCH, NEED_PIN, TYPED_LIMIT, cleanPin, isPin, pinMatches, scanMode } from "@/lib/scan/typed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -12,6 +13,8 @@ type Reg = {
   name: string;
   college: string;
   status: string;
+  phone: string | null;
+  pass_pin: string | null;
   registration_items: { event_slug: string; status: string }[];
 };
 
@@ -27,9 +30,13 @@ function parse(raw: string): { token?: string; code?: string } | null {
 }
 
 /**
- * Door check-in (D-031). Only signed-in organisers or approved volunteers. Every decision is made
- * here on the server: the pass must exist and be paid, and for an event the pass must include it.
- * The database's unique(registration, event) makes double check-ins impossible.
+ * Door check-in (D-031, D-038). Only signed-in organisers or approved volunteers. Every decision is
+ * made here on the server: the pass must exist and be paid, and for an event the pass must include
+ * it. The database's unique(registration, event) makes double check-ins impossible.
+ *
+ * A typed TEC code also needs the attendee's pass PIN or phone's last 4 digits, checked before
+ * anything about the pass is revealed; every failure gets the same answer. Organisers may type a
+ * code without a PIN (desk override, recorded as via 'code-admin').
  */
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Scanning works once the site is live.");
@@ -37,19 +44,41 @@ export async function POST(request: Request) {
   if (!scanner) return fail(401, "Your scanner access isn't active. Sign in again or ask an organiser.");
   if (!(await rateLimit(`scan:${scanner.email}`, 90, 60_000)).ok) return fail(429, "Too many scans in a minute. Slow down a little.");
 
-  const body = (await request.json().catch(() => null)) as { value?: string; event?: string } | null;
+  const body = (await request.json().catch(() => null)) as { value?: string; event?: string; pin?: unknown } | null;
   const event = body?.event ?? "gate";
   if (event !== "gate" && !bySlug(event)) return fail(400, "Unknown event.");
   const q = typeof body?.value === "string" && body.value.length < 500 ? parse(body.value) : null;
   if (!q) return Response.json({ result: "invalid", message: "Not a TECHITHON'27 pass QR." });
 
+  const typed = Boolean(q.code);
+  const isAdmin = scanner.role === "admin";
+  const pin = cleanPin(body?.pin);
+  const { via, needPin } = scanMode(typed, isAdmin, pin);
+
+  if (typed) {
+    // Layer 1: a typed code alone reveals nothing
+    if (needPin) return Response.json({ result: "need_pin", message: NEED_PIN });
+    if (pin && !isPin(pin)) return Response.json({ result: "need_pin", message: "The PIN is 4 digits." });
+    // Layer 3: typed lookups are rare, so they get their own tight limits
+    const max = isAdmin ? TYPED_LIMIT.admin : TYPED_LIMIT.volunteer;
+    if (!(await rateLimit(`scan-typed:${scanner.email}`, max, TYPED_LIMIT.windowMs)).ok)
+      return fail(429, "Too many typed codes. Scan the QR instead, or wait a few minutes.");
+    if (via === "code" && !(await rateLimit(`scan-code:${q.code}`, CODE_ATTEMPTS.max, CODE_ATTEMPTS.windowMs)).ok)
+      return Response.json({ result: "invalid", message: LOCKED });
+  }
+
   const supabase = createAdminClient();
-  const sel = "id,code,name,college,status,registration_items(event_slug,status)";
+  const sel = "id,code,name,college,status,phone,pass_pin,registration_items(event_slug,status)";
   const { data: reg } = await (q.token
     ? supabase.from("registrations").select(sel).eq("pass_token", q.token)
     : supabase.from("registrations").select(sel).eq("code", q.code!)
   ).maybeSingle<Reg>();
 
+  // Layer 2: "no such code" and "wrong PIN" look identical, and nothing is revealed before this check
+  if (via === "code" && (!reg || !pinMatches(reg, pin))) {
+    await supabase.from("audit_log").insert({ actor: scanner.email, action: "scan.pin_mismatch", detail: { code: q.code, event } });
+    return Response.json({ result: "invalid", message: MISMATCH });
+  }
   if (!reg) return Response.json({ result: "invalid", message: "No pass found for this code." });
 
   const events = reg.registration_items.filter((i) => i.status === "active").map((i) => bySlug(i.event_slug)?.name ?? i.event_slug);
@@ -61,7 +90,8 @@ export async function POST(request: Request) {
   if (event !== "gate" && !reg.registration_items.some((i) => i.event_slug === event && i.status === "active"))
     return Response.json({ result: "not_registered", message: `Not registered for ${bySlug(event)?.name}.`, ...who });
 
-  const { error } = await supabase.from("check_ins").insert({ registration_id: reg.id, event_slug: event, scanned_by: scanner.email });
+  // Layer 4: record how the check-in was made
+  const { error } = await supabase.from("check_ins").insert({ registration_id: reg.id, event_slug: event, scanned_by: scanner.email, via });
   if (error?.code === "23505") {
     const { data: prev } = await supabase
       .from("check_ins")
@@ -72,5 +102,6 @@ export async function POST(request: Request) {
     return Response.json({ result: "duplicate", message: "Already checked in.", at: prev?.created_at, by: prev?.scanned_by, ...who });
   }
   if (error) return fail(500, "Could not record the check-in. Try again.");
-  return Response.json({ result: "ok", message: "Checked in.", ...who });
+  // Layer 5: an organiser's typed check-in without a PIN is marked as an override
+  return Response.json({ result: "ok", message: via === "code-admin" ? "Checked in (organiser override)." : "Checked in.", ...who });
 }

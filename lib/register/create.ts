@@ -4,7 +4,7 @@ import { slotLabel } from "@/lib/events/catalog";
 import { cleanPhone, type Draft, type PricedLine } from "@/lib/events/validate";
 import type { PassData } from "@/lib/pass/types";
 
-export type Created = { id: string; code: string; token: string };
+export type Created = { id: string; code: string; token: string; pin?: string };
 
 /** Postgres/PostgREST codes meaning "the registration tables don't exist yet". */
 const MISSING_TABLE = new Set(["42P01", "PGRST205", "PGRST202"]);
@@ -40,7 +40,7 @@ export async function createRegistration(
       amount_paise: total * 100,
       paid_at: opts.status === "paid" ? new Date().toISOString() : null,
     })
-    .select("id, code, pass_token")
+    .select("id, code, pass_token, pass_pin")
     .single();
   if (error || !reg) {
     if (error && MISSING_TABLE.has(error.code)) return { ok: false, error: MIGRATION_HINT };
@@ -92,7 +92,7 @@ export async function createRegistration(
     detail: { total, events: items.map((i) => i.event.slug) },
   });
 
-  return { ok: true, reg: { id: reg.id, code: reg.code, token: reg.pass_token } };
+  return { ok: true, reg: { id: reg.id, code: reg.code, token: reg.pass_token, pin: reg.pass_pin } };
 }
 
 /** PassData straight from what we just saved (avoids a second DB read before emailing). */
@@ -100,6 +100,7 @@ export function passFromDraft(draft: Draft, items: PricedLine[], reg: Created, p
   return {
     code: reg.code,
     token: reg.token,
+    pin: reg.pin,
     status: "paid",
     name: draft.name.trim(),
     email: draft.email.trim().toLowerCase(),

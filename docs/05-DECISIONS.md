@@ -366,3 +366,14 @@ manually by the owner.
 **Why:** Findings #11 and #13 of the security review. The publishable key is in the browser bundle by
 design, so anything the anon role can select is public: the per-device hash let anyone link one
 person's anonymous submissions. #12 (seat oversell race) is deferred until the payment gateway is live.
+
+### D-038 · Typed pass codes need a second factor
+**Date:** 12 Dec 2026
+**Decision:** At the scanner, a QR scan works as before, but a typed `TEC-` code also needs the
+attendee's 4-digit pass PIN (random per pass, shown under the QR and in the pass email) or the last
+4 digits of their registered phone. Every failure gets the same reply, typed lookups have their own
+rate limits, each check-in records how it was made (`check_ins.via`), wrong PINs are audit-logged and
+summarised per volunteer in `/admin/volunteers`, and organisers can override after checking an ID.
+Migration `20261212010000_scanner_pin.sql`; logic in `lib/scan/typed.ts`.
+**Why:** Typed codes are sequential, so a rogue volunteer could look up and check in every attendee.
+Fuller reasoning and fest-day guidance are kept in the team's private notes (not in the repository).

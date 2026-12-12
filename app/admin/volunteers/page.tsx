@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminTabs } from "@/components/admin/AdminTabs";
-import { VolunteerQueue, type VolunteerRow } from "@/components/admin/VolunteerQueue";
+import { VolunteerQueue, type ScanActivity, type VolunteerRow } from "@/components/admin/VolunteerQueue";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient, getAdminEmail } from "@/lib/supabase/server";
@@ -23,13 +23,26 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
   }
 
   const supabase = createAdminClient();
-  const [{ data: rows }, { count: gate }, { count: total }] = await Promise.all([
+  const [{ data: rows }, { count: gate }, { count: total }, { data: scans }, { data: misses }] = await Promise.all([
     supabase.from("volunteers").select("id,name,email,phone,status,decided_by,created_at").order("created_at", { ascending: false }).limit(300),
     supabase.from("check_ins").select("id", { count: "exact", head: true }).eq("event_slug", "gate"),
     supabase.from("check_ins").select("id", { count: "exact", head: true }),
+    // Layer 4 (D-038): how each scanner checks people in, and their failed typed-PIN attempts
+    supabase.from("check_ins").select("scanned_by,via").limit(20000),
+    supabase.from("audit_log").select("actor").eq("action", "scan.pin_mismatch").limit(20000),
   ]);
 
-  return <VolunteerQueue rows={(rows ?? []) as VolunteerRow[]} stats={{ gate: gate ?? 0, total: total ?? 0 }} />;
+  const activity: Record<string, ScanActivity> = {};
+  const of = (e: string) => (activity[e.toLowerCase()] ??= { qr: 0, typed: 0, override: 0, failed: 0 });
+  for (const s of (scans ?? []) as { scanned_by: string; via: string | null }[]) {
+    const a = of(s.scanned_by);
+    if (s.via === "code") a.typed++;
+    else if (s.via === "code-admin") a.override++;
+    else a.qr++;
+  }
+  for (const m of (misses ?? []) as { actor: string }[]) of(m.actor).failed++;
+
+  return <VolunteerQueue rows={(rows ?? []) as VolunteerRow[]} stats={{ gate: gate ?? 0, total: total ?? 0 }} activity={activity} />;
 }
 
 export default function AdminVolunteersPage({ searchParams }: PageProps<"/admin/volunteers">) {
