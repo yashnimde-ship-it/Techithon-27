@@ -1,7 +1,31 @@
 "use client";
 
 import { domToCanvas } from "modern-screenshot";
-import { STAGE_BG, paintAura, type AuraFocus } from "./Aura";
+import { STAGE_BG, auraPainter, paintAura, type AuraFocus } from "./Aura";
+
+/** Instagram / WhatsApp story size */
+const W = 1080;
+const H = 1920;
+/** Story video: 6 s at 30 fps of the slide's moving aura (D-048) */
+const SECONDS = 6;
+const FPS = 30;
+/** The aura is a soft field: render it at half size and scale up (the live story does the same) */
+const AURA_SCALE = 0.5;
+/** Aura clock at the first frame: mid-motion, not a symmetric start */
+const T0 = 9;
+/** A transparent 1 px image: used when a picture (e.g. a cover on another site) can't be copied */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+const tok = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
 
 /** Bounds of the non-transparent pixels, so empty phone-screen space can be trimmed away */
 function contentBox(c: HTMLCanvasElement) {
@@ -18,42 +42,17 @@ function contentBox(c: HTMLCanvasElement) {
   return x1 < 0 ? { x: 0, y: 0, w: width, h: height } : { x: x0, y: y0, w: x1 - x0 + 2, h: y1 - y0 + 2 };
 }
 
-/** Instagram / WhatsApp story size */
-const W = 1080;
-const H = 1920;
-/** A transparent 1 px image: used when a picture (e.g. a cover on another site) can't be copied */
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
-const tok = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((res) => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => res(null);
-    im.src = src;
-  });
-}
-
 /**
- * D-047: turns the slide the viewer is looking at into a 1080×1920 story image.
- * The slide's own aura is painted behind it at full size, the slide (text, charms, photos) is
- * snapshotted on top, then the university chip and a small fest footer are added.
+ * Everything that stays still, on a transparent 1080×1920 layer: the slide (trimmed of empty space
+ * and enlarged), the university chip and the fest footer. Drawn once, then laid over each frame.
  */
-export async function slideToFile(node: HTMLElement, o: { aura?: string[]; focus?: AuraFocus; name: string; demo?: boolean }): Promise<File> {
+async function stillLayer(node: HTMLElement, demo?: boolean): Promise<HTMLCanvasElement> {
   await document.fonts.ready;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  g.fillStyle = STAGE_BG;
-  g.fillRect(0, 0, W, H);
-  if (o.aura) {
-    const art = paintAura(W, H, o.aura, o.focus ?? "edges");
-    if (art) g.drawImage(art, 0, 0);
-  }
 
-  // the slide itself: snapshot at 2x, trim the empty space, then enlarge to fill the story frame
   const top = 200;
   const bottom = 230;
   const side = 90;
@@ -99,9 +98,82 @@ export async function slideToFile(node: HTMLElement, o: { aura?: string[]; focus
   g.fillText("TECHITHON'27 Wrapped", W / 2, H - 92);
   g.globalAlpha = 0.7;
   g.font = `700 26px ${mono}`;
-  g.fillText(o.demo ? "SAMPLE · ATHARVA UNIVERSITY, MUMBAI" : "ATHARVA UNIVERSITY · MUMBAI", W / 2, H - 50);
+  g.fillText(demo ? "SAMPLE · ATHARVA UNIVERSITY, MUMBAI" : "ATHARVA UNIVERSITY · MUMBAI", W / 2, H - 50);
   g.globalAlpha = 1;
+  return c;
+}
 
+/** Fallback still image (no video encoder): aura frozen at one moment + the still layer */
+async function stillPng(layer: HTMLCanvasElement, aura: string[] | undefined, focus: AuraFocus | undefined, name: string): Promise<File> {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  g.fillStyle = STAGE_BG;
+  g.fillRect(0, 0, W, H);
+  if (aura) {
+    const art = paintAura(W, H, aura, focus ?? "edges", T0);
+    if (art) g.drawImage(art, 0, 0);
+  }
+  g.drawImage(layer, 0, 0);
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("no image"))), "image/png"));
-  return new File([blob], `${o.name}.png`, { type: "image/png" });
+  return new File([blob], `${name}.png`, { type: "image/png" });
+}
+
+/** 6-second MP4 (H.264) with the slide's aura moving behind the still layer; null if this browser can't encode it */
+async function storyVideo(layer: HTMLCanvasElement, aura: string[] | undefined, focus: AuraFocus | undefined, name: string, onProgress: (p: number) => void): Promise<File | null> {
+  if (typeof VideoEncoder === "undefined") return null;
+  const mb = await import("mediabunny");
+  if (!(await mb.canEncodeVideo("avc", { width: W, height: H }))) return null;
+
+  const frame = document.createElement("canvas");
+  frame.width = W;
+  frame.height = H;
+  const g = frame.getContext("2d")!;
+  const painter = aura ? auraPainter(Math.round(W * AURA_SCALE), Math.round(H * AURA_SCALE), aura, focus ?? "edges") : null;
+
+  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: "in-memory" }), target: new mb.BufferTarget() });
+  const source = new mb.CanvasSource(frame, { codec: "avc", quality: new mb.Quality("high") });
+  output.addVideoTrack(source, { frameRate: FPS });
+  try {
+    await output.start();
+    const total = SECONDS * FPS;
+    for (let i = 0; i < total; i++) {
+      g.fillStyle = STAGE_BG;
+      g.fillRect(0, 0, W, H);
+      if (painter) {
+        painter.frame(T0 + i / FPS);
+        g.imageSmoothingQuality = "high";
+        g.drawImage(painter.canvas, 0, 0, W, H);
+      }
+      g.drawImage(layer, 0, 0);
+      await source.add(i / FPS, 1 / FPS);
+      if (i % 6 === 0) onProgress(i / total);
+    }
+    await output.finalize();
+  } finally {
+    painter?.dispose();
+  }
+  const buf = output.target.buffer;
+  if (!buf) return null;
+  onProgress(1);
+  return new File([buf], `${name}.mp4`, { type: "video/mp4" });
+}
+
+/**
+ * D-047 / D-048: turns the slide on screen into a story. A 6-second MP4 where the slide's aura keeps
+ * moving behind it; a still PNG only where the browser can't encode video.
+ */
+export async function slideToStory(
+  node: HTMLElement,
+  o: { aura?: string[]; focus?: AuraFocus; name: string; demo?: boolean; onProgress?: (p: number) => void },
+): Promise<File> {
+  const layer = await stillLayer(node, o.demo);
+  try {
+    const video = await storyVideo(layer, o.aura, o.focus, o.name, o.onProgress ?? (() => {}));
+    if (video) return video;
+  } catch {
+    // fall through to the still image
+  }
+  return stillPng(layer, o.aura, o.focus, o.name);
 }

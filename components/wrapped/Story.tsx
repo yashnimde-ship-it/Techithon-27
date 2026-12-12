@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Aura, STAGE_BG, type AuraFocus } from "./Aura";
-import { slideToFile } from "./slideImage";
+import { slideToStory } from "./slideImage";
 
 export type Slide = {
   key: string;
@@ -39,6 +39,7 @@ export function Story({ slides, onClose, shareName = "wrapped", demo }: { slides
   const slideEl = useRef<HTMLDivElement>(null);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [sheetMsg, setSheetMsg] = useState("");
+  const [progress, setProgress] = useState(0);
   const stopped = paused || sheet !== null;
   const shareIndex = slides.length - 1;
 
@@ -110,9 +111,16 @@ export function Story({ slides, onClose, shareName = "wrapped", demo }: { slides
   const openSheet = async () => {
     if (!slideEl.current) return;
     setSheetMsg("");
+    setProgress(0);
     setSheet({ state: "busy" });
     try {
-      const file = await slideToFile(slideEl.current, { aura: slide.aura, focus: slide.auraFocus, name: `techithon27-${shareName}-${slide.key}`, demo });
+      const file = await slideToStory(slideEl.current, {
+        aura: slide.aura,
+        focus: slide.auraFocus,
+        name: `techithon27-${shareName}-${slide.key}`,
+        demo,
+        onProgress: setProgress,
+      });
       setSheet({ state: "ready", file, url: URL.createObjectURL(file) });
     } catch {
       setSheet({ state: "error" });
@@ -236,9 +244,15 @@ export function Story({ slides, onClose, shareName = "wrapped", demo }: { slides
               <p className="text-sm font-bold">Share this slide</p>
               <div className="grid aspect-[9/16] w-36 place-items-center overflow-hidden rounded-xl bg-ink">
                 {sheet.state === "ready" ? (
-                  <img src={sheet.url} alt={`Story image of ${slide.label}`} className="size-full object-cover" />
+                  sheet.file.type.startsWith("video/") ? (
+                    <video src={sheet.url} autoPlay muted loop playsInline aria-label={`Story video of ${slide.label}`} className="size-full object-cover" />
+                  ) : (
+                    <img src={sheet.url} alt={`Story image of ${slide.label}`} className="size-full object-cover" />
+                  )
                 ) : (
-                  <p className="px-3 text-center text-xs text-paper/80">{sheet.state === "busy" ? "Making your story image…" : "Couldn't make the image. Try again."}</p>
+                  <p className="px-3 text-center text-xs text-paper/80">
+                    {sheet.state === "busy" ? `Making your story… ${Math.round(progress * 100)}%` : "Couldn't make your story. Try again."}
+                  </p>
                 )}
               </div>
               {sheet.state === "ready" && (

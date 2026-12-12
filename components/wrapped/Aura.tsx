@@ -140,6 +140,24 @@ export function paintAura(w: number, h: number, ramp: string[], focus: AuraFocus
   return out;
 }
 
+/**
+ * Reusable renderer for the story video (D-048): one GL canvas, drawn again for each frame time.
+ * Returns null without WebGL. Call dispose() when done.
+ */
+export function auraPainter(w: number, h: number, ramp: string[], focus: AuraFocus = "edges") {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const s = setup(c);
+  if (!s) return null;
+  return {
+    canvas: c,
+    /** Draws the aura at `time` seconds; copy the canvas right away (the buffer isn't preserved). */
+    frame: (time: number) => draw(s, w, h, { time, ramp, mode: MODES[focus], fade: 1, energy: 0.35 }),
+    dispose: () => s.gl.getExtension("WEBGL_lose_context")?.loseContext(),
+  };
+}
+
 /** CSS fallback when WebGL is unavailable */
 const fallback = (ramp: string[]) =>
   `radial-gradient(ellipse 90% 40% at 50% 0%, ${ramp[2]}, ${ramp[0]} 45%, transparent 70%), radial-gradient(ellipse 90% 40% at 50% 100%, ${ramp[4]}, ${ramp[1]} 45%, transparent 70%)`;

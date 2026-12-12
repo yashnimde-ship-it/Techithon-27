@@ -506,3 +506,16 @@ the image is still made, without it).
 **Tested:** sample Wrapped at 390 px: first stamp, stamp spots, status, photos, disc and receipt
 slides each produced their own image with no console errors.
 **Why:** People want to post the slide they like (their status, their disc), not only the summary.
+
+### D-048 · Shared slides are short videos with the moving aura
+**Date:** 12 Dec 2026
+**Decision:** "Share this story" (D-047) now makes a **6-second MP4** (H.264, 1080×1920, 30 fps, about
+4.5 MB) instead of a PNG: the slide's thermal aura keeps moving behind the slide, exactly like in the
+story. The still parts (slide, university chip, footer) are drawn once; each frame redraws the aura
+at half size and scales it up (as the live story does) and lays the still layer on top. Video is
+encoded in the browser with WebCodecs through **mediabunny** (MPL-2.0, used unmodified, loaded only
+when someone taps Share). A still PNG is made only where the browser can't encode H.264 video.
+**Tested:** six slides of the sample Wrapped each produced a 6.0 s, 180-frame H.264 High MP4; frames
+at 0.2 s, 2.5 s and 5 s show the aura moving while the slide stays sharp.
+**Why:** Yash wanted the background highlights to move in the shared story; Instagram and WhatsApp
+stories take MP4 (H.264) video.
