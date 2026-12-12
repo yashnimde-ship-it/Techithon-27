@@ -17,15 +17,21 @@ export function decide(reg: DecidableReg, event: string, eventName: string | und
   if (!PAID.has(reg.status))
     return {
       result: "unpaid",
-      message: reg.status === "pending" ? "Payment not completed. Don't let them in." : `Pass is ${reg.status.replace(/_/g, " ")}. Don't let them in.`,
+      message: reg.status === "pending" ? "Payment not completed. Unauthorized pass." : `Pass is ${reg.status.replace(/_/g, " ")}. Unauthorized pass.`,
     };
   // Test-mode passes are marked paid but nobody paid: never valid for entry unless rehearsals are on
   if (reg.method === "test" && !acceptTestPasses)
-    return { result: "test_pass", message: "Test registration, no payment taken. Not valid for entry. Don't let them in." };
+    return { result: "test_pass", message: "Test registration, no payment taken. Unauthorized pass." };
   if (event !== "gate" && !reg.registration_items.some((i) => i.event_slug === event && i.status === "active"))
-    return { result: "not_registered", message: `Not registered for ${eventName ?? event}. Don't let them in.` };
+    return { result: "not_registered", message: `Not registered for ${eventName ?? event}. Unauthorized pass.` };
   return null;
 }
 
-/** Shown when the same pass is scanned again for the same event. */
-export const DUPLICATE = "Already checked in. You're scanning this pass again. Don't let them in twice.";
+/** Shown when the same pass is scanned again for the same event: who checked it in first, and when. */
+export function duplicateMessage(by: { name?: string | null; email?: string | null; organiser: boolean } | null, atIso?: string | null): string {
+  const who = by ? `${by.organiser ? "organiser" : "volunteer"} ${by.name || by.email || ""}`.trim() : "";
+  const at = atIso
+    ? new Date(atIso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
+    : "";
+  return `Already checked in${who ? ` by ${who}` : ""}${at ? ` at ${at}` : ""}. Unauthorized pass.`;
+}

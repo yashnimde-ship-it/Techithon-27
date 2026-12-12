@@ -25,6 +25,9 @@ const adminEmails = () =>
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
+/** True when this email is on ADMIN_EMAILS (an organiser). */
+export const isAdminEmail = (email: string) => adminEmails().includes(email.trim().toLowerCase());
+
 /** Returns the signed-in admin's email, or null if not signed in / not on the allowlist. */
 export async function getAdminEmail(): Promise<string | null> {
   const supabase = await createClient();

@@ -384,8 +384,9 @@ Fuller reasoning and fest-day guidance are kept in the team's private notes (not
 unpaid/refunded/expired → rejected; **test-mode passes (`method = 'test'`) → rejected** ("Test pass,
 not valid for entry") unless `SCAN_ACCEPT_TEST_PASSES=on` for a rehearsal; not registered for the
 chosen event → rejected. A second scan of the same pass for the same event stays impossible
-(`unique(registration_id, event_slug)`) and now shows a red "Already checked in. You're scanning this
-pass again", with who scanned it first and when. Every scan that doesn't end in a check-in
+(`unique(registration_id, event_slug)`) and now shows a red "Already checked in by volunteer
+<name> at <time>. Unauthorized pass." (the name comes from the volunteers list; organisers are
+labelled "organiser"). Every rejection message ends with "Unauthorized pass." Every scan that doesn't end in a check-in
 (invalid, unpaid, test pass, not registered, duplicate, wrong PIN) is written to `audit_log` as
 `scan.<result>` with the scanner's email.
 **Why:** While `TEST_REGISTRATIONS` is on, anyone can mint a pass marked paid; the gate must not

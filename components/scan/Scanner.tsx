@@ -36,8 +36,6 @@ const TITLE: Record<Result["result"], string> = {
   need_pin: "Need their PIN",
   error: "Couldn't check",
 };
-const time = (iso?: string) =>
-  iso ? new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
 
 /**
  * Door scanner (D-031). Reads the pass QR with the phone's back camera: the browser's own
@@ -207,9 +205,7 @@ export function Scanner({ email, role, events }: { email: string; role: "admin" 
             )}
             {result.college && <p className="text-sm">{result.college}</p>}
             <p className="mt-2">
-              {result.result === "duplicate"
-                ? `You're scanning this pass again. First scanned at ${time(result.at)}${result.by ? ` by ${result.by}` : ""}. Don't let them in twice.`
-                : (result.error ?? result.message)}
+              {result.error ?? result.message}
             </p>
             {!!result.events?.length && <p className="mono-sm mt-2">Events: {result.events.join(" · ")}</p>}
           </div>

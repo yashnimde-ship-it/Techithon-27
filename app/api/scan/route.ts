@@ -1,10 +1,11 @@
 import { bySlug } from "@/lib/events/catalog";
 import { rateLimit } from "@/lib/rate-limit";
 import { getScanner } from "@/lib/scan/auth";
-import { DUPLICATE, decide } from "@/lib/scan/decide";
+import { decide, duplicateMessage } from "@/lib/scan/decide";
 import { CODE_ATTEMPTS, LOCKED, MISMATCH, NEED_PIN, TYPED_LIMIT, cleanPin, isPin, pinMatches, scanMode } from "@/lib/scan/typed";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isAdminEmail } from "@/lib/supabase/server";
 
 const fail = (status: number, error: string) => Response.json({ result: "error", error }, { status });
 
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
   }
   if (!reg) {
     await logReject("invalid");
-    return Response.json({ result: "invalid", message: "No pass found. Don't let them in." });
+    return Response.json({ result: "invalid", message: "No pass found. Unauthorized pass." });
   }
 
   const events = reg.registration_items.filter((i) => i.status === "active").map((i) => bySlug(i.event_slug)?.name ?? i.event_slug);
@@ -113,8 +114,14 @@ export async function POST(request: Request) {
       .eq("registration_id", reg.id)
       .eq("event_slug", event)
       .maybeSingle<{ created_at: string; scanned_by: string }>();
+    // Name whoever checked this pass in first (volunteer name from the volunteers list)
+    const firstBy = prev?.scanned_by ?? null;
+    const { data: vol } = firstBy
+      ? await supabase.from("volunteers").select("name").eq("email", firstBy.toLowerCase()).maybeSingle<{ name: string }>()
+      : { data: null };
+    const by = firstBy ? { name: vol?.name ?? null, email: firstBy, organiser: isAdminEmail(firstBy) } : null;
     await logReject("duplicate", reg.id);
-    return Response.json({ result: "duplicate", message: DUPLICATE, at: prev?.created_at, by: prev?.scanned_by, ...who });
+    return Response.json({ result: "duplicate", message: duplicateMessage(by, prev?.created_at), at: prev?.created_at, by: firstBy, byName: by?.name ?? null, ...who });
   }
   if (error) return fail(500, "Could not record the check-in. Try again.");
   // Layer 5: an organiser's typed check-in without a PIN is marked as an override
