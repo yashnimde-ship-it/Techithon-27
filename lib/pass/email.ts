@@ -35,7 +35,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
   const html = `<!doctype html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:${C.paperDark}">
-<div style="display:none;max-height:0;overflow:hidden">Your TECHITHON'27 pass ${esc(pass.code)}. Show the QR at the entry desk.</div>
+<div style="display:none;max-height:0;overflow:hidden">Your TECHITHON'27 pass ${esc(pass.code)}. Show the QR at each event venue.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.paperDark};padding:24px 12px">
 <tr><td align="center">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.paper};border:2px solid ${C.ink};border-radius:28px;overflow:hidden">
@@ -49,7 +49,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
       <div style="font:400 15px/1.5 Arial,sans-serif;color:${C.muted};margin-top:6px">${
         pass.teammateOf
           ? `${esc(pass.teammateOf)} registered you as a teammate. Show this QR at your team event's venue: it works there once, and only for the events below.`
-          : "Show this QR at the entry desk. One scan checks you in for all your events."
+          : "Campus entry is free. Show this QR at each event venue: it's scanned once per event you registered for."
       }</div>
     </td></tr>
     <tr><td align="center" style="padding:16px 28px">
@@ -93,7 +93,7 @@ export async function passEmail(pass: PassData, origin: string): Promise<Mail> {
     ...pass.items.map((i) => `- ${i.name} · ${i.slot}${i.team ? ` · Team ${i.team}` : ""}${pass.teammateOf ? "" : ` · ${inr(i.amount)}`}`),
     pass.teammateOf ? `Paid by ${pass.teammateOf}` : `Paid: ${inr(pass.total)}`,
     "",
-    `Show your QR at the entry desk: ${url}`,
+    `Show your QR at each event venue (once per event): ${url}`,
     pass.pin ? `Door PIN (only if the QR won't scan, keep it to yourself): ${pass.pin}` : "",
     `Lost this email? Resend your pass: ${origin.replace(/\/$/, "")}/register#resend`,
   ].join("\n");

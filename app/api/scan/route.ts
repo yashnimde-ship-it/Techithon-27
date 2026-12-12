@@ -23,7 +23,7 @@ type Reg = {
 };
 
 /** Whoever the scanned pass belongs to: the captain (the registration) or a teammate (D-042). */
-type Holder = Reg & { memberId: string | null; captain?: string; teammateEventNames?: string[] };
+type Holder = Reg & { memberId: string | null; captain?: string };
 
 type MemberRow = {
   id: string;
@@ -56,7 +56,6 @@ function teammate(m: MemberRow): Holder | null {
     registration_items: items,
     memberId: m.id,
     captain: m.registrations.name,
-    teammateEventNames: items.filter((i) => i.status === "active").map((i) => bySlug(i.event_slug)?.name ?? i.event_slug),
   };
 }
 
@@ -78,7 +77,6 @@ async function findHolder(supabase: ReturnType<typeof createAdminClient>, q: { t
   return m ? teammate(m) : null;
 }
 
-
 /**
  * Door check-in (D-031, D-038, D-039). Only signed-in organisers or approved volunteers. Every decision is
  * made here on the server: the pass must exist and be paid, and for an event the pass must include
@@ -95,8 +93,9 @@ export async function POST(request: Request) {
   if (!(await rateLimit(`scan:${scanner.email}`, 90, 60_000)).ok) return fail(429, "Too many scans in a minute. Slow down a little.");
 
   const body = (await request.json().catch(() => null)) as { value?: string; event?: string; pin?: unknown } | null;
-  const event = body?.event ?? "gate";
-  if (event !== "gate" && !bySlug(event)) return fail(400, "Unknown event.");
+  // D-043: entry to campus is free, so every scan is for a real event venue
+  const event = typeof body?.event === "string" ? body.event : "";
+  if (!bySlug(event)) return fail(400, "Pick the event you're checking in for.");
   const q = typeof body?.value === "string" && body.value.length < 500 ? parse(body.value) : null;
   if (!q) return Response.json({ result: "invalid", message: "Not a TECHITHON'27 pass QR." });
 

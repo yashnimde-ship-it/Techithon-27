@@ -23,9 +23,8 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
   }
 
   const supabase = createAdminClient();
-  const [{ data: rows }, { count: gate }, { count: total }, { data: scans }, { data: misses }] = await Promise.all([
+  const [{ data: rows }, { count: total }, { data: scans }, { data: misses }] = await Promise.all([
     supabase.from("volunteers").select("id,name,email,phone,status,decided_by,created_at").order("created_at", { ascending: false }).limit(300),
-    supabase.from("check_ins").select("id", { count: "exact", head: true }).eq("event_slug", "gate"),
     supabase.from("check_ins").select("id", { count: "exact", head: true }),
     // Layer 4 (D-038): how each scanner checks people in, and their failed typed-PIN attempts
     supabase.from("check_ins").select("scanned_by,via").limit(20000),
@@ -42,7 +41,7 @@ async function Admin({ searchParams }: { searchParams: Promise<{ error?: string 
   }
   for (const m of (misses ?? []) as { actor: string }[]) of(m.actor).failed++;
 
-  return <VolunteerQueue rows={(rows ?? []) as VolunteerRow[]} stats={{ gate: gate ?? 0, total: total ?? 0 }} activity={activity} />;
+  return <VolunteerQueue rows={(rows ?? []) as VolunteerRow[]} stats={{ total: total ?? 0 }} activity={activity} />;
 }
 
 export default function AdminVolunteersPage({ searchParams }: PageProps<"/admin/volunteers">) {

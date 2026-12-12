@@ -46,7 +46,7 @@ export function PassCard({ pass, qr }: { pass: PassData; qr: string }) {
         <p className="mt-1 text-center text-sm text-muted">
           {pass.teammateOf
             ? "Teammate pass: show it at your team event's venue. It works there once. Keep your PIN to yourself."
-            : "Show this at the entry desk. Screenshots work too. Keep your PIN to yourself."}
+            : "Show this at each event venue, once per event. Screenshots work too. Keep your PIN to yourself."}
         </p>
       </div>
 

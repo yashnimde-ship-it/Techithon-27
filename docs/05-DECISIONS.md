@@ -433,3 +433,25 @@ unique indexes), replacing the old once-per-registration rule. Migration
 teammates (`emailTeammates` in the checkout route does this for test registrations).
 **Why:** The pass email promised teammates their own pass, but only the captain had one, so a team of
 three got one entry and two "Already checked in" at the gate.
+
+### D-043 · No main-gate check-in; passes are scanned at event venues only
+**Date:** 12 Dec 2026
+**Decision:** Entry to campus is free, so the pass is never shown at the main gate. The scanner's
+venue list has only real events (no "Main gate"), and `/api/scan` rejects any scan that doesn't name
+a catalogue event. Every pass, captain or teammate, checks in **once at each event it covers**: a
+captain in Gaming (solo) and Robo Race (team) is scanned once at each venue; a teammate only at their
+team event(s). The pass page and email now say "show this at each event venue, once per event", and
+`/admin/volunteers` shows event check-ins only. Supersedes the gate parts of D-031 and D-042.
+**Why:** A gate scan nobody needs would confuse volunteers (wrong venue picked) and judges (why does a
+free gate need a pass?).
+
+**Planned: time the pass to the schedule.** Each event already has `day`, `start`, `end` and `venue`
+in `lib/events/catalog.ts` (placeholders and "TBA" for now). **Whenever the final event schedule is
+added, optimise the pass around dates and timings:**
+- Pass page and email list the person's events in time order with day, time and venue.
+- The scanner defaults to the event that is on now at that time, and warns (or rejects) a scan far
+  outside the event's window, e.g. from 30 min before start to the end time.
+- Registration warns when two chosen events overlap in time.
+- Optional: an "Add to calendar" (.ics) link on the pass, and a reminder email the morning of each day.
+Decide the exact window and whether outside-window scans are a warning or a rejection when the
+schedule is final.

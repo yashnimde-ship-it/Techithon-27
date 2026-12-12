@@ -65,6 +65,7 @@
 | Feature | Where | Notes |
 |---|---|---|
 | Jukebox: pick any 30 s from a YouTube link | `docs/06-JUKEBOX-SPEC.md` §7c | Visible YouTube player required; Data API key; ~½ day |
+| **Pass timed to the event schedule** (when the final schedule is added) | `docs/05-DECISIONS.md` D-043 | Fill `day`/`start`/`end`/`venue` in `lib/events/catalog.ts`; pass lists events in time order; scanner defaults to the event on now and flags scans outside its window; clash warning at registration; optional .ics + morning reminder; ~½ day |
 
 ## 4 Dec — Homepage + "Fest Pop" restyle (D-012)
 - [x] Design system rewritten (02-DESIGN-SYSTEM.md), CLAUDE.md rules updated, Caveat added

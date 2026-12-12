@@ -10,8 +10,6 @@ export type DecidableReg = {
   method: string | null;
   /** For a teammate pass: only that teammate's team events (D-042). */
   registration_items: { event_slug: string; status: string }[];
-  /** Set for a teammate pass: valid only at their team event(s), never at the main gate. */
-  teammateEventNames?: string[];
 };
 
 const PAID = new Set(["paid", "partially_refunded"]);
@@ -25,13 +23,7 @@ export function decide(reg: DecidableReg, event: string, eventName: string | und
   // Test-mode passes are marked paid but nobody paid: never valid for entry unless rehearsals are on
   if (reg.method === "test" && !acceptTestPasses)
     return { result: "test_pass", message: "Test registration, no payment taken. Unauthorized pass." };
-  // D-042: a teammate pass checks in only at its team event's venue
-  if (reg.teammateEventNames && event === "gate")
-    return {
-      result: "not_registered",
-      message: `Teammate pass: valid only at ${reg.teammateEventNames.join(" and ") || "their team event"}. Check in at that venue. Unauthorized pass here.`,
-    };
-  if (event !== "gate" && !reg.registration_items.some((i) => i.event_slug === event && i.status === "active"))
+  if (!reg.registration_items.some((i) => i.event_slug === event && i.status === "active"))
     return { result: "not_registered", message: `Not registered for ${eventName ?? event}. Unauthorized pass.` };
   return null;
 }

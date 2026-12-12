@@ -35,7 +35,7 @@ export function VolunteerQueue({
   activity = {},
 }: {
   rows: VolunteerRow[];
-  stats: { gate: number; total: number };
+  stats: { total: number };
   activity?: Record<string, ScanActivity>;
 }) {
   const [rows, setRows] = useState(initial);
@@ -134,8 +134,7 @@ export function VolunteerQueue({
   return (
     <div className="flex max-w-3xl flex-col gap-10">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="pill pill--paper border border-line">Checked in at the gate: {stats.gate}</span>
-        <span className="pill pill--paper border border-line">All check-ins: {stats.total}</span>
+        <span className="pill pill--paper border border-line">Event check-ins: {stats.total}</span>
         <Link href="/scan" className="pill pill--ink">Open scanner →</Link>
         <Link href="/volunteer" className="mono-label underline underline-offset-4">Volunteer sign-up page</Link>
       </div>

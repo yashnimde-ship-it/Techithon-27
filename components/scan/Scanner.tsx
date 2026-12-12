@@ -48,7 +48,7 @@ export function Scanner({ email, role, events }: { email: string; role: "admin" 
   const stream = useRef<MediaStream | null>(null);
   const lastRead = useRef<{ v: string; t: number }>({ v: "", t: 0 });
   const busy = useRef(false);
-  const [event, setEvent] = useState("gate");
+  const [event, setEvent] = useState(events[0]?.slug ?? "");
   const eventRef = useRef(event);
   const [camera, setCamera] = useState<"off" | "starting" | "on" | "denied">("off");
   const [result, setResult] = useState<Result | null>(null);
@@ -166,7 +166,6 @@ export function Scanner({ email, role, events }: { email: string; role: "admin" 
           }}
           className="w-full rounded-2xl border-2 border-ink bg-paper px-4 py-3 text-base font-bold"
         >
-          <option value="gate">Main gate (entry)</option>
           {events.map((e) => (
             <option key={e.slug} value={e.slug}>
               {e.name}
