@@ -519,3 +519,23 @@ when someone taps Share). A still PNG is made only where the browser can't encod
 at 0.2 s, 2.5 s and 5 s show the aura moving while the slide stays sharp.
 **Why:** Yash wanted the background highlights to move in the shared story; Instagram and WhatsApp
 stories take MP4 (H.264) video.
+
+### D-049 · Audit must-fixes: safe sign-in redirect, campus Wi-Fi limits, seats can't be sold twice
+**Date:** 15 Dec 2026
+**Decision (from the 15 Dec repo audit, findings 1, 3 and 4; finding 2, organiser-only test
+registrations, waits for the payment gateway):**
+- **Sign-in redirect:** `/auth/callback` only accepts `next` = `/scan` or one of the four admin pages.
+  The old "starts with / but not //" check let `/\evil.com` through, which browsers read as
+  `//evil.com` (verified live: it redirected to an outside site).
+- **Campus Wi-Fi:** hundreds of phones share one campus IP, so per-IP limits are now only flood caps
+  (scan sign-in 100, admin sign-in 60, resend 100, volunteer 100, waitlist 100, checkout 300 per
+  10 min). The real limits are per email (already there) or per phone via the device cookie (new on
+  checkout 20, volunteer 5, waitlist 10).
+- **Seats:** new SQL function `claim_seats` (migration `20261215000000_claim_seats.sql`) takes a lock
+  per event in a fixed order, recounts exactly like `event_seats()`, and inserts the pass's events in
+  one transaction; a full event raises `sold_out:<slug>` and nothing is inserted (the registration is
+  rolled back, the student sees "X just sold out"). Server only: anon/authenticated can't run it.
+**Tested:** redirect rule against 9 inputs; checkout limit locally (25 phones on one IP pass, one
+phone is stopped after 20); `claim_seats` rules in PGlite (9/9), and a race on a real Postgres 17:
+20 buyers for 1 seat sold **20** seats the old way and **1** with `claim_seats`, 0 deadlocks with
+opposite event orders. Applied to production 15 Dec (only `service_role` can execute it).

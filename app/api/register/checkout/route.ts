@@ -21,7 +21,11 @@ const fail = (status: number, error: string, extra: object = {}) => Response.jso
  * return the order id for checkout.
  */
 export async function POST(request: Request) {
-  if (!(await rateLimit(`checkout:${clientIp(request)}`, 20, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
+  // per phone (device cookie) + a generous per-IP flood cap: campus Wi-Fi puts a whole class behind one IP
+  const device = await deviceHash();
+  const mine = await rateLimit(`checkout:${device}`, 20, 10 * 60_000);
+  const campus = await rateLimit(`checkout-ip:${clientIp(request)}`, 300, 10 * 60_000);
+  if (!mine.ok || !campus.ok) return fail(429, "Too many tries. Wait a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { lines?: CartLine[]; draft?: Partial<Draft>; test?: boolean } | null;
   if (!body) return fail(400, "Bad request.");
@@ -44,8 +48,8 @@ export async function POST(request: Request) {
   if (body.test) {
     if (!testModeOn()) return fail(403, "Test registrations are switched off.");
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Supabase isn't connected: add SUPABASE_SERVICE_ROLE_KEY to .env.");
-    const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode", deviceHash: await deviceHash() });
-    if (!saved.ok) return fail(500, saved.error);
+    const saved = await createRegistration(draft, priced.items, { status: "paid", method: "test", markedBy: "test-mode", deviceHash: device });
+    if (!saved.ok) return fail(saved.status ?? 500, saved.error);
     const origin = await siteOrigin();
     const mail = await passEmail(passFromDraft(draft, priced.items, saved.reg, "TEST (no payment)"), origin);
     const sent = await sendMail(mail);

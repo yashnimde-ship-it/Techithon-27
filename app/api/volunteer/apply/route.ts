@@ -1,4 +1,4 @@
-import { clientIp } from "@/lib/device";
+import { clientIp, deviceHash } from "@/lib/device";
 import { rateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -12,7 +12,10 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
  */
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Volunteer sign-up opens when the site goes live.");
-  if (!(await rateLimit(`vol-ip:${clientIp(request)}`, 5, 10 * 60_000)).ok) return fail(429, "Too many requests. Try again in a few minutes.");
+  // per phone + a generous per-IP flood cap (a whole class may sign up on campus Wi-Fi)
+  const mine = await rateLimit(`vol:${await deviceHash()}`, 5, 10 * 60_000);
+  const campus = await rateLimit(`vol-ip:${clientIp(request)}`, 100, 10 * 60_000);
+  if (!mine.ok || !campus.ok) return fail(429, "Too many requests. Try again in a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { name?: string; email?: string; phone?: string } | null;
   const name = body?.name?.trim().replace(/\s+/g, " ") ?? "";

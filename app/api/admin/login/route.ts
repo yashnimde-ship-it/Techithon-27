@@ -20,7 +20,7 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
  */
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "Sign-in works once the site is live.");
-  if (!(await rateLimit(`admin-login:${clientIp(request)}`, 6, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
+  if (!(await rateLimit(`admin-login:${clientIp(request)}`, 60, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { email?: unknown; next?: unknown } | null;
   const email = String(body?.email ?? "").trim().toLowerCase();

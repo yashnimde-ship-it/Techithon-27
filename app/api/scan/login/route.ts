@@ -27,7 +27,7 @@ const admins = () =>
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return fail(503, "The scanner works once the site is live.");
   const ip = clientIp(request);
-  if (!(await rateLimit(`scan-login:${ip}`, 6, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
+  if (!(await rateLimit(`scan-login:${ip}`, 100, 10 * 60_000)).ok) return fail(429, "Too many tries. Wait a few minutes.");
 
   const body = (await request.json().catch(() => null)) as { name?: string; email?: string } | null;
   const name = body?.name?.trim().replace(/\s+/g, " ") ?? "";

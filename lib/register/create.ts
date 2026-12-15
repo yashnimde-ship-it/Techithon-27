@@ -17,7 +17,7 @@ export type Created = {
 /** Postgres/PostgREST codes meaning "the registration tables don't exist yet". */
 const MISSING_TABLE = new Set(["42P01", "PGRST205", "PGRST202"]);
 export const MIGRATION_HINT =
-  "The registration tables aren't in Supabase yet. Run supabase/migrations/20261206000000_registration.sql in Supabase → SQL Editor, then try again.";
+  "The registration tables aren't in Supabase yet. Run the files in supabase/migrations/ in Supabase → SQL Editor, then try again.";
 
 /**
  * Saves a registration with its events and teammates. Used by:
@@ -29,7 +29,7 @@ export async function createRegistration(
   draft: Draft,
   items: PricedLine[],
   opts: { status: "paid" | "pending"; method?: string; markedBy?: string; deviceHash?: string },
-): Promise<{ ok: true; reg: Created } | { ok: false; error: string }> {
+): Promise<{ ok: true; reg: Created } | { ok: false; error: string; status?: number }> {
   const db = createAdminClient();
   const total = items.reduce((s, i) => s + i.option.price, 0);
 
@@ -63,27 +63,29 @@ export async function createRegistration(
     await db.from("registrations").delete().eq("id", reg.id); // cascades to items + members
   };
 
-  const { data: rows, error: itemErr } = await db
-    .from("registration_items")
-    .insert(
-      items.map(({ event, option }) => ({
-        registration_id: reg.id,
-        event_slug: event.slug,
-        option_id: option.id,
-        amount_paise: option.price * 100,
-        team_name: option.players.max > 1 ? draft.teams[event.slug]?.team.trim() || null : null,
-      })),
-    )
-    .select("id, event_slug");
+  // D-049: claim_seats locks each event, recounts and inserts in one transaction, so a seat is never sold twice
+  const { data: rows, error: itemErr } = await db.rpc("claim_seats", {
+    p_registration: reg.id,
+    p_items: items.map(({ event, option }) => ({
+      event_slug: event.slug,
+      option_id: option.id,
+      amount_paise: option.price * 100,
+      team_name: option.players.max > 1 ? draft.teams[event.slug]?.team.trim() || "" : "",
+      seats: event.seats,
+    })),
+  });
   if (itemErr || !rows) {
     await rollback();
+    const full = /sold_out:([a-z0-9-]+)/.exec(itemErr?.message ?? "")?.[1];
+    if (full) return { ok: false, status: 409, error: `${items.find((i) => i.event.slug === full)?.event.name ?? "An event"} just sold out. Remove it or join its waitlist.` };
+    if (itemErr && MISSING_TABLE.has(itemErr.code)) return { ok: false, error: MIGRATION_HINT };
     return { ok: false, error: "Couldn't save your events. Try again." };
   }
 
   // D-042: one pass per teammate (deduped by email across the captain's teams)
   const people = collectTeammates(
     draft,
-    rows.map((r) => r.event_slug),
+    (rows as { id: string; event_slug: string }[]).map((r) => r.event_slug),
   );
   const passByEmail = new Map<string, { id: string; code: string; token: string }>();
   if (people.length) {
@@ -99,7 +101,7 @@ export async function createRegistration(
       passByEmail.set(p.email, { id: p.id, code: p.code, token: p.pass_token });
   }
 
-  const members = rows.flatMap((r) =>
+  const members = (rows as { id: string; event_slug: string }[]).flatMap((r) =>
     (draft.teams[r.event_slug]?.members ?? [])
       .filter((m) => m.name.trim() && m.email.trim())
       .map((m) => {

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!EMAIL.test(email) || email.length > 120) return fail(400, "Enter the email you registered with.");
 
   // Limits apply to every email the same way (registered or not), so they reveal nothing either.
-  if (!(await rateLimit(`resend-ip:${clientIp(request)}`, 10, 10 * 60_000)).ok)
+  if (!(await rateLimit(`resend-ip:${clientIp(request)}`, 100, 10 * 60_000)).ok)
     return fail(429, "Too many requests. Try again in a few minutes.");
   if (!(await rateLimit(`resend-email:${email}`, 1, 5 * 60_000)).ok)
     return fail(429, "A resend was just requested for this email. Check your inbox, or try again in a few minutes.");
